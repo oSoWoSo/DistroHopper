@@ -387,11 +387,11 @@ function renew_ready_vms() {
 		echo "${VMname}.desktop"
 		# Use fuzzy matching to find the best matching icon file (ready to run VMs)
 		icon_name=$(basename "${VMS_DIR}/${vm_conf}" .conf | cut -d'-' -f -2)
-		icon_file=$(find "${DH_ICON_DIR}" -type f -iname "${icon_name// /}.*")
+		icon_file=$(find "${DH_ICON_DIR}" -type f -iname "${icon_name// /}.*" | head -n 1)
 		# If no icon was found, try shorter name (ready to run VMs)
 		if [ -z "${icon_file}" ]; then
 			icon_name=$(basename "${VMS_DIR}/${vm_conf}" .conf | cut -d'-' -f1)
-			icon_file=$(find "${DH_ICON_DIR}" -type f -iname "${icon_name// /}.*")
+		icon_file=$(find "${DH_ICON_DIR}" -type f -iname "${icon_name// /}.*" | head -n 1)
 		fi
 		if [ -z "${icon_file}" ]; then
 			icon_file="${DH_ICON_DIR}/tux.svg"
