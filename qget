@@ -87,7 +87,7 @@ function show_os_info() {
 	fi
 	[ "${os}" == "bedrock-linux" ] && EDITIONS="${EDITIONS} prepared"
 	# The architecture list: the static value, or the template's arch_().
-	if [ -z "${QEMU_ARCH:-}" ] && [[ $(type -t arch_) == function ]]; then
+	if [[ $(type -t arch_) == function ]]; then
 		QEMU_ARCH="$(arch_)"
 	fi
 	# The editions one per line. An edition can contain a space (e.g.
