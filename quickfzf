@@ -96,7 +96,6 @@ fzf_get_architecture() {
 	return 0
 }
 
-
 fzf_get_editions() {
 	edition=$(printf '%s\n' "$choices" | sed -n '/^EditionsList:$/,$p' | sed '1d; /^$/d' | fzf --cycle --header='Choose Edition')
 }
@@ -136,7 +135,6 @@ tui_create_VM() {
 		fi
 	fi
 }
-
 
 tui_edit_default_VMs_config() {
 	printf 'For example:\ncpu_cores="2"\nram="4G"\n'

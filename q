@@ -1237,7 +1237,6 @@ show_menu_settings_icons() {
 	done
 }
 
-
 ## RUN
 define_variables
 multi_instance_check

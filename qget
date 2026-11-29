@@ -555,7 +555,6 @@ EOF
 	echo "$(printf -- "$MSG_BEDROCK_VM_CONFIG_CREATED" "${CONF_FILE}")"
 }
 
-
 function select_bedrock_base() {
 	local BASE_RELEASES=""
 	local BASE_EDITIONS=""
@@ -596,7 +595,6 @@ function select_bedrock_base() {
 		exit 1
 	fi
 }
-
 
 function list_json() {
 	# Reference: https://stackoverflow.com/a/67359273

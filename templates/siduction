@@ -38,7 +38,6 @@ function editions_() {
 	done
 }
 
-
 function get_() {
 	local HASH=""
 	local ISO=""

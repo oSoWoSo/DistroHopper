@@ -177,7 +177,6 @@ gum_filter_arch() {
 	return 0
 }
 
-
 gum_choose_VM() {
 	if find . -maxdepth 1 -name '*.conf' >/dev/null 2>&1; then
 		chosen=$(find . -maxdepth 1 -name '*.conf' | cut -d'/' -f2 | rev | cut -d'.' -f2-9 | rev | gum filter --select-if-one)
@@ -281,7 +280,6 @@ snapshot_VM() {
 	return "$status"
 }
 
-
 gum_choose_running() {
 	pid_files=(*/*.pid)
 	if [ ${#pid_files[@]} -gt 0 ]; then
@@ -296,6 +294,7 @@ gum_choose_running() {
 		gum style --foreground 1 "Can't!" && selected=""
 	fi
 }
+
 # test
 gum_choose_runnings() {
 	pid_files=(*/*.pid)
@@ -334,6 +333,7 @@ kill_vm() {
 		show_headers
 	fi
 }
+
 # test
 kill_vms() {
 	gum_choose_runnings
@@ -361,6 +361,7 @@ open_distro_homepage() {
 	gum_filter_os
 	"$QUICKGET" -o "${os}" >/dev/null 2>&1 &
 }
+
 # shellcheck disable=SC2015
 icons_or() {
 	gum confirm "   Use icons?

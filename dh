@@ -247,7 +247,6 @@ function set_ramdisk() {
 		--text="$([ "${RAMDISK}" == "yes" ] && echo "RAM disk enabled: ${RAMDISK_DIR}" || echo "RAM disk disabled")"
 }
 
-
 DH_VERSION_FILE=""
 function install_dh() {
 	if [[ -n "${APPDIR:-}" ]]; then
@@ -688,8 +687,6 @@ function renew_supported_vm() {
 	create_desktop_entry
 }
 
-
-
 function distrohopper_about() {
 	echo "[dh] About..."
 		yad --about --pname=DistroHopper --image="${DH_ICON_DIR}/hop.png" --pversion="${version}" \
@@ -848,7 +845,6 @@ function distrohopper_gui() {
 		--window-icon="${DH_ICON_DIR}/hop.png" --width=900 --height=900 \
 		--title="${progname}" --tab="run VM" --tab="download VM" --tab="Options"
 }
-
 
 run_in_terminal
 if [ "${interminal}" = "yes" ]; then
