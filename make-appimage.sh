@@ -56,4 +56,4 @@ fi
 quick-sharun --make-appimage
 
 # Smoke test (use --simple-test if the GUI cannot run in CI).
-quick-sharun --test ./dist/*.AppImage
+quick-sharun --simple-test ./dist/*.AppImage
