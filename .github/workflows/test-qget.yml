@@ -69,7 +69,7 @@ jobs:
           sudo apt-get -y update
           sudo apt-get -y install curl jq qemu-utils uuid-runtime
       - name: "Generate public metadata 🏗️"
-        if: ${{ !startsWith(matrix.distro, 'windows') }}
+        if: ${{ !startsWith(matrix.distro, 'windows') && matrix.distro != 'redox-os' }}
         run: |
           mkdir -p results
           ./generate "${{ matrix.distro }}" 2>&1 | tee results/generate.log
@@ -79,6 +79,9 @@ jobs:
         run: |
           mkdir -p results
           case "${DISTRO}" in
+            redox-os)
+              echo "SKIP: ${DISTRO} (host blocks automated access from CI runners)" | tee results/check.txt
+              ;;
             windows*)
               if [ "${WINDOWS_PROBE:-false}" = true ]; then
                 ./scripts/check-windows-ci "${DISTRO}" 2>&1 | tee results/check.txt
