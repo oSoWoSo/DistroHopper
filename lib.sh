@@ -323,16 +323,30 @@ function web_get() {
 # Check if a URL is reachable
 function web_check() {
 	local HEADERS=()
-	local URL="${1}"
-	while (("$#")); do
-		if [ "${1}" == "--header" ]; then
-			HEADERS+=("${1}" "${2}")
-			shift 2
+	local URL=""
+	# Collect URL (last non-option arg) and headers.
+	local args=("$@")
+	# Separate --header pairs and find URL.
+	local i=0
+	while (( i < ${#args[@]} )); do
+		if [ "${args[$i]}" == "--header" ]; then
+			HEADERS+=("${args[$i]}" "${args[$((i+1))]}")
+			i=$((i+2))
 		else
-			shift
+			URL="${args[$i]}"
+			i=$((i+1))
 		fi
 	done
-	curl --disable --silent --location --head --output /dev/null --fail --connect-timeout 30 --max-time 30 --retry 3 "${HEADERS[@]}" "${URL}"
+	# Prefer HEAD; fall back to a tiny range GET, which some hosts/CDNs
+	# (e.g. Cloudflare-fronted mirrors) answer when HEAD is blocked.
+	if curl --disable --silent --location --head --output /dev/null --fail \
+		--connect-timeout 30 --max-time 30 --retry 3 \
+		-A "Mozilla/5.0" "${HEADERS[@]}" "${URL}" 2>/dev/null; then
+		return 0
+	fi
+	curl --disable --silent --location --range 0-0 --output /dev/null --fail \
+		--connect-timeout 30 --max-time 30 --retry 3 \
+		-A "Mozilla/5.0" "${HEADERS[@]}" "${URL}" 2>/dev/null
 }
 
 # ---------------------------------------------------------------------------
