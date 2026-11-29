@@ -78,8 +78,13 @@ _base_releases_() {
 	local BASE_OS="${1}"
 	if [ "${BASE_OS}" == "artix-linux" ]; then
 		local BASE_ISOS=""
-		BASE_ISOS=$(web_pipe "https://mirror3.artixlinux.org/iso/" \
-			| grep -oE 'artix-[A-Za-z0-9-]+-[0-9]{8}-x86_64[.]iso')
+		local attempt
+		for attempt in 1 2 3; do
+			BASE_ISOS=$(web_pipe "https://mirror3.artixlinux.org/iso/" \
+				| grep -oE 'artix-[A-Za-z0-9-]+-[0-9]{8}-x86_64[.]iso')
+			[ -n "${BASE_ISOS}" ] && break
+			sleep 2
+		done
 		echo "${BASE_ISOS}" \
 			| sed -E 's/^artix-.*-([0-9]{8})-x86_64[.]iso$/\1/' \
 			| sort -Vu | tail -n 1
@@ -107,8 +112,13 @@ _base_editions_() {
 		local RELEASE=""
 		local BASE_ISOS=""
 		RELEASE=$(_base_releases_ artix-linux)
-		BASE_ISOS=$(web_pipe "https://mirror3.artixlinux.org/iso/" \
-			| grep -oE "artix-[A-Za-z0-9-]+-${RELEASE}-x86_64[.]iso")
+		local attempt
+		for attempt in 1 2 3; do
+			BASE_ISOS=$(web_pipe "https://mirror3.artixlinux.org/iso/" \
+				| grep -oE "artix-[A-Za-z0-9-]+-${RELEASE}-x86_64[.]iso")
+			[ -n "${BASE_ISOS}" ] && break
+			sleep 2
+		done
 		echo "${BASE_ISOS}" | sed -E "s/^artix-(.*)-${RELEASE}-x86_64[.]iso$/\\1/" | sort -u
 		return
 	fi
@@ -138,6 +148,10 @@ get_() {
 
 	case "${BASE_TEMPLATE}" in
 		artix-linux)
+			if [ -z "${SELECTED_RELEASE}" ] || [ -z "${SELECTED_EDITION}" ]; then
+				# Mirror temporarily unavailable: skip instead of emitting a broken URL.
+				return 0
+			fi
 			URL="https://mirror3.artixlinux.org/iso"
 			ISO="artix-${SELECTED_EDITION}-${SELECTED_RELEASE}-x86_64.iso"
 			HASH=$(web_pipe "${URL}/sha256sums" | awk -v iso="${ISO}" '$2 == iso {print $1; exit}')

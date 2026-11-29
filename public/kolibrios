@@ -48,13 +48,10 @@ get_() {
 
 extract_() {
 	if [[ ${ISO} = *".7z" ]]; then
-		if [ -z "$(command -v 7z)" ]; then echo $"ERROR! '7zip' needs installing. Unable to extract file."
-		else
-			7z e "${VM_PATH}/${ISO}" -o"${VM_PATH}" >/dev/null 2>&1
-			rm -f "${VM_PATH}/${ISO}"
-			ISO="$(ls -1 "${VM_PATH}/"*.iso)"
-			ISO="$(basename "${ISO}")"
-		fi
+		7z e "${VM_PATH}/${ISO}" -o"${VM_PATH}" >/dev/null 2>&1
+		rm -f "${VM_PATH}/${ISO}"
+		ISO="$(ls -1 "${VM_PATH}/"*.iso)"
+		ISO="$(basename "${ISO}")"
 	fi
 }
 
