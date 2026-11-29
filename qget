@@ -194,7 +194,12 @@ function show_os_info() {
 function os_support() {
 	local dir file filename
 	local seen=""
-	for dir in "${PUBLIC_DIR}" "${TEMPLATES_DIR}"; do
+	# When forced to public only, never list templates.
+	local dirs=("${PUBLIC_DIR}")
+	if [ "${DH_FORCE_PUBLIC:-no}" != "yes" ]; then
+		dirs=("${PUBLIC_DIR}" "${TEMPLATES_DIR}")
+	fi
+	for dir in "${dirs[@]}"; do
 		[ -d "$dir" ] || continue
 		for file in "$dir"/*; do
 			[ -f "$file" ] || continue
@@ -1333,6 +1338,7 @@ Arguments:
   --open-homepage <os>                     : Open homepage for the OS
   --show          [--arch <arch>] [--release <release>] [os] : Show OS information
   --templates                               : Read metadata from templates/ (live) instead of public/ (static)
+  --public                                  : Read metadata from public/ (static) only, no template fallback
   --version                                : Show version
   --help                                   : Show this help message
   --ui                                     : Run in UI mode
@@ -1382,6 +1388,17 @@ while [ "$#" -gt 0 ]; do
 			# and editions live, so this always reflects the current
 			# upstream state but needs network access and is slower.
 			DH_USE_TEMPLATES="yes"
+			export DH_USE_TEMPLATES
+			shift
+			;;
+
+		--public|-public)
+			# Force reading metadata from the generated public/ files only,
+			# disabling the automatic fallback to templates/ when a distro
+			# is missing from public/.
+			DH_FORCE_PUBLIC="yes"
+			export DH_FORCE_PUBLIC
+			DH_USE_TEMPLATES="no"
 			export DH_USE_TEMPLATES
 			shift
 			;;

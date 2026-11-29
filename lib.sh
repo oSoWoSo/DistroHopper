@@ -821,7 +821,8 @@ dh_load_os() {
 		file="${PUBLIC_DIR}/${os}"
 		# Fall back to the template when generated metadata is missing for
 		# this particular OS, so qget keeps working without a full generate.
-		if [ ! -f "${file}" ] && [ -f "${TEMPLATES_DIR}/${os}" ]; then
+		# Disabled when the user explicitly requested public/ only.
+		if [ "${DH_FORCE_PUBLIC:-no}" != "yes" ] && [ ! -f "${file}" ] && [ -f "${TEMPLATES_DIR}/${os}" ]; then
 			export DH_USE_TEMPLATES="yes"
 			file="${TEMPLATES_DIR}/${os}"
 		fi
