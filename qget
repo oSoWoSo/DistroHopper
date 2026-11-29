@@ -975,6 +975,16 @@ function check_download_url() {
 	return 0
 }
 
+function ensure_7z_available() {
+	if [[ "${ISO:-}" == *.7z ]]; then
+		if ! command -v 7z &>/dev/null && ! command -v 7zz &>/dev/null && ! command -v 7za &>/dev/null; then
+			echo "$(printf -- "$MSG_ERROR_7ZIP_NEEDS_INSTALLING_UNABLE")" >&2
+			return 1
+		fi
+	fi
+	return 0
+}
+
 function create_vm() {
 	# shellcheck disable=SC2206
 	local URL_HASH=(${1// / })
@@ -1027,6 +1037,7 @@ function create_vm() {
 				check_hash "${ISO}" "${HASH}" || return $?
 			fi
 			dh_load_os "${OS}"
+			ensure_7z_available || return $?
 			if declare -F extract_ >/dev/null; then
 				extract_ || return $?
 			fi
@@ -1066,6 +1077,7 @@ function create_vm() {
 				check_hash "${ISO}" "${HASH}" || return $?
 			fi
 			dh_load_os "${OS}"
+			ensure_7z_available || return $?
 			if declare -F extract_ >/dev/null; then
 				extract_ || return $?
 			fi
@@ -1139,6 +1151,7 @@ function create_vm() {
 		fi
 	fi
 	dh_load_os "${OS}"
+	ensure_7z_available || return $?
 	if declare -F extract_ >/dev/null; then
 		extract_ || return $?
 	fi
