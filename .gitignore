@@ -45,6 +45,10 @@
 !/generate
 !/templates
 
+# generated
+!/public
+/public/tmp_*
+
 # OS icons
 !/icons
 
