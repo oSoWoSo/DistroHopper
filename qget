@@ -805,10 +805,20 @@ function test_all() {
 			if [ -n "${WANT_EDITION}" ]; then
 				TEST_EDITIONS="${WANT_EDITION}"
 			fi
-			for EDITION in ${TEST_EDITIONS}; do
-				validate_release releases_
-				URL=$(get_ | cut -d' ' -f1 | head -n 1)
-				if [ "${OPERATION}" == "show" ]; then
+						for EDITION in ${TEST_EDITIONS}; do
+							validate_release releases_
+							URL=$(get_ | cut -d' ' -f1 | head -n 1)
+							if [ -z "${URL}" ]; then
+								# The distro template signals "not available" by
+								# returning no URL; treat that as a skip, not a failure.
+								if [ "${OPERATION}" == "show" ]; then
+									test_result "${OS}" "${RELEASE}" "${EDITION}" ""
+								elif [ "${OPERATION}" == "test" ]; then
+									test_result "${OS}" "${RELEASE}" "${EDITION}" "" "SKIP"
+								fi
+								continue
+							fi
+							if [ "${OPERATION}" == "show" ]; then
 					test_result "${OS}" "${RELEASE}" "${EDITION}" "${URL}"
 				elif [ "${OPERATION}" == "test" ]; then
 					CHECK=$(web_check "${URL}" && echo "PASS" || echo "FAIL")

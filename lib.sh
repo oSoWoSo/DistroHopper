@@ -341,12 +341,12 @@ function web_check() {
 	# (e.g. Cloudflare-fronted mirrors) answer when HEAD is blocked.
 	if curl --disable --silent --location --head --output /dev/null --fail \
 		--connect-timeout 30 --max-time 30 --retry 3 \
-		-A "Mozilla/5.0" "${HEADERS[@]}" "${URL}" 2>/dev/null; then
+		"${HEADERS[@]}" "${URL}" 2>/dev/null; then
 		return 0
 	fi
 	curl --disable --silent --location --range 0-0 --output /dev/null --fail \
 		--connect-timeout 30 --max-time 30 --retry 3 \
-		-A "Mozilla/5.0" "${HEADERS[@]}" "${URL}" 2>/dev/null
+		"${HEADERS[@]}" "${URL}" 2>/dev/null
 }
 
 # ---------------------------------------------------------------------------
