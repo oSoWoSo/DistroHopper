@@ -12,6 +12,10 @@ GPG=""
 RSS=""
 DW=""
 
+function arch_() {
+	echo amd64 arm64
+}
+
 # The official CentOS Stream mirror. The layout is
 #   <base>/<release>-stream/BaseOS/<arch>/iso/
 # where <arch> is the upstream architecture name.
@@ -30,10 +34,6 @@ function releases_() {
 
 function editions_() {
 	echo boot dvd1
-}
-
-function arch_() {
-	echo amd64 arm64
 }
 
 function get_() {

@@ -17,10 +17,6 @@ function releases_() {
 	echo 26.10
 }
 
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	local URL="https://genode.org/files/sculpt/sculpt-${RELEASE/./-}.img"
 	echo "${URL} fc516fe436ec0d926cebb4a4b4dc9d5f5bc7e50cc4eabc8e54c01a8fb1820955"

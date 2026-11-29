@@ -20,10 +20,6 @@ function editions_() {
 	echo base education
 }
 
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	local URL="https://iso.fuss.bz.it/fuss${RELEASE}/client"
 	local ISO=""

@@ -52,10 +52,6 @@ function editions_() {
 	' | sort -u
 }
 
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	case "${ARCH:-amd64}" in amd64|x86_64) ;; *) return 1 ;; esac
 	case "${EDITION}" in debian|slackware) ;; *) return 1 ;; esac

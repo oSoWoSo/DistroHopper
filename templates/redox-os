@@ -12,16 +12,16 @@ GPG=""
 RSS=""
 DW=""
 
+function arch_() {
+	echo amd64 arm64 i586 riscv64
+}
+
 function releases_() {
 	echo livedisk harddrive
 }
 
 function editions_() {
 	echo demo desktop server
-}
-
-function arch_() {
-	echo amd64 arm64 i586 riscv64
 }
 
 function get_() {

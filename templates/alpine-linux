@@ -12,6 +12,10 @@ GPG=""
 RSS=""
 DW=""
 
+function arch_() {
+	echo amd64 arm64
+}
+
 function releases_() {
 	local UPSTREAM_ARCH="x86_64" VERSION
 	[ "${ARCH:-amd64}" == arm64 ] && UPSTREAM_ARCH=aarch64
@@ -27,10 +31,6 @@ function releases_() {
 
 function editions_() {
 	echo standard
-}
-
-function arch_() {
-	echo amd64 arm64
 }
 
 function get_() {

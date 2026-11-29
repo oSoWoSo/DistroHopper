@@ -12,6 +12,10 @@ GPG=""
 RSS=""
 DW=""
 
+function arch_() {
+	echo amd64 arm64 ppc64el s390x
+}
+
 function releases_() {
 	# The feed retains beta entries after the corresponding final release.
 	web_pipe "https://getfedora.org/releases.json" | jq -r '
@@ -32,10 +36,6 @@ function editions_() {
 			and .variant != "Cloud" and .variant != "Everything"
 			and .subvariant != "Security" and .subvariant != "Server_KVM"
 			and .subvariant != "SoaS")) | map(.subvariant) | unique | .[]'
-}
-
-function arch_() {
-	echo amd64 arm64 ppc64el s390x
 }
 
 function get_() {

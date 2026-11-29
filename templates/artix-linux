@@ -31,11 +31,6 @@ function editions_() {
 		| sort -u)
 }
 
-
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	local HASH=""
 	local ISO=""

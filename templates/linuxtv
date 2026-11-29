@@ -12,10 +12,6 @@ GPG=""
 RSS="https://github.com/guruswarupa/LinuxTV/releases.atom"
 DW="https://distrowatch.com/linuxtv"
 
-function arch_() {
-	echo amd64
-}
-
 function releases_() {
 	echo latest
 }

@@ -16,10 +16,6 @@ function releases_() {
 	echo latest
 }
 
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	local FILE
 	FILE=$(web_pipe "${RSS}" \

@@ -13,6 +13,10 @@ RSS=""
 DW=""
 GUEST="linux"
 
+function arch_() {
+	echo amd64 arm64
+}
+
 function releases_() {
 	web_pipe "https://raw.githubusercontent.com/bedrocklinux/bedrocklinux-userland/0.7/releases" \
 		| sed '/^# Past releases/,$d' \
@@ -20,15 +24,12 @@ function releases_() {
 		| head -n 1 \
 		| cut -d- -f3
 }
+
 function editions_() {
 	case "${ARCH}" in
 		amd64) echo alpine-linux arch-linux artix-linux centos-stream debian devuan-gnu-linux gentoo-linux ubuntu-server void-linux;;
 		arm64) echo alpine-linux centos-stream debian raspberry-pi-os void-linux;;
 	esac
-}
-
-function arch_() {
-	echo amd64 arm64
 }
 
 function _base_template_() {
@@ -105,7 +106,6 @@ function _base_editions_() {
 		fi
 	)
 }
-
 
 function get_() {
 	local BASE_OS="${EDITION}"
@@ -228,7 +228,6 @@ function extract_() {
 	echo "  su -c 'sh ./${INSTALLER} --hijack'"
 	echo "  reboot"
 }
-
 
 function config_() {
 	echo 'disk_size="32G"' >> "${CONF_FILE}"

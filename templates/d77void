@@ -49,10 +49,6 @@ function editions_() {
 	_d77_images_ | cut -f1 | sort -u
 }
 
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	[ "${RELEASE:-latest}" = latest ] || return 1
 	case "${ARCH:-${QEMU_ARCH:-amd64}}" in

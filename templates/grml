@@ -13,16 +13,16 @@ GPG=""
 RSS=""
 DW=""
 
+function arch_() {
+	echo amd64 arm64
+}
+
 function releases_() {
 	echo $(web_pipe "https://download.grml.org/" | grep -oE 'grml-20[0-9]{2}\.[0-9]{2}-' | sed 's/grml-//; s/-//' | sort -uVr | head -n 5) testing unstable
 }
 
 function editions_() {
 	echo small full
-}
-
-function arch_() {
-	echo amd64 arm64
 }
 
 function get_() {

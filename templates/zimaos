@@ -17,14 +17,6 @@ function releases_() {
 		| jq -r '.tag_name // empty'
 }
 
-function editions_() {
-	echo installer
-}
-
-function arch_() {
-	echo amd64
-}
-
 function get_() {
 	local RELEASE_JSON URL HASH
 	RELEASE_JSON=$(web_pipe "https://api.github.com/repos/IceWhaleTech/ZimaOS/releases/tags/${RELEASE}")
