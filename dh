@@ -112,6 +112,9 @@ function set_variables() {
 	[ -n "${terminal}" ] || terminal="true"
 	if [ "${USE_TEMPLATES}" == "yes" ]; then
 		export DH_USE_TEMPLATES="yes"
+		export DH_USER_TEMPLATES="yes"
+	else
+		unset DH_USER_TEMPLATES
 	fi
 	# shellcheck disable=SC2090
 	# Keep the per-user icon cache in sync with the shipped icons.
@@ -788,8 +791,10 @@ function set_use_templates() {
 	export USE_TEMPLATES
 	if [ "${USE_TEMPLATES}" == "yes" ]; then
 		export DH_USE_TEMPLATES="yes"
+		export DH_USER_TEMPLATES="yes"
 	else
 		unset DH_USE_TEMPLATES
+		unset DH_USER_TEMPLATES
 	fi
 	save_config || return 1
 	echo "Metadata source changed to: ${USE_TEMPLATES}"
