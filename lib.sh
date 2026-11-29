@@ -1,3 +1,13 @@
+# Locale translation support (replaces deprecated $"..." syntax).
+# Load language strings (vote-style i18n).
+_DH_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "${_DH_SCRIPT_DIR}/lang/en.cfg" ]; then
+    # shellcheck source=lang/en.cfg
+    source "${_DH_SCRIPT_DIR}/lang/en.cfg"
+elif [ -f "${_DH_SCRIPT_DIR}/../lang/en.cfg" ]; then
+    source "${_DH_SCRIPT_DIR}/../lang/en.cfg"
+fi
+
 #!/usr/bin/env bash
 #
 # lib.sh — shared functions for web-create and web-deploy
@@ -306,15 +316,15 @@ function web_get() {
 	fi
 
 	if [[ ${OS} != windows && ${OS} != macos && ${OS} != windows-server ]]; then
-		echo $"Downloading ${PRETTY} ${RELEASE} ${EDITION}"
-		echo $"- URL: ${URL}"
+		echo "$(printf -- "$MSG_DOWNLOADING" "${PRETTY}" "${RELEASE}" "${EDITION}")"
+		echo "$(printf -- "$MSG_URL" "${URL}")"
 		local _path="${DIR}/${FILE}"
 		[[ "${_path}" != /* ]] && _path="${PWD}/${_path}"
 		echo "- PATH: ${_path}"
 	fi
 
 	if ! curl --disable --fail --progress-bar --location --output "${DIR}/${FILE}" --continue-at - --user-agent "${USER_AGENT}" "${HEADERS[@]}" -- "${URL}"; then
-		echo $"ERROR! Failed to download ${URL} with curl."
+		echo "$(printf -- "$MSG_ERROR_FAILED_TO_DOWNLOAD_WITH" "${URL}")"
 		rm -f "${DIR}/${FILE}"
 		return 1
 	fi
@@ -421,7 +431,7 @@ function check_hash() {
 			curl --disable --silent --location --fail -o "${auto_sig}" "${SUMS_URL}.gpg" 2>/dev/null; then
 			check_signature "${iso}" "${auto_sig}" "${GPG}"
 		else
-			echo $"WARNING! GPG set but no .asc/.gpg signature found at ${SUMS_URL}"
+			echo "$(printf -- "$MSG_WARNING_GPG_SET_BUT_NO" "${SUMS_URL}")"
 		fi
 		rm -f "${auto_sig}"
 	fi
@@ -432,20 +442,20 @@ function check_hash() {
 	64) hash_algo=sha256sum ;;
 	128) hash_algo=sha512sum ;;
 	*)
-		echo $"WARNING! Can't guess hash algorithm, not checking ${iso} hash."
+		echo "$(printf -- "$MSG_WARNING_CAN_T_GUESS_HASH" "${iso}")"
 		return
 		;;
 	esac
-	echo -n $"Checking ${iso} with ${hash_algo}... "
+	printf '%s' "$(printf -- "$MSG_CHECKING_WITH" "${iso}" "${hash_algo}")"
 	if ! echo "${hash} ${iso}" | ${hash_algo} --check --status; then
 		status="FAIL"
-		echo $"ERROR!"
-		echo $"${iso} doesn't match ${hash}. Try running 'qget' again."
+		echo "$(printf -- "$MSG_ERROR")"
+		echo "$(printf -- "$MSG_DOESN_T_MATCH_TRY_RUNNING" "${iso}" "${hash}")"
 		table_add_row "$OS" "amd64" "$RELEASE" "$EDITION" "$iso" "$status"
 		exit 1
 	else
 		status="PASS"
-		echo $"Good!"
+		echo "$(printf -- "$MSG_GOOD")"
 		table_add_row "$OS" "amd64" "$RELEASE" "$EDITION" "$iso" "$status"
 	fi
 }
@@ -472,16 +482,16 @@ function zsync_get() {
 		if ! mkdir -p "${DIR}" 2>/dev/null; then
 			error_unable_to_create_dir
 		fi
-		echo $"Downloading ${PRETTY} ${RELEASE} ${EDITION} from ${URL}"
+		echo "$(printf -- "$MSG_DOWNLOADING_FROM" "${PRETTY}" "${RELEASE}" "${EDITION}" "${URL}")"
 		if ! zsync "${URL/https/http}.zsync" -i "${DIR}/${OUT}" -o "${DIR}/${OUT}" 2>/dev/null; then
-			echo $"ERROR! Failed to download ${URL/https/http}.zsync"
+			echo "ERROR! Failed to download ${URL/https/http}.zsync"
 			exit 1
 		fi
 		if [ -e "${DIR}/${OUT}.zs-old" ]; then
 			rm "${DIR}/${OUT}.zs-old"
 		fi
 	else
-		echo $"INFO: zsync not found, falling back to curl"
+		echo "$(printf -- "$MSG_INFO_ZSYNC_NOT_FOUND_FALLING")"
 		if [ -n "${3}" ]; then
 			web_get "${1}" "${2}" "${3}"
 		else
@@ -523,7 +533,7 @@ function ensure_iso_in_shared_dir() {
 	if [ -n "${ISO_DIR:-}" ] && [[ "${name}" == *.iso || "${name}" == *.ISO ]]; then
 		if [ ! -f "${ISO_DIR}/${name}" ] && [ -f "${VM_PATH}/${name}" ]; then
 			mkdir -p "${ISO_DIR}"
-			echo $" - Moving ${name} to shared ISO directory ${ISO_DIR}"
+			echo "$(printf -- "$MSG_MOVING_TO_SHARED_ISO_DIRECTORY" "${name}" "${ISO_DIR}")"
 			mv "${VM_PATH}/${name}" "${ISO_DIR}/${name}"
 		fi
 	fi
@@ -562,13 +572,13 @@ function make_vm_config() {
 	[ -n "${ISO_FILE}" ] && ensure_iso_in_shared_dir "${ISO_FILE}"
 
 	if [ ! -e "${CONF_FILE}" ]; then
-		echo $"Making ${CONF_FILE}"
+		echo "$(printf -- "$MSG_MAKING" "${CONF_FILE}")"
 		local DISK_PATH="${VM_PATH}/disk.qcow2"
 		local IMAGE_PATH="$(image_target_dir "${IMAGE_FILE}")/${IMAGE_FILE}"
 		if [ "${RAMDISK:-}" == "yes" ]; then
 			DISK_PATH="${RAMDISK_DIR:-/dev/shm/quickemu}/${VM_PATH}/disk.qcow2"
 			mkdir -p "$(dirname "${DISK_PATH}")" || return 1
-			echo $" - Disk will be created in RAM (tmpfs): ${DISK_PATH}"
+			echo "$(printf -- "$MSG_DISK_WILL_BE_CREATED_IN" "${DISK_PATH}")"
 		fi
 		if [ -n "${ISO_DIR:-}" ] && [[ "${IMAGE_FILE}" == *.iso || "${IMAGE_FILE}" == *.ISO ]]; then
 			mkdir -p "${ISO_DIR}"
@@ -586,7 +596,7 @@ disk_img="${DISK_PATH}"
 ${ARCH_LINE:+${ARCH_LINE}
 }${IMAGE_LINE}
 EOF
-		echo $" - Setting ${CONF_FILE} executable"
+		echo "$(printf -- "$MSG_SETTING_EXECUTABLE" "${CONF_FILE}")"
 		chmod u+x "${CONF_FILE}"
 		if [ -n "${ISO_FILE}" ]; then
 			echo "fixed_iso=\"$(image_target_dir "${ISO_FILE}")/${ISO_FILE}\"" >>"${CONF_FILE}"
@@ -596,12 +606,12 @@ EOF
 		fi
 		if [ "${OPERATION:-}" == ui ]; then
 			echo
-			gum confirm $"Run new ${OS} VM?" && quickemu --vm "${CONF_FILE}"
+						gum confirm echo "$(printf -- "$MSG_RUN_NEW_VM" "${OS}")" && quickemu --vm "${CONF_FILE}"
 		fi
 	fi
-	echo -e $"\nTo start your ${PRETTY} virtual machine run:"
+	echo -e "$(printf -- "$MSG_NTO_START_YOUR_VIRTUAL_MACHINE" "${PRETTY}")"
 	if [ "${OS}" == "slint" ]; then
-		echo -e $"    quickemu --vm ${CONF_FILE}\nTo start Slint with braille support run:\n    quickemu --vm --braille --display sdl ${CONF_FILE}"
+		echo -e "$(printf -- "$MSG_QUICKEMU_VM_NTO_START_SLINT" "${CONF_FILE}" "${CONF_FILE}")"
 	else
 		echo "    quickemu --vm ${CONF_FILE}"
 	fi

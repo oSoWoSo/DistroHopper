@@ -37,7 +37,7 @@ check_hash() {
 	fi
 
 	if [[ "$status" == "FAIL" ]]; then
-		echo $"ERROR!"
+		echo "$(printf -- "$MSG_ERROR")"
 		exit 1
 	fi
 }

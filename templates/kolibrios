@@ -35,7 +35,7 @@ function get_() {
 
 function extract_() {
 	if [[ ${ISO} = *".7z" ]]; then
-		if [ -z "$(command -v 7z)" ]; then echo $"ERROR! '7zip' needs installing. Unable to extract file."
+				if [ -z "$(command -v 7z)" ]; then echo "$(printf -- "$MSG_ERROR_7ZIP_NEEDS_INSTALLING_UNABLE")"
 		else
 			7z e "${VM_PATH}/${ISO}" -o"${VM_PATH}" >/dev/null 2>&1
 			rm -f "${VM_PATH}/${ISO}"
