@@ -3,6 +3,30 @@ name: Build AppImage
 on:
   push:
     branches: [all]
+    paths:
+      - documents/*
+      - icons/*
+      - lang/*
+      - locale/*
+      - public/*
+      - scripts/*
+      - templates/*
+      - AppRun
+      - dh
+      - dh.desktop
+      - dh.conf
+      - generate
+      - lib.sh
+      - make-appimage.sh
+      - qget
+      - quickemu
+      #- q
+      #- qrun
+      #- quickfzf
+      #- quickget
+      #- quickreport
+      #- quicktest
+      #- quicktui
   release:
     types: [published]
   workflow_dispatch: {}
