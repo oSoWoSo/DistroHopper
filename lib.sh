@@ -815,6 +815,15 @@ export -f dh_metadata_ready dh_metadata_releases dh_metadata_editions dh_metadat
 dh_load_os() {
 	local os="${1}"
 	local file=""
+	# Reset the effective mode from the user's preference so a previous
+	# OS's template fallback does not leak into this load.
+	if [ "${DH_FORCE_PUBLIC:-no}" == "yes" ]; then
+		export DH_USE_TEMPLATES="no"
+	elif [ "${DH_USER_TEMPLATES:-no}" == "yes" ]; then
+		export DH_USE_TEMPLATES="yes"
+	else
+		export DH_USE_TEMPLATES="no"
+	fi
 	if [ "${DH_USE_TEMPLATES:-no}" == "yes" ]; then
 		file="${TEMPLATES_DIR}/${os}"
 	else
@@ -827,6 +836,7 @@ dh_load_os() {
 			file="${TEMPLATES_DIR}/${os}"
 		fi
 	fi
+	# ... (source file) ...
 	[ -f "${file}" ] || return 1
 	unset -f releases_ editions_ arch_ get_ config_ extract_ languages_ 2>/dev/null
 	# Per-architecture overrides are distro specific (EDITIONS_amd64, ...).
@@ -1549,3 +1559,9 @@ rosette_info() {
 	echo ""
 }
 export -f rosette_info
+
+# Capture an inherited template preference so dh_load_os can reset the
+# effective mode per OS without losing the user choice.
+if [ -z "${DH_USER_TEMPLATES:-}" ] && [ "${DH_USE_TEMPLATES:-no}" == "yes" ]; then
+	export DH_USER_TEMPLATES="yes"
+fi
