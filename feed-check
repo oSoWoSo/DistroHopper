@@ -78,9 +78,11 @@ while IFS=$'|' read -r dw_slug dh_os iso_url title; do
         avail="BROKEN(${http_code})"
     fi
 
-    # Is this ISO offered by DistroHopper?
+    # Is this ISO offered by DistroHopper? Compare by filename, since
+    # mirrors/paths may differ between the feed and DistroHopper.
     offered="no"
-    if ./qget --check "${dh_os}" 2>/dev/null | grep -qF "${iso_url}"; then
+    iso_name="${iso_url##*/}"
+    if ./qget --check "${dh_os}" 2>/dev/null | grep -qF "${iso_name}"; then
         offered="yes"
     fi
 
