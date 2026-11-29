@@ -49,10 +49,10 @@ function get_() {
 	local ISO=""
 	local _needle=""
 	case "${EDITION}" in
-		loaded) _needle="linux-xfce-loaded.iso" ;;
-		xlibre) _needle="xfce-xlibre-loaded.iso" ;;
-		musl) _needle="musl-linux-xfce-loaded.iso" ;;
-		musl-xlibre) _needle="musl-linux-xfce-xlibre-loaded.iso" ;;
+		loaded|flagship) _needle="linux-xfce-flagship.iso" ;;
+		xlibre|xlibre-flagship) _needle="xfce-xlibre-flagship.iso" ;;
+		musl|musl-flagship) _needle="musl-linux-xfce-flagship.iso" ;;
+		musl-xlibre|musl-xlibre-flagship) _needle="musl-linux-xfce-xlibre-flagship.iso" ;;
 		*) _needle="${EDITION}" ;;
 	esac
 	ISO=$(web_pipe "${URL}/" | grep -oE "pepvoid-${ARCH_UP}-[^\"']*\.iso" | grep -F "${_needle}" | head -n 1)
