@@ -14,8 +14,11 @@ DW=""
 GUEST="freebsd"
 
 function releases_() {
-	#shellcheck disable=SC2046,SC2005
-	web_pipe "https://download.freebsd.org/ftp/releases/amd64/amd64/" | grep -Eo "href=\"[0-9\.]+-RELEASE" | grep -oE '[0-9\.]+' | sort -r
+	# List available release directories (RELEASE and RC/BETA), newest first.
+	web_pipe "https://download.freebsd.org/ftp/releases/amd64/amd64/" \
+		| grep -Eo 'href="[0-9.]+-(RELEASE|RC[0-9]+)' \
+		| sed 's/href="//' \
+		| sort -rV | uniq
 }
 
 function editions_() {
@@ -24,8 +27,9 @@ function editions_() {
 
 function get_() {
 	local HASH=""
-	local ISO="FreeBSD-${RELEASE}-RELEASE-amd64-${EDITION}.iso"
-	local URL="https://download.freebsd.org/ftp/releases/amd64/amd64/ISO-IMAGES/${RELEASE}"
-	HASH=$(web_pipe "${URL}/CHECKSUM.SHA256-FreeBSD-${RELEASE}-RELEASE-amd64" | grep "${ISO}" | grep -v ".xz" | cut -d' ' -f4)
+	local ISO="FreeBSD-${RELEASE}-amd64-${EDITION}.iso"
+	local VER="${RELEASE%%-*}"
+	local URL="https://download.freebsd.org/ftp/releases/amd64/amd64/ISO-IMAGES/${VER}"
+	HASH=$(web_pipe "${URL}/CHECKSUM.SHA256-FreeBSD-${RELEASE}-amd64" | grep "${ISO}" | grep -v ".xz" | cut -d' ' -f4)
 	echo "${URL}/${ISO} ${HASH}"
 }

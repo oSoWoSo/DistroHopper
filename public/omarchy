@@ -17,20 +17,19 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="4.0.0"
+RELEASES="4.6.0-rc1"
 QEMU_ARCH="amd64"
 
 releases_() {
-	echo 4.0.0
+	# Latest Omarchy release from GitHub.
+	web_pipe "https://api.github.com/repos/basecamp/omarchy/releases?per_page=1" \
+		| python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["tag_name"].lstrip("v"))'
 }
 
 get_() {
 	local HASH=""
-	local ISO=""
-	local URL=""
-	HASH="9224fab3720560f771969a99a499e5f7e0f8e2d6a0681d872d52f05fb5003da4"
-	ISO="omarchy-${RELEASE}.iso"
-	URL="https://iso.omarchy.org"
+	local ISO="omarchy-${RELEASE}-x86.iso"
+	local URL="https://iso.omarchy.org"
 	echo "${URL}/${ISO} ${HASH}"
 }
 
