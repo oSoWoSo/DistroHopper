@@ -192,16 +192,18 @@ function show_os_info() {
 	rosette_info "${os}"
 }
 function os_support() {
-	if [ "${DH_USE_TEMPLATES:-no}" == "yes" ]; then
-		DIR="${TEMPLATES_DIR}"
-	else
-		DIR="${PUBLIC_DIR}"
-	fi
-	for file in "$DIR"/*; do
-		if [[ -f "$file" ]] && [[ ! "$file" =~ tmp_ ]]; then
+	local dir file filename
+	local seen=""
+	for dir in "${PUBLIC_DIR}" "${TEMPLATES_DIR}"; do
+		[ -d "$dir" ] || continue
+		for file in "$dir"/*; do
+			[ -f "$file" ] || continue
+			[[ "$file" =~ tmp_ ]] && continue
 			filename="${file##*/}"
+			case " ${seen} " in *" ${filename} "*) continue ;; esac
+			seen="${seen} ${filename}"
 			echo "$filename"
-		fi
+		done
 	done
 }
 

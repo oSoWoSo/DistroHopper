@@ -805,6 +805,12 @@ dh_load_os() {
 		file="${TEMPLATES_DIR}/${os}"
 	else
 		file="${PUBLIC_DIR}/${os}"
+		# Fall back to the template when generated metadata is missing for
+		# this particular OS, so qget keeps working without a full generate.
+		if [ ! -f "${file}" ] && [ -f "${TEMPLATES_DIR}/${os}" ]; then
+			export DH_USE_TEMPLATES="yes"
+			file="${TEMPLATES_DIR}/${os}"
+		fi
 	fi
 	[ -f "${file}" ] || return 1
 	unset -f releases_ editions_ arch_ get_ config_ extract_ languages_ 2>/dev/null
@@ -1099,7 +1105,13 @@ table_add_row() {
 }
 
 table_write() {
-	local output="${1:-./TODO/all}"
+	local output="${1:-}"
+	if [ -z "$output" ]; then
+		output="${RESOURCE_DIR:-.}/TODO/all"
+	fi
+	local dir
+	dir="$(dirname "$output")"
+	mkdir -p "$dir" 2>/dev/null || true
 	local rows_count="${#TABLE_ROWS[@]}"
 
 	if [ "$rows_count" -eq 0 ]; then
