@@ -194,9 +194,14 @@ function show_os_info() {
 function os_support() {
 	local dir file filename
 	local seen=""
-	# When forced to public only, never list templates.
-	local dirs=("${PUBLIC_DIR}")
-	if [ "${DH_FORCE_PUBLIC:-no}" != "yes" ]; then
+	# Match listing sources to the selected mode.
+	local dirs=()
+	if [ "${DH_USE_TEMPLATES:-no}" == "yes" ]; then
+		dirs=("${TEMPLATES_DIR}")
+	elif [ "${DH_FORCE_PUBLIC:-no}" == "yes" ]; then
+		dirs=("${PUBLIC_DIR}")
+	else
+		# Auto mode: union so a missing public file does not hide a distro.
 		dirs=("${PUBLIC_DIR}" "${TEMPLATES_DIR}")
 	fi
 	for dir in "${dirs[@]}"; do
@@ -807,7 +812,19 @@ function test_all() {
 			fi
 						for EDITION in ${TEST_EDITIONS}; do
 							validate_release releases_
-							URL=$(get_ | cut -d' ' -f1 | head -n 1)
+							local GET_OUT GET_STATUS
+							GET_OUT="$(get_ 2>/dev/null)"
+							GET_STATUS=$?
+							URL="$(printf '%s' "${GET_OUT}" | cut -d' ' -f1 | head -n 1)"
+							if [ "${GET_STATUS}" -ne 0 ]; then
+								# get_ failed outright: report as a failure, not a skip.
+								if [ "${OPERATION}" == "show" ]; then
+									test_result "${OS}" "${RELEASE}" "${EDITION}" ""
+								elif [ "${OPERATION}" == "test" ]; then
+									test_result "${OS}" "${RELEASE}" "${EDITION}" "" "FAIL"
+								fi
+								continue
+							fi
 							if [ -z "${URL}" ]; then
 								# The distro template signals "not available" by
 								# returning no URL; treat that as a skip, not a failure.
@@ -970,8 +987,24 @@ function create_vm() {
 		TORRENT_URL="${URL}"
 		URL="${URL%.torrent}"
 		ISO="${ISO%.torrent}"
-	fi
-	local TARGET_DIR="$(image_target_dir "${ISO}")"
+		fi
+		local SPLIT_ZIP="no"
+		if [[ "${ISO}" == *.zip ]]; then
+			# Probe for a companion .z01 part. Use a small range GET rather than
+			# HEAD, since some hosts reject HEAD while answering range requests.
+			_probe_query=""
+			if [[ "${URL}" == *\?* ]]; then
+				_probe_query="?${URL#*\?}"
+			fi
+			if curl --silent --location --range 0-0 --output /dev/null --fail \
+				--connect-timeout 10 --max-time 15 \
+				"${IMAGE_URL%.zip}.z01${_probe_query}" 2>/dev/null; then
+				SPLIT_ZIP="yes"
+			else
+				echo $"WARNING: ${ISO} looks like a zip but no .z01 part was found; treating as an ordinary zip." >&2
+			fi
+		fi
+		local TARGET_DIR="$(image_target_dir "${ISO}")"
 
 	# Ensure target directory exists early — needed by torrent/magnet/HTTP paths
 	mkdir -p "${TARGET_DIR}"
@@ -1045,10 +1078,64 @@ function create_vm() {
 	fi
 
 	# --- 3. HTTP download path (final fallback) ---
-	check_download_url "${URL}" || true
-	web_get "${URL}" "${TARGET_DIR}" "${ISO}" || return $?
-	if [ -n "${HASH}" ]; then
-		check_hash "${ISO}" "${HASH}"
+	if [ "${SPLIT_ZIP}" == "yes" ]; then
+		# Split zip archive: download all parts, then reassemble with 7z.
+		local BASE_URL="${IMAGE_URL%.zip}"
+		local BASE_ISO="${ISO%.zip}"
+		local PART_URL PART_FILE
+		local SEVENZ=""
+		if command -v 7z &>/dev/null; then
+			SEVENZ="7z"
+		elif command -v 7zz &>/dev/null; then
+			SEVENZ="7zz"
+		elif command -v 7za &>/dev/null; then
+			SEVENZ="7za"
+		else
+			echo $"ERROR! 7z/7zz is required to extract split zip archives." >&2
+			return 1
+		fi
+		# Preserve any query string (auth tokens) from the original URL while
+		# changing the path extension for each part.
+		local URL_QUERY=""
+		if [[ "${URL}" == *\?* ]]; then
+			URL_QUERY="?${URL#*\?}"
+		fi
+		local PARTS=("${ISO}")
+		local n=1
+		while [ "${n}" -le 20 ]; do
+			local part_ext
+			printf -v part_ext 'z%02d' "${n}"
+			if curl --silent --location --range 0-0 --output /dev/null --fail \
+				--connect-timeout 10 --max-time 15 \
+				"${IMAGE_URL%.zip}.${part_ext}" 2>/dev/null; then
+				PARTS+=("${BASE_ISO}.${part_ext}")
+				n=$((n+1))
+			else
+				break
+			fi
+		done
+		for PART in "${PARTS[@]}"; do
+			local part_ext="${PART##*.}"
+			local PART_URL
+			if [ "${part_ext}" == "zip" ]; then
+				PART_URL="${BASE_URL}.zip${URL_QUERY}"
+			else
+				PART_URL="${BASE_URL}.${part_ext}${URL_QUERY}"
+			fi
+			web_get "${PART_URL}" "${TARGET_DIR}" "${PART}" || return $?
+		done
+		echo $"Extracting ${ISO} with ${SEVENZ}..."
+		(cd "${TARGET_DIR}" && "${SEVENZ}" x -y "${ISO}") || { echo $"ERROR! Failed to extract ${ISO}." >&2; return 1; }
+		ISO="${BASE_ISO}"
+		if [ -n "${HASH}" ]; then
+			check_hash "${ISO}" "${HASH}"
+		fi
+	else
+		check_download_url "${URL}" || true
+		web_get "${URL}" "${TARGET_DIR}" "${ISO}" || return $?
+		if [ -n "${HASH}" ]; then
+			check_hash "${ISO}" "${HASH}"
+		fi
 	fi
 	dh_load_os "${OS}"
 	if declare -F extract_ >/dev/null; then
@@ -1399,6 +1486,8 @@ while [ "$#" -gt 0 ]; do
 			# upstream state but needs network access and is slower.
 			DH_USE_TEMPLATES="yes"
 			export DH_USE_TEMPLATES
+			DH_USER_TEMPLATES="yes"
+			export DH_USER_TEMPLATES
 			shift
 			;;
 
