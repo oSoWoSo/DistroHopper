@@ -17,12 +17,16 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="v3.9 v3.8 v3.7 v3.6 v3.5 v3.4 v3.3 v3.24 v3.23 v3.22 v3.21 v3.20 v3.2 v3.19 v3.18 v3.17 v3.16 v3.15 v3.14 v3.13 v3.12 v3.11 v3.10 v3.1 v3.0"
+RELEASES="v3.9 v3.8 v3.7 v3.6 v3.5 v3.4 v3.3 v3.25 v3.24 v3.23 v3.22 v3.21 v3.20 v3.2 v3.19 v3.18 v3.17 v3.16 v3.15 v3.14 v3.13 v3.12 v3.11 v3.10 v3.1 v3.0"
 EDITIONS="standard"
 EDITIONS_LIST="standard"
 QEMU_ARCH="amd64 arm64"
 
-RELEASES_arm64="v3.24 v3.23 v3.22 v3.21 v3.20 v3.19 v3.18 v3.17 v3.16 v3.15 v3.14 v3.13 v3.12 v3.11"
+RELEASES_arm64="v3.25 v3.24 v3.23 v3.22 v3.21 v3.20 v3.19 v3.18 v3.17 v3.16 v3.15 v3.14 v3.13 v3.12 v3.11"
+
+arch_() {
+	echo amd64 arm64
+}
 
 releases_() {
 	local UPSTREAM_ARCH="x86_64" VERSION
@@ -39,10 +43,6 @@ releases_() {
 
 editions_() {
 	echo standard
-}
-
-arch_() {
-	echo amd64 arm64
 }
 
 get_() {

@@ -17,22 +17,12 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="1.8.1-beta1"
-EDITIONS="installer"
-EDITIONS_LIST="installer"
+RELEASES="1.8.1"
 QEMU_ARCH="amd64"
 
 releases_() {
 	web_pipe "https://api.github.com/repos/IceWhaleTech/ZimaOS/releases/latest" \
 		| jq -r '.tag_name // empty'
-}
-
-editions_() {
-	echo installer
-}
-
-arch_() {
-	echo amd64
 }
 
 get_() {
@@ -50,21 +40,4 @@ get_() {
 releases_() {
 	# Releases parsed at generation time — no network access needed.
 	echo "${RELEASES}"
-}
-editions_() {
-	# Editions parsed at generation time — no network access needed.
-	local _scoped=""
-	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
-		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
-	fi
-	if [ -n "${_scoped}" ]; then
-		echo "${_scoped}"
-		return 0
-	fi
-	local _per_arch="EDITIONS_${ARCH:-}"
-	if [ -n "${!_per_arch:-}" ]; then
-		echo "${!_per_arch}"
-		return 0
-	fi
-	echo "${EDITIONS:-}"
 }

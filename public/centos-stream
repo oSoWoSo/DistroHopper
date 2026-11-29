@@ -24,6 +24,10 @@ EDITIONS_LIST="boot
 dvd1"
 QEMU_ARCH="amd64 arm64"
 
+arch_() {
+	echo amd64 arm64
+}
+
 releases_() {
 	# The mirror root lists the available stream releases. Each release is
 	# listed more than once, so the versions have to be deduplicated.
@@ -37,10 +41,6 @@ releases_() {
 
 editions_() {
 	echo boot dvd1
-}
-
-arch_() {
-	echo amd64 arm64
 }
 
 get_() {

@@ -43,6 +43,10 @@ _release_editions_() {
 	esac
 }
 
+arch_() {
+	echo amd64 arm64
+}
+
 releases_() {
 	web_pipe "https://raw.githubusercontent.com/bedrocklinux/bedrocklinux-userland/0.7/releases" \
 		| sed '/^# Past releases/,$d' \
@@ -56,10 +60,6 @@ editions_() {
 		amd64) echo alpine-linux arch-linux artix-linux centos-stream debian devuan-gnu-linux gentoo-linux ubuntu-server void-linux;;
 		arm64) echo alpine-linux centos-stream debian raspberry-pi-os void-linux;;
 	esac
-}
-
-arch_() {
-	echo amd64 arm64
 }
 
 _base_template_() {

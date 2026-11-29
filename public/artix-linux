@@ -58,10 +58,6 @@ editions_() {
 		| sort -u)
 }
 
-arch_() {
-	echo amd64
-}
-
 get_() {
 	local HASH=""
 	local ISO=""

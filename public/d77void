@@ -18,13 +18,15 @@ TORRENT=""
 CHAT=""
 
 RELEASES="latest"
-EDITIONS="fabric fluxbox gnome hypr-dms mango-dms niri-noctalia pwm wasp"
+EDITIONS="fabric fluxbox gnome hypr-dms mango-dms niri-dms niri-noctalia pmmac pwm wasp"
 EDITIONS_LIST="fabric
 fluxbox
 gnome
 hypr-dms
 mango-dms
+niri-dms
 niri-noctalia
+pmmac
 pwm
 wasp"
 QEMU_ARCH="amd64"
@@ -61,10 +63,6 @@ _d77_images_() {
 
 editions_() {
 	_d77_images_ | cut -f1 | sort -u
-}
-
-arch_() {
-	echo amd64
 }
 
 get_() {

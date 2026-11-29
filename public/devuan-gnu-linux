@@ -67,10 +67,6 @@ editions_() {
 	} | sort -u
 }
 
-arch_() {
-	echo amd64
-}
-
 get_() {
 	local ARCH="${ARCH:-amd64}"
 	local BASE_URL="https://files.devuan.org/devuan_${RELEASE}"

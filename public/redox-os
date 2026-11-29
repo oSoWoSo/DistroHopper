@@ -24,16 +24,16 @@ desktop
 server"
 QEMU_ARCH="amd64 arm64 i586 riscv64"
 
+arch_() {
+	echo amd64 arm64 i586 riscv64
+}
+
 releases_() {
 	echo livedisk harddrive
 }
 
 editions_() {
 	echo demo desktop server
-}
-
-arch_() {
-	echo amd64 arm64 i586 riscv64
 }
 
 get_() {

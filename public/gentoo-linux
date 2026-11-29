@@ -36,10 +36,6 @@ editions_() {
 	}
 }
 
-arch_() {
-	echo amd64
-}
-
 get_() {
 	local URL="https://distfiles.gentoo.org/releases/amd64/autobuilds"
 	local ISO_PATH=""

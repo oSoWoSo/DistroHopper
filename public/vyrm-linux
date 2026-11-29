@@ -24,10 +24,6 @@ releases_() {
 	echo latest
 }
 
-arch_() {
-	echo amd64
-}
-
 get_() {
 	local FILE
 	FILE=$(web_pipe "${RSS}" \

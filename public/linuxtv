@@ -20,10 +20,6 @@ CHAT=""
 RELEASES="latest"
 QEMU_ARCH="amd64"
 
-arch_() {
-	echo amd64
-}
-
 releases_() {
 	echo latest
 }

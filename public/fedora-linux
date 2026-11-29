@@ -64,6 +64,10 @@ _release_editions_() {
 	esac
 }
 
+arch_() {
+	echo amd64 arm64 ppc64el s390x
+}
+
 releases_() {
 	# The feed retains beta entries after the corresponding final release.
 	web_pipe "https://getfedora.org/releases.json" | jq -r '
@@ -84,10 +88,6 @@ editions_() {
 			and .variant != "Cloud" and .variant != "Everything"
 			and .subvariant != "Security" and .subvariant != "Server_KVM"
 			and .subvariant != "SoaS")) | map(.subvariant) | unique | .[]'
-}
-
-arch_() {
-	echo amd64 arm64 ppc64el s390x
 }
 
 get_() {

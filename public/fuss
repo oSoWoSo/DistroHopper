@@ -31,10 +31,6 @@ editions_() {
 	echo base education
 }
 
-arch_() {
-	echo amd64
-}
-
 get_() {
 	local URL="https://iso.fuss.bz.it/fuss${RELEASE}/client"
 	local ISO=""

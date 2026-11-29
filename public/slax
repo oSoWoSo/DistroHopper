@@ -18,7 +18,7 @@ TORRENT=""
 CHAT=""
 SLAX_MIRROR="https://ftp.fi.muni.cz/pub/linux/slax"
 
-RELEASES="2026.11 15.0.4 15.0.3 15.0.1 15.0.0 12.2.0 latest"
+RELEASES="2026.13 2026.12 15.0.4 15.0.3 15.0.1 15.0.0 12.2.0 latest"
 EDITIONS="debian slackware"
 EDITIONS_LIST="debian
 slackware"
@@ -26,7 +26,8 @@ QEMU_ARCH="amd64"
 
 _release_editions_() {
 	case "${1:-}" in
-		"amd64|2026.11")	 echo "debian" ;;
+		"amd64|2026.12")	 echo "debian" ;;
+		"amd64|2026.13")	 echo "debian" ;;
 		"amd64|12.2.0")	 echo "debian" ;;
 		"amd64|15.0.4")	 echo "slackware" ;;
 		"amd64|15.0.3")	 echo "slackware" ;;
@@ -71,10 +72,6 @@ editions_() {
 	_slax_images_ | awk -F '\t' -v release="${RELEASE:-latest}" '
 		release == "latest" || $1 == release { print $2 }
 	' | sort -u
-}
-
-arch_() {
-	echo amd64
 }
 
 get_() {
