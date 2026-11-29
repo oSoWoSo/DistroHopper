@@ -254,3 +254,19 @@ jobs:
             echo "::error::Some distros have failed downloads. Check the summary for details."
             exit 1
           fi
+
+  feed-check:
+    name: "Feed check (distro-feeds) 📡"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: "Install dependencies 📦️"
+        run: |
+          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" apt-get -y update
+          SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" apt-get -y install curl jq
+
+      - name: "Run feed-check 📡"
+        run: |
+          chmod +x ./feed-check
+          ./feed-check

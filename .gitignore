@@ -43,6 +43,7 @@
 
 # generate skript + OS templates
 !/generate
+!/feed-check
 !/templates
 
 # generated
