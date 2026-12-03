@@ -14,8 +14,12 @@
 #   - otherwise                  three-way merge (ours, base, upstream HEAD);
 #                                conflicts are left with markers for a PR.
 #
-# On the first run there is no baseline: the current upstream files are only
-# recorded, so future upstream changes can be merged safely.
+# On the first run there is no baseline. If the working copy is plain upstream
+# or new, the current upstream files are recorded. A customized working copy is
+# re-based onto the upstream revision it actually forks from (so it can advance
+# to current upstream on the same run); a baseline recorded from the wrong
+# revision is detected and corrected later when merges yield no effective
+# change.
 #
 # Writes a shell-sourceable state file (default $RUNNER_TEMP/upstream-sync-state)
 # used by the workflow to decide between commit / push and open-a-PR.
@@ -40,11 +44,38 @@ BASELINE_CREATED=0
 echo "== Fetching ${UPSTREAM_REPO} (${UPSTREAM_BRANCH}) =="
 git remote remove upstream 2>/dev/null || true
 git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
-git fetch --depth=1 upstream "${UPSTREAM_BRANCH}" >/dev/null
+# History is needed to locate the upstream base the working copy actually forks
+# from (see find_base_commit); fall back to a single-commit fetch if the server
+# rejects --shallow-since.
+if ! git fetch --shallow-since="${UPSTREAM_SINCE:-4 years ago}" upstream "${UPSTREAM_BRANCH}" >/dev/null 2>&1; then
+    git fetch --depth=1 upstream "${UPSTREAM_BRANCH}" >/dev/null
+fi
 UPSTREAM_SHA="$(git rev-parse "upstream/${UPSTREAM_BRANCH}")"
 echo "Upstream HEAD: ${UPSTREAM_SHA}"
 
 mkdir -p "${BASELINE_DIR}"
+
+# Locate the upstream commit the working copy of $file actually forks from so
+# the three-way merge uses a meaningful base. The local patches make the file
+# unrecognizable to git as any single upstream blob, so pick the revision whose
+# content is closest to the working copy; a zero-line diff breaks out early.
+find_base_commit() {
+    local file="$1" rev="upstream/${UPSTREAM_BRANCH}" c d best bestdiff
+    best=""
+    bestdiff=999999999
+    while IFS= read -r c; do
+        # diff exits 1 on any difference; under pipefail that would abort the
+        # substitution, so swallow the status but keep the line count.
+        d="$(git show "${c}:${file}" 2>/dev/null | diff -u - "${file}" 2>/dev/null | wc -l)" || true
+        [ -n "${d}" ] || continue
+        if [ "${d}" -lt "${bestdiff}" ]; then
+            best="${c}"
+            bestdiff="${d}"
+            [ "${d}" -eq 0 ] && break
+        fi
+    done < <(git log "${rev}" --format='%H' --no-merges -- "${file}" 2>/dev/null | head -200)
+    printf '%s\n' "${best}"
+}
 
 for file in ${VENDORED_FILES}; do
     if ! git cat-file -e "upstream/${UPSTREAM_BRANCH}:${file}" 2>/dev/null; then
@@ -58,10 +89,29 @@ for file in ${VENDORED_FILES}; do
 
     baseline="${BASELINE_DIR}/${file}"
     if [ ! -f "${baseline}" ]; then
-        cp "${TMP}/${file}" "${baseline}"
+        if [ ! -f "${file}" ]; then
+            # Brand-new vendored file: nothing local to preserve.
+            cp "${TMP}/${file}" "${baseline}"
+            BASELINE_CREATED=1
+            echo "baseline recorded for ${file} (${UPSTREAM_SHA:0:12})"
+            continue
+        fi
+        if cmp -s "${file}" "${TMP}/${file}"; then
+            cp "${TMP}/${file}" "${baseline}"
+            BASELINE_CREATED=1
+            echo "baseline recorded for ${file} (${UPSTREAM_SHA:0:12})"
+            continue
+        fi
+        # The working copy forks a previous upstream revision, not HEAD: record
+        # the real base so the merge below can advance local to current upstream.
+        base="$(find_base_commit "${file}")"
+        if [ -z "${base}" ]; then
+            echo "ERROR: cannot determine the upstream base of ${file}; set upstream/baseline/${file} from the upstream revision the local file is derived from" >&2
+            exit 1
+        fi
+        git show "${base}:${file}" > "${baseline}"
         BASELINE_CREATED=1
-        echo "baseline recorded for ${file} (${UPSTREAM_SHA:0:12})"
-        continue
+        echo "baseline for ${file} recorded from upstream ${base:0:12} (local fork base)"
     fi
 
     if cmp -s "${file}" "${TMP}/${file}"; then
@@ -79,29 +129,50 @@ for file in ${VENDORED_FILES}; do
     fi
 
     # DistroHopper patches live on top of the baseline -> three-way merge.
-    set +e
-    git merge-file -p "${file}" "${baseline}" "${TMP}/${file}" > "${TMP}/${file}.merged"
-    rc=$?
-    set -e
-    if [ "${rc}" -eq 0 ]; then
-        if cmp -s "${TMP}/${file}.merged" "${file}"; then
-            # No effective change (e.g. baseline and upstream are identical).
-            echo "no effective change for ${file}"
-            cp "${TMP}/${file}" "${baseline}"   # keep baseline pinned to upstream HEAD
-        else
+    # If no effective change falls out, the baseline may have been recorded from
+    # current upstream instead of the revision the local file actually forks
+    # from (which wedges the file "in sync" forever); re-base and retry once.
+    attempts=0
+    while :; do
+        attempts=$((attempts + 1))
+        set +e
+        git merge-file -p "${file}" "${baseline}" "${TMP}/${file}" > "${TMP}/${file}.merged"
+        rc=$?
+        set -e
+        if [ "${rc}" -eq 0 ]; then
+            if cmp -s "${TMP}/${file}.merged" "${file}"; then
+                if [ "${attempts}" -eq 1 ] && cmp -s "${baseline}" "${TMP}/${file}" && ! cmp -s "${file}" "${baseline}"; then
+                    base="$(find_base_commit "${file}")"
+                    if [ -n "${base}" ]; then
+                        git show "${base}:${file}" > "${TMP}/${file}.rebase" 2>/dev/null
+                        if ! cmp -s "${TMP}/${file}.rebase" "${baseline}"; then
+                            cp "${TMP}/${file}.rebase" "${baseline}"
+                            echo "re-based ${file} onto upstream ${base:0:12}"
+                            continue
+                        fi
+                    fi
+                fi
+                # No effective change (e.g. baseline and upstream are identical).
+                echo "no effective change for ${file}"
+                cp "${TMP}/${file}" "${baseline}"   # keep baseline pinned to upstream HEAD
+                break
+            else
+                mv "${TMP}/${file}.merged" "${file}"
+                cp "${TMP}/${file}" "${baseline}"
+                CHANGED+=("${file}: merged")
+                echo "3-way merged ${file} (clean)"
+                break
+            fi
+        elif [ "${rc}" -eq 1 ]; then
             mv "${TMP}/${file}.merged" "${file}"
-            cp "${TMP}/${file}" "${baseline}"
-            CHANGED+=("${file}: merged")
-            echo "3-way merged ${file} (clean)"
+            CONFLICTED+=("${file}")
+            echo "CONFLICT in ${file}: conflict markers written, manual resolution needed"
+            break
+        else
+            echo "ERROR: git merge-file failed for ${file} (rc=${rc})"
+            exit 1
         fi
-    elif [ "${rc}" -eq 1 ]; then
-        mv "${TMP}/${file}.merged" "${file}"
-        CONFLICTED+=("${file}")
-        echo "CONFLICT in ${file}: conflict markers written, manual resolution needed"
-    else
-        echo "ERROR: git merge-file failed for ${file} (rc=${rc})"
-        exit 1
-    fi
+    done
 done
 
 mkdir -p "$(dirname "${STAMP_FILE}")"

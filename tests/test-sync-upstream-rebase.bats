@@ -1,0 +1,123 @@
+#!/usr/bin/env bats
+# Regression tests for scripts/sync-upstream.sh base handling:
+#   - a baseline recorded from CURRENT upstream while the working copy actually
+#     forks an OLDER upstream must be re-based onto the real ancestor, then
+#     advanced to current upstream (previously the files stayed wedged forever);
+#   - a first run with no baseline and a customized working copy must bootstrap
+#     the baseline from the fork's real upstream base instead of assuming the
+#     working copy derives from current upstream.
+#
+# Fully offline: a local fixture upstream is served via git's insteadOf, and a
+# COPY of the script is placed in the fixture app so BASH_SOURCE keeps the sync
+# operating on the fixture.
+
+setup() {
+        REPO_ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
+        TEST_DIR="$(mktemp -d)"
+        STATE_FILE="$TEST_DIR/upstream-sync-state"
+        cd "$TEST_DIR"
+
+        # Upstream history: c1 is the fork base, c3 is current upstream.
+        git init --bare --quiet "$TEST_DIR/upstream.git"
+        git init --quiet --initial-branch=master "$TEST_DIR/upstream-work"
+        cd "$TEST_DIR/upstream-work"
+        git config user.name Test
+        git config user.email test@example.com
+        printf 'A1\nA2\n' > quickemu
+        printf 'G1\nG2\n' > quickget
+        printf 'C1\n' > chunkcheck
+        printf 'R1\nR2\n' > quickreport
+        git add -A
+        git commit --quiet -m c1
+        git remote add origin "$TEST_DIR/upstream.git"
+        git push --quiet origin master
+        printf 'A1\nA2\nA3\n' > quickemu
+        git commit --quiet -am c2
+        printf 'A1\nA2\nA3\nA4\n' > quickemu
+        printf 'G1\nG2\nG3\n' > quickget
+        printf 'C1\nC2\n' > chunkcheck
+        git add -A
+        git commit --quiet -m c3
+        git push --quiet origin master
+        UPSTREAM_SHA="$(git rev-parse master)"
+}
+
+teardown() {
+        rm -rf "$TEST_DIR"
+}
+
+# Build the DistroHopper checkout under test. WRONG_BASE records baselines from
+# current upstream even though the root files fork c1; NO_BASE leaves baselines
+# absent (first run).
+make_app() {
+        local mode="$1"
+        mkdir -p "$TEST_DIR/app/upstream/baseline" "$TEST_DIR/app/scripts"
+        cd "$TEST_DIR/app"
+        git init --quiet --initial-branch=all .
+        git config user.name Test
+        git config user.email test@example.com
+        # Root vendored files fork upstream c1 and carry a local patch.
+        printf 'PATCH1\nA1\nA2\n' > quickemu
+        printf 'PG\nG1\nG2\n' > quickget
+        printf 'C1\n' > chunkcheck
+        printf 'R1\nR2\n' > quickreport       # equals current upstream: stay in sync
+        if [ "$mode" = wrong_base ]; then
+                printf 'A1\nA2\nA3\nA4\n' > upstream/baseline/quickemu
+                printf 'G1\nG2\nG3\n' > upstream/baseline/quickget
+                printf 'C1\nC2\n' > upstream/baseline/chunkcheck
+                printf 'R1\nR2\n' > upstream/baseline/quickreport
+                printf '{"repo":"quickemu-project/quickemu","branch":"master","sha":"%s"}\n' "$UPSTREAM_SHA" > upstream/stamp.json
+        fi
+        cp "$REPO_ROOT/scripts/sync-upstream.sh" scripts/sync-upstream.sh
+        chmod a+x scripts/sync-upstream.sh
+        git add -A
+        git commit --quiet -m state
+        git config url."file://$TEST_DIR/upstream.git".insteadOf https://github.com/quickemu-project/quickemu.git
+}
+
+@test "sync re-bases a baseline recorded from the wrong upstream revision" {
+        make_app wrong_base
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        [ "$(cat "$TEST_DIR/app/quickemu")" = "PATCH1
+A1
+A2
+A3
+A4" ]
+        [ "$(cat "$TEST_DIR/app/quickget")" = "PG
+G1
+G2
+G3" ]
+        [ "$(cat "$TEST_DIR/app/chunkcheck")" = "C1
+C2" ]
+        run cat "$STATE_FILE"
+        [[ "$output" == *"CHANGED=3"* ]]
+        [[ "$output" == *"CONFLICTS=0"* ]]
+        # Baselines are re-pinned to the newly applied upstream HEAD.
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu")" = "A1
+A2
+A3
+A4" ]
+}
+
+@test "sync bootstraps a fork baseline from its real upstream base on first run" {
+        make_app no_base
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        [ "$(cat "$TEST_DIR/app/quickemu")" = "PATCH1
+A1
+A2
+A3
+A4" ]
+        [ "$(cat "$TEST_DIR/app/quickget")" = "PG
+G1
+G2
+G3" ]
+        [ "$(cat "$TEST_DIR/app/quickreport")" = "R1
+R2" ]
+        run cat "$STATE_FILE"
+        [[ "$output" == *"FIRST_RUN=1"* ]]
+        [[ "$output" == *"CHANGED=3"* ]]
+        [[ "$output" == *"CONFLICTS=0"* ]]
+        [[ "$output" == *"UPSTREAM_SHA=${UPSTREAM_SHA}"* ]]
+}
