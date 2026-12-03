@@ -20,8 +20,9 @@ echo "Upstream files saved as:"
 echo "  quickemu.upstream quickget.upstream chunkcheck.upstream quickreport.upstream"
 echo ""
 echo "Review changes with:"
-echo "  diff quickget.upstream quickget"
-echo "  diff quickemu.upstream quickemu"
+for file in quickemu quickget chunkcheck quickreport; do
+    echo "  diff ${file}.upstream ${file}"
+done
 echo ""
 echo "To apply them automatically, run scripts/sync-upstream.sh or trigger the"
 echo "Sync upstream quickemu workflow; conflicts are then opened as a PR."
