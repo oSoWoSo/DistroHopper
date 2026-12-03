@@ -50,10 +50,18 @@ jobs:
           PR_BRANCH="ci/sync-upstream"
           # The direct-commit target and PR base is the repository's default
           # branch, not whichever branch this run was dispatched from.
-          DEFAULT_BRANCH="$(gh repo view --repo "${GITHUB_REPOSITORY}" --json defaultBranchRef \
+          DEFAULT_BRANCH="$(gh repo view "${GITHUB_REPOSITORY}" --json defaultBranchRef \
               --jq '.defaultBranchRef.name' 2>/dev/null || true)"
+          # Fall back to the remote HEAD without relying on a local
+          # refs/remotes/origin/HEAD symbolic ref (actions/checkout does not
+          # create one), which would make `git symbolic-ref` exit 128.
           if [ -z "${DEFAULT_BRANCH}" ]; then
-            DEFAULT_BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')"
+            DEFAULT_BRANCH="$(git ls-remote --symref origin HEAD 2>/dev/null \
+                | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD|\1|p' || true)"
+          fi
+          if [ -z "${DEFAULT_BRANCH}" ]; then
+            echo "::error::Could not determine the repository's default branch."
+            exit 1
           fi
           echo "DEFAULT_BRANCH=${DEFAULT_BRANCH}" >> "$GITHUB_ENV"
           # Only an in-repository PR may be resumed. A bare branch name can
@@ -99,7 +107,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="${DEFAULT_BRANCH:-${GITHUB_REF_NAME:-$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')}}"
+          BRANCH="${DEFAULT_BRANCH:-${GITHUB_REF_NAME:-$(git ls-remote --symref origin HEAD 2>/dev/null | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD|\1|p' || true)}}"
           PREV_SHA="$(git show "HEAD:upstream/stamp.json" 2>/dev/null | jq -r '.sha // empty' || true)"
           FOUND_PR="${FOUND_PR:-0}"
           PR_NUMBER="${PR_NUMBER:-}"
