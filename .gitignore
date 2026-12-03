@@ -62,6 +62,9 @@
 # scripts
 !/scripts
 
+# upstream baseline snapshots (used by scripts/sync-upstream.sh)
+!/upstream
+
 # sources for website
 !/website-source
 
