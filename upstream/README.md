@@ -34,9 +34,13 @@ For each vendored file the sync script compares three versions:
   patches. A conflict leaves `<<<<<<< ======= >>>>>>>` markers.
 
 Every change is opened as a pull request on the fixed branch `ci/sync-upstream`
-for review (the existing PR is updated if it is still open). Only a manual
-`workflow_dispatch` with `direct_commit: true` commits straight to the default
-branch.
+for review. If the PR is already open its branch is resumed and the new merge
+is appended as another commit, so manual conflict resolutions and review
+commits are preserved (never force-pushed over). Conflicts keep their
+`<<<<<<<` markers in the PR and are never committed to the default branch. A
+manual `workflow_dispatch` with `direct_commit: true` commits straight to the
+default branch, but only when the sync is conflict-free and no review PR is
+open.
 
 The first run has no baseline, so it only records the current upstream snapshot
 (a baseline PR); subsequent runs merge real upstream changes.

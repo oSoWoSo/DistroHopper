@@ -13,9 +13,12 @@ workflows keep track of upstream and apply merged changes automatically:
 - **[Sync upstream quickemu](.github/workflows/sync-upstream.yml)** — every 4
   hours (plus manual dispatch) fetches the latest upstream files and merges
   them on top of our local patches, then opens a `ci/sync-upstream` pull
-  request for review (conflicts keep their merge markers in the PR). A manual
-  dispatch with `direct_commit: true` commits straight to the default branch
-  instead. The baseline snapshots and last-applied commit live in
+  request for review. An already-open sync PR is resumed, so manual conflict
+  resolutions and review commits are never overwritten; conflicts keep their
+  merge markers in the PR and are never committed to the default branch. A
+  manual dispatch with `direct_commit: true` commits straight to the default
+  branch, but only when the sync is conflict-free and no review PR is open.
+  The baseline snapshots and last-applied commit live in
   [`upstream/`](upstream/README.md).
 # <p align="center">Welcome <img src="https://dh.osowoso.org/hop120.png" align="middle" width="80" /> DistroHoppers</p>
 
