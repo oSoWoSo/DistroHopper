@@ -90,7 +90,10 @@ cached_base() {
     local file="$1" cache="${BASELINE_DIR}/${file}.base" base=""
     if [ -f "${cache}" ]; then
         base="$(cat "${cache}")"
-        if ! git cat-file -e "${base}:${file}" 2>/dev/null; then
+        # Validate the cached commit is still part of the fetched branch; a
+        # retained object (e.g. from a rewritten upstream) would rebase wrongly.
+        if ! git cat-file -e "${base}:${file}" 2>/dev/null ||
+           ! git merge-base --is-ancestor "${base}" "upstream/${UPSTREAM_BRANCH}" 2>/dev/null; then
             base=""
         fi
     fi

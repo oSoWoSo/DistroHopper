@@ -157,6 +157,17 @@ C2" ]
         run cat "$STATE_FILE"
         [[ "$output" == *"CHANGED=0"* ]]
         [[ "$output" == *"CONFLICTS=0"* ]]
+        # A cached commit that is present but not an ancestor of the fetched
+        # upstream branch (e.g. upstream rewritten) must be discarded and
+        # re-detected instead of trusted.
+        local poisoned
+        poisoned="$(git -C "$TEST_DIR/app" rev-parse HEAD)"
+        printf '%s\n' "$poisoned" > "$TEST_DIR/app/upstream/baseline/quickemu.base"
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        # The stale, non-ancestor commit must not be trusted; the cache is
+        # re-derived from the fetched branch.
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu.base")" != "$poisoned" ]
 }
 
 @test "sync bootstraps a fork baseline from its real upstream base on first run" {
