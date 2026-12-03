@@ -45,10 +45,15 @@ echo "== Fetching ${UPSTREAM_REPO} (${UPSTREAM_BRANCH}) =="
 git remote remove upstream 2>/dev/null || true
 git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
 # History is needed to locate the upstream base the working copy actually forks
-# from (see find_base_commit); fall back to a single-commit fetch if the server
-# rejects --shallow-since.
+# from (see find_base_commit). If the server rejects --shallow-since, fetch the
+# full branch history instead of a bare tip -- find_base_commit is useless with
+# a single snapshotted commit and would silently keep a customized file wedged.
 if ! git fetch --shallow-since="${UPSTREAM_SINCE:-4 years ago}" upstream "${UPSTREAM_BRANCH}" >/dev/null 2>&1; then
-    git fetch --depth=1 upstream "${UPSTREAM_BRANCH}" >/dev/null
+    echo "WARN: shallow fetch unsupported for ${UPSTREAM_REPO}; fetching full history" >&2
+    git fetch upstream "${UPSTREAM_BRANCH}" >/dev/null 2>&1 || {
+        echo "ERROR: cannot fetch ${UPSTREAM_REPO} ${UPSTREAM_BRANCH}" >&2
+        exit 1
+    }
 fi
 UPSTREAM_SHA="$(git rev-parse "upstream/${UPSTREAM_BRANCH}")"
 echo "Upstream HEAD: ${UPSTREAM_SHA}"
@@ -64,16 +69,18 @@ find_base_commit() {
     best=""
     bestdiff=999999999
     while IFS= read -r c; do
-        # diff exits 1 on any difference; under pipefail that would abort the
-        # substitution, so swallow the status but keep the line count.
-        d="$(git show "${c}:${file}" 2>/dev/null | diff -u - "${file}" 2>/dev/null | wc -l)" || true
+        # lint: content distance is measured by actual added/deleted lines only
+        # (-U0 drops context; headers are filtered out), not raw -u output.
+        # grep -c exits 1 on zero matches; under pipefail that would abort the
+        # substitution, so swallow the status but keep the count.
+        d="$(git show "${c}:${file}" 2>/dev/null | diff -U0 - "${file}" 2>/dev/null | grep -cE '^[+-][^+-]')" || true
         [ -n "${d}" ] || continue
         if [ "${d}" -lt "${bestdiff}" ]; then
             best="${c}"
             bestdiff="${d}"
             [ "${d}" -eq 0 ] && break
         fi
-    done < <(git log "${rev}" --format='%H' --no-merges -- "${file}" 2>/dev/null | head -200)
+    done < <(git log "${rev}" --format='%H' --no-merges -- "${file}" 2>/dev/null)
     printf '%s\n' "${best}"
 }
 
@@ -90,10 +97,14 @@ for file in ${VENDORED_FILES}; do
     baseline="${BASELINE_DIR}/${file}"
     if [ ! -f "${baseline}" ]; then
         if [ ! -f "${file}" ]; then
-            # Brand-new vendored file: nothing local to preserve.
+            # Brand-new vendored file: vendor it and record a baseline, and mark
+            # it changed so the workflow stages it (a missing root file would
+            # otherwise break the next run when it tries to merge it).
+            cp "${TMP}/${file}" "${file}"
             cp "${TMP}/${file}" "${baseline}"
             BASELINE_CREATED=1
-            echo "baseline recorded for ${file} (${UPSTREAM_SHA:0:12})"
+            CHANGED+=("${file}: added")
+            echo "added new vendored file ${file} (${UPSTREAM_SHA:0:12})"
             continue
         fi
         if cmp -s "${file}" "${TMP}/${file}"; then

@@ -100,6 +100,34 @@ A3
 A4" ]
 }
 
+@test "sync vendors a brand-new upstream file into the working copy on first run" {
+        mkdir -p "$TEST_DIR/app/upstream/baseline" "$TEST_DIR/app/scripts"
+        cd "$TEST_DIR/app"
+        git init --quiet --initial-branch=all .
+        git config user.name Test
+        git config user.email test@example.com
+        # quickreport is new upstream; the rest are already current.
+        printf 'A1\nA2\nA3\nA4\n' > quickemu
+        printf 'G1\nG2\nG3\n' > quickget
+        printf 'C1\nC2\n' > chunkcheck
+        cp "$REPO_ROOT/scripts/sync-upstream.sh" scripts/sync-upstream.sh
+        chmod a+x scripts/sync-upstream.sh
+        git add -A
+        git commit --quiet -m state
+        git config url."file://$TEST_DIR/upstream.git".insteadOf https://github.com/quickemu-project/quickemu.git
+
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        # The missing root file is vendored and reported as changed.
+        [ "$(cat "$TEST_DIR/app/quickreport")" = "R1
+R2" ]
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickreport")" = "R1
+R2" ]
+        run cat "$STATE_FILE"
+        [[ "$output" == *"CHANGED=1"* ]]
+        [[ "$output" == *"CONFLICTS=0"* ]]
+}
+
 @test "sync bootstraps a fork baseline from its real upstream base on first run" {
         make_app no_base
         run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"

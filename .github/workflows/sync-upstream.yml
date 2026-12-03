@@ -129,7 +129,7 @@ jobs:
             exit 0
           fi
 
-          if [ "${FIRST_RUN:-0}" = "1" ]; then
+          if [ "${FIRST_RUN:-0}" = "1" ] && [ "${CHANGED:-0}" = "0" ]; then
             TITLE="chore(upstream): record quickemu baseline (${UPSTREAM_SHORT})"
             PR_INTRO="Initial baseline snapshots for the vendored quickemu files; no vendored code changed."
           else
