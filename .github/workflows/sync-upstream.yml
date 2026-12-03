@@ -84,6 +84,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPSTREAM_STATE_FILE: ${{ runner.temp }}/upstream-sync-state
         run: |
+          chmod a+x scripts/sync-upstream.sh
           ./scripts/sync-upstream.sh
 
       - name: Open a pull request (or commit directly)
