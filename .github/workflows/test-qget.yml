@@ -270,3 +270,18 @@ jobs:
         run: |
           chmod +x ./feed-check
           ./feed-check
+
+  test-scripts:
+    name: "Script regression tests 🧪"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: "Install bats 📦️"
+        run: |
+          sudo apt-get -y update
+          sudo apt-get -y install bats
+
+      - name: "Run bats regression tests 🧪"
+        run: |
+          bats tests/test-sync-upstream.bats
