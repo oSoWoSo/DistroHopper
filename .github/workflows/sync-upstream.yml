@@ -47,6 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          PR_BRANCH="ci/sync-upstream"
           # The direct-commit target and PR base is the repository's default
           # branch, not whichever branch this run was dispatched from.
           DEFAULT_BRANCH="$(gh repo view --repo "${GITHUB_REPOSITORY}" --json defaultBranchRef \
@@ -55,24 +56,26 @@ jobs:
             DEFAULT_BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')"
           fi
           echo "DEFAULT_BRANCH=${DEFAULT_BRANCH}" >> "$GITHUB_ENV"
-          # Fail the job if this lookup errors: treating an API failure as
-          # "no open PR" could let later steps force-push over a review branch.
-          PR_JSON="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head ci/sync-upstream --state open \
-              --json number,headRefOid --jq '.[0] // empty')"
+          # Only an in-repository PR may be resumed. A bare branch name can
+          # also match fork PRs, so scope --head to the repo owner and drop any
+          # cross-repository result; fail the job if the lookup errors instead
+          # of treating the failure as "no open PR".
+          PR_JSON="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${GITHUB_REPOSITORY_OWNER}:${PR_BRANCH}" --state open \
+              --json number,headRefOid,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | .[0] // empty')"
           if [ -n "${PR_JSON}" ]; then
             PR_NUMBER="$(printf '%s' "${PR_JSON}" | jq -r '.number')"
-            git fetch -q origin ci/sync-upstream
-            git checkout -q -B ci/sync-upstream origin/ci/sync-upstream
+            git fetch -q origin "${PR_BRANCH}"
+            git checkout -q -B "${PR_BRANCH}" "origin/${PR_BRANCH}"
             echo "FOUND_PR=1" >> "$GITHUB_ENV"
             echo "PR_NUMBER=${PR_NUMBER}" >> "$GITHUB_ENV"
-            echo "Resumed ci/sync-upstream (PR #${PR_NUMBER}); review commits are preserved."
+            echo "Resumed ${PR_BRANCH} (PR #${PR_NUMBER}); review commits are preserved."
           else
             # No review in flight: operate on the repository's default branch.
             git fetch -q origin "${DEFAULT_BRANCH}"
             git checkout -q -B "${DEFAULT_BRANCH}" "origin/${DEFAULT_BRANCH}"
             echo "FOUND_PR=0" >> "$GITHUB_ENV"
             echo "PR_NUMBER=" >> "$GITHUB_ENV"
-            echo "No open ci/sync-upstream PR; syncing against ${DEFAULT_BRANCH}."
+            echo "No open in-repo ${PR_BRANCH} PR; syncing against ${DEFAULT_BRANCH}."
           fi
 
       - name: Sync vendored files from upstream
