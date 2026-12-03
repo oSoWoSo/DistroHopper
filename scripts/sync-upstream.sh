@@ -80,7 +80,7 @@ find_base_commit() {
             bestdiff="${d}"
             [ "${d}" -eq 0 ] && break
         fi
-    done < <(git log "${rev}" --format='%H' --no-merges -- "${file}" 2>/dev/null)
+    done < <(git log "${rev}" --format='%H' -- "${file}" 2>/dev/null)
     printf '%s\n' "${best}"
 }
 
@@ -198,8 +198,7 @@ for file in ${VENDORED_FILES}; do
             if cmp -s "${TMP}/${file}.merged" "${file}"; then
                 if [ "${attempts}" -eq 1 ] && cmp -s "${baseline}" "${TMP}/${file}" && ! cmp -s "${file}" "${baseline}"; then
                     base="$(cached_base "${file}")"
-                    if [ -n "${base}" ]; then
-                        git show "${base}:${file}" > "${TMP}/${file}.rebase" 2>/dev/null
+                    if [ -n "${base}" ] && git show "${base}:${file}" > "${TMP}/${file}.rebase" 2>/dev/null; then
                         if ! cmp -s "${TMP}/${file}.rebase" "${baseline}"; then
                             cp "${TMP}/${file}.rebase" "${baseline}"
                             echo "re-based ${file} onto upstream ${base:0:12}"

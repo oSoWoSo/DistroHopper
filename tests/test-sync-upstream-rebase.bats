@@ -170,6 +170,50 @@ C2" ]
         [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu.base")" != "$poisoned" ]
 }
 
+@test "sync finds the fork base from a merge commit's resolved blob" {
+        mkdir -p "$TEST_DIR/merge-upstream.git" "$TEST_DIR/merge-work" "$TEST_DIR/app/scripts"
+        git init --quiet --bare "$TEST_DIR/merge-upstream.git"
+        git init --quiet --initial-branch=master "$TEST_DIR/merge-work"
+        cd "$TEST_DIR/merge-work"
+        git config user.name Test
+        git config user.email test@example.com
+        printf 'A1\nA2\n' > quickemu
+        git add -A && git commit --quiet -m c1
+        git remote add origin "$TEST_DIR/merge-upstream.git"
+        git push --quiet origin master
+        git checkout --quiet -b feature
+        printf 'A1\nF2\n' > quickemu && git commit --quiet -am f2
+        git checkout --quiet master
+        printf 'A1\nM2\n' > quickemu && git commit --quiet -am m2
+        git merge feature >/dev/null 2>&1 || true   # conflict on line 2
+        # Resolved blob A1/R2 exists only at the merge commit.
+        printf 'A1\nR2\n' > quickemu
+        git add -A
+        git commit --quiet -m merge
+        local merge_sha
+        merge_sha="$(git rev-parse HEAD)"
+        git push --quiet origin master
+
+        cd "$TEST_DIR/app"
+        git init --quiet --initial-branch=all .
+        git config user.name Test
+        git config user.email test@example.com
+        # Working copy forks the merge commit's resolved blob (plus a patch).
+        printf 'A1\nR2\nPATCH\n' > quickemu
+        cp "$REPO_ROOT/scripts/sync-upstream.sh" scripts/sync-upstream.sh
+        chmod a+x scripts/sync-upstream.sh
+        git add -A && git commit --quiet -m state
+        git config url."file://$TEST_DIR/merge-upstream.git".insteadOf https://github.com/quickemu-project/quickemu.git
+        git remote add upstream https://github.com/quickemu-project/quickemu.git
+
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        # The baseline is the merge commit's blob, not a linear parent's.
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu")" = "A1
+R2" ]
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu.base")" = "$merge_sha" ]
+}
+
 @test "sync bootstraps a fork baseline from its real upstream base on first run" {
         make_app no_base
         run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
