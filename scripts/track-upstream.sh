@@ -68,7 +68,7 @@ jq -n \
     --slurpfile issues "${TMP_DIR}/issues.json" \
     --slurpfile prs "${TMP_DIR}/prs.json" \
     --slurpfile merged "${TMP_DIR}/merged.json" \
-    '{open_issues: $issues[0], open_prs: $prs[0], merged_prs: $merged[0]}' > "${TMP}"
+    '{open_issues: ($issues | add), open_prs: ($prs | add), merged_prs: ($merged | add)}' > "${TMP}"
 
 MERGED_COUNT="$(jq '.merged_prs | length' "${TMP}")"
 if [ "${MERGED_COUNT}" -gt 0 ]; then
