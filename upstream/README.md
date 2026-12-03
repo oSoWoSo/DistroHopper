@@ -31,11 +31,15 @@ For each vendored file the sync script compares three versions:
 - `local == baseline` — no local changes since the last sync, so the file is
   updated to the latest upstream untouched.
 - otherwise — a three-way merge applies the upstream delta on top of the local
-  patches. A conflict leaves `<<<<<<< ======= >>>>>>>` markers and a pull
-  request is opened for manual resolution.
+  patches. A conflict leaves `<<<<<<< ======= >>>>>>>` markers.
+
+Every change is opened as a pull request on the fixed branch `ci/sync-upstream`
+for review (the existing PR is updated if it is still open). Only a manual
+`workflow_dispatch` with `direct_commit: true` commits straight to the default
+branch.
 
 The first run has no baseline, so it only records the current upstream snapshot
-and leaves the vendored files alone.
+(a baseline PR); subsequent runs merge real upstream changes.
 
 ## Manual use
 
