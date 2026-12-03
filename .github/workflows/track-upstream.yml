@@ -28,6 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          chmod a+x scripts/track-upstream.sh
           ./scripts/track-upstream.sh
 
       - name: Commit tracking update
