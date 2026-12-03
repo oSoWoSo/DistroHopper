@@ -16,6 +16,7 @@ on:
       - 'web-create'
       - 'web-deploy'
       - 'scripts/publish-website-branch'
+      - 'scripts/sync-upstream.sh'
       - 'docs/website-deployment.md'
       - '.github/workflows/website.yml'
       - '.github/workflows/test-qget.yml'
