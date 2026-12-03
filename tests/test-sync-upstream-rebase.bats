@@ -27,6 +27,7 @@ setup() {
         printf 'G1\nG2\n' > quickget
         printf 'C1\n' > chunkcheck
         printf 'R1\nR2\n' > quickreport
+        chmod a+x quickemu quickget chunkcheck quickreport
         git add -A
         git commit --quiet -m c1
         git remote add origin "$TEST_DIR/upstream.git"
@@ -61,6 +62,7 @@ make_app() {
         printf 'PG\nG1\nG2\n' > quickget
         printf 'C1\n' > chunkcheck
         printf 'R1\nR2\n' > quickreport       # equals current upstream: stay in sync
+        chmod a+x quickemu quickget chunkcheck quickreport
         if [ "$mode" = wrong_base ]; then
                 printf 'A1\nA2\nA3\nA4\n' > upstream/baseline/quickemu
                 printf 'G1\nG2\nG3\n' > upstream/baseline/quickget
@@ -79,6 +81,9 @@ make_app() {
         make_app wrong_base
         run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
         [ "$status" -eq 0 ]
+        # Merged file keeps its working-copy executable bit (not dropped by the temp spool).
+        [ -x "$TEST_DIR/app/quickemu" ]
+        [ -x "$TEST_DIR/app/quickget" ]
         [ "$(cat "$TEST_DIR/app/quickemu")" = "PATCH1
 A1
 A2
@@ -119,6 +124,7 @@ A4" ]
         run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
         [ "$status" -eq 0 ]
         # The missing root file is vendored and reported as changed.
+        [ -x "$TEST_DIR/app/quickreport" ]
         [ "$(cat "$TEST_DIR/app/quickreport")" = "R1
 R2" ]
         [ "$(cat "$TEST_DIR/app/upstream/baseline/quickreport")" = "R1

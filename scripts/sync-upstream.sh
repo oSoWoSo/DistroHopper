@@ -84,6 +84,17 @@ find_base_commit() {
     printf '%s\n' "${best}"
 }
 
+# Restore the executable bit of a materialized vendored file. Existing working
+# copies keep their current mode; brand-new files take the upstream blob mode.
+apply_vendored_mode() {
+    local file="$1" mode="${VENDORED_MODE}"
+    if [ -z "${mode}" ]; then
+        mode="$(git ls-tree "upstream/${UPSTREAM_BRANCH}" -- "${file}" | awk '{print $1}')"
+        [ "${mode}" = "100755" ] && mode=755 || mode=""
+    fi
+    [ -n "${mode}" ] && chmod "${mode}" "${file}"
+}
+
 for file in ${VENDORED_FILES}; do
     if ! git cat-file -e "upstream/${UPSTREAM_BRANCH}:${file}" 2>/dev/null; then
         echo "WARN: upstream no longer ships '${file}'"
@@ -93,6 +104,11 @@ for file in ${VENDORED_FILES}; do
         continue
     fi
     git show "upstream/${UPSTREAM_BRANCH}:${file}" > "${TMP}/${file}"
+    # git show spools the blob with default permissions, dropping the upstream
+    # executable bit; remember the working copy's mode (or, for brand-new files,
+    # fall back to the upstream blob mode) so scripts keep +x after materializing.
+    VENDORED_MODE=""
+    [ -e "${file}" ] && VENDORED_MODE="$(stat -c %a "${file}" 2>/dev/null || true)"
 
     baseline="${BASELINE_DIR}/${file}"
     if [ ! -f "${baseline}" ]; then
@@ -102,6 +118,7 @@ for file in ${VENDORED_FILES}; do
             # otherwise break the next run when it tries to merge it).
             cp "${TMP}/${file}" "${file}"
             cp "${TMP}/${file}" "${baseline}"
+            apply_vendored_mode "${file}"
             BASELINE_CREATED=1
             CHANGED+=("${file}: added")
             echo "added new vendored file ${file} (${UPSTREAM_SHA:0:12})"
@@ -134,6 +151,7 @@ for file in ${VENDORED_FILES}; do
     if cmp -s "${file}" "${baseline}"; then
         cp "${TMP}/${file}" "${file}"
         cp "${TMP}/${file}" "${baseline}"
+        apply_vendored_mode "${file}"
         CHANGED+=("${file}: updated")
         echo "updated ${file}"
         continue
@@ -169,6 +187,7 @@ for file in ${VENDORED_FILES}; do
                 break
             else
                 mv "${TMP}/${file}.merged" "${file}"
+                apply_vendored_mode "${file}"
                 cp "${TMP}/${file}" "${baseline}"
                 CHANGED+=("${file}: merged")
                 echo "3-way merged ${file} (clean)"
@@ -176,6 +195,7 @@ for file in ${VENDORED_FILES}; do
             fi
         elif [ "${rc}" -eq 1 ]; then
             mv "${TMP}/${file}.merged" "${file}"
+            apply_vendored_mode "${file}"
             CONFLICTED+=("${file}")
             echo "CONFLICT in ${file}: conflict markers written, manual resolution needed"
             break
