@@ -27,7 +27,7 @@ setup() {
         printf 'G1\nG2\n' > quickget
         printf 'C1\n' > chunkcheck
         printf 'R1\nR2\n' > quickreport
-        chmod a+x quickemu quickget chunkcheck quickreport
+        chmod a+x quickemu quickget quickreport   # chunkcheck stays 0644
         git add -A
         git commit --quiet -m c1
         git remote add origin "$TEST_DIR/upstream.git"
@@ -111,10 +111,11 @@ A4" ]
         git init --quiet --initial-branch=all .
         git config user.name Test
         git config user.email test@example.com
-        # quickreport is new upstream; the rest are already current.
+        # quickreport and chunkcheck are new upstream; the rest are already current.
+        # chunkcheck (upstream 0644) must not abort the sync despite having no
+        # mode to apply; quickreport (upstream 100755) must keep its exec bit.
         printf 'A1\nA2\nA3\nA4\n' > quickemu
         printf 'G1\nG2\nG3\n' > quickget
-        printf 'C1\nC2\n' > chunkcheck
         cp "$REPO_ROOT/scripts/sync-upstream.sh" scripts/sync-upstream.sh
         chmod a+x scripts/sync-upstream.sh
         git add -A
@@ -123,14 +124,19 @@ A4" ]
 
         run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
         [ "$status" -eq 0 ]
-        # The missing root file is vendored and reported as changed.
+        # The missing root files are vendored and reported as changed.
         [ -x "$TEST_DIR/app/quickreport" ]
         [ "$(cat "$TEST_DIR/app/quickreport")" = "R1
 R2" ]
+        [ ! -x "$TEST_DIR/app/chunkcheck" ]
+        [ "$(cat "$TEST_DIR/app/chunkcheck")" = "C1
+C2" ]
         [ "$(cat "$TEST_DIR/app/upstream/baseline/quickreport")" = "R1
 R2" ]
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/chunkcheck")" = "C1
+C2" ]
         run cat "$STATE_FILE"
-        [[ "$output" == *"CHANGED=1"* ]]
+        [[ "$output" == *"CHANGED=2"* ]]
         [[ "$output" == *"CONFLICTS=0"* ]]
 }
 

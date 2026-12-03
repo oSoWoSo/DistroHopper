@@ -92,7 +92,9 @@ apply_vendored_mode() {
         mode="$(git ls-tree "upstream/${UPSTREAM_BRANCH}" -- "${file}" | awk '{print $1}')"
         [ "${mode}" = "100755" ] && mode=755 || mode=""
     fi
-    [ -n "${mode}" ] && chmod "${mode}" "${file}"
+    if [ -n "${mode}" ]; then
+        chmod "${mode}" "${file}"
+    fi
 }
 
 for file in ${VENDORED_FILES}; do
@@ -108,7 +110,10 @@ for file in ${VENDORED_FILES}; do
     # executable bit; remember the working copy's mode (or, for brand-new files,
     # fall back to the upstream blob mode) so scripts keep +x after materializing.
     VENDORED_MODE=""
-    [ -e "${file}" ] && VENDORED_MODE="$(stat -c %a "${file}" 2>/dev/null || true)"
+    if [ -e "${file}" ]; then
+        # GNU stat -c %a and BSD stat -f %Lp both print the full octal permissions.
+        VENDORED_MODE="$(stat -c %a "${file}" 2>/dev/null || stat -f %Lp "${file}" 2>/dev/null || true)"
+    fi
 
     baseline="${BASELINE_DIR}/${file}"
     if [ ! -f "${baseline}" ]; then
