@@ -112,7 +112,12 @@
 <ul>
 <li><a href="#this-repository-contains-a-multiple-tools"
 id="toc-this-repository-contains-a-multiple-tools">This repository
-contains a multiple tools</a></li>
+contains a multiple tools</a>
+<ul>
+<li><a href="#keeping-upstream-quickemu-in-sync"
+id="toc-keeping-upstream-quickemu-in-sync">Keeping upstream quickemu in
+sync</a></li>
+</ul></li>
 <li><a href="#welcome--distrohoppers"
 id="toc-welcome--distrohoppers"><p align="center">Welcome
 <img src="https://dh.osowoso.org/hop120.png" align="middle" width="80" />
@@ -168,6 +173,32 @@ id="toc-documentation">Documentation</a></li>
 <h1 id="this-repository-contains-a-multiple-tools">This repository
 contains a multiple tools</h1>
 <p>Can be used together with quickemu</p>
+<h2 id="keeping-upstream-quickemu-in-sync">Keeping upstream quickemu in
+sync</h2>
+<p>DistroHopper vendors <code>quickemu</code>, <code>quickget</code>,
+<code>chunkcheck</code> and <code>quickreport</code> from <a
+href="https://github.com/quickemu-project/quickemu">quickemu-project/quickemu</a>.
+Two workflows keep track of upstream and apply merged changes
+automatically:</p>
+<ul>
+<li><strong><a href=".github/workflows/track-upstream.yml">Track
+upstream quickemu</a></strong> — daily snapshot of upstream merged PRs,
+open PRs and open issues into <a
+href="docs/upstream-quickemu.md"><code>docs/upstream-quickemu.md</code></a>.</li>
+<li><strong><a href=".github/workflows/sync-upstream.yml">Sync upstream
+quickemu</a></strong> — every 4 hours (plus manual dispatch) fetches the
+latest upstream files and merges them on top of our local patches, then
+opens a <code>ci/sync-upstream</code> pull request for review. An
+already-open sync PR is resumed, so manual conflict resolutions and
+review commits are never overwritten; conflicts keep their merge markers
+in the PR and are never committed to the default branch. A manual
+dispatch with <code>direct_commit: true</code> commits straight to the
+repository's default branch (resolved from the repo, regardless of the
+branch selected when dispatching), but only when the sync is
+conflict-free and no review PR is open. The baseline snapshots and
+last-applied commit live in <a
+href="upstream/README.md"><code>upstream/</code></a>.</li>
+</ul>
 <h1 id="welcome--distrohoppers"><p align="center">Welcome
 <img src="https://dh.osowoso.org/hop120.png" align="middle" width="80" />
 DistroHoppers</p></h1>
