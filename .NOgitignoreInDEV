@@ -52,6 +52,9 @@
 # scripts
 !/scripts
 
+# upstream baseline snapshots
+!/upstream
+
 # sources for website
 !/website-source
 

@@ -1,5 +1,21 @@
 # This repository contains a multiple tools
 Can be used together with quickemu
+
+## Keeping upstream quickemu in sync
+
+DistroHopper vendors `quickemu`, `quickget`, `chunkcheck` and `quickreport` from
+[quickemu-project/quickemu](https://github.com/quickemu-project/quickemu). Two
+workflows keep track of upstream and apply merged changes automatically:
+
+- **[Track upstream quickemu](.github/workflows/track-upstream.yml)** — daily
+  snapshot of upstream merged PRs, open PRs and open issues into
+  [`docs/upstream-quickemu.md`](docs/upstream-quickemu.md).
+- **[Sync upstream quickemu](.github/workflows/sync-upstream.yml)** — every 4
+  hours (plus manual dispatch) fetches the latest upstream files and merges
+  them on top of our local patches. Clean merges are committed to the default
+  branch; conflicts open a `ci/sync-upstream` pull request for review. The
+  baseline snapshots and last-applied commit live in
+  [`upstream/`](upstream/README.md).
 # <p align="center">Welcome <img src="https://dh.osowoso.org/hop120.png" align="middle" width="80" /> DistroHoppers</p>
 
 # Website under construction...
