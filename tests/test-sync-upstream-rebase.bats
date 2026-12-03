@@ -185,7 +185,11 @@ C2" ]
         printf 'A1\nF2\n' > quickemu && git commit --quiet -am f2
         git checkout --quiet master
         printf 'A1\nM2\n' > quickemu && git commit --quiet -am m2
-        git merge feature >/dev/null 2>&1 || true   # conflict on line 2
+        git merge feature >/dev/null 2>&1 || true
+        # The fixture depends on this being a real, conflicted merge; a normal
+        # commit with the same blob would make the test pass without ever
+        # exercising the merge-commit code path.
+        [ -f "$TEST_DIR/merge-work/.git/MERGE_HEAD" ]
         # Resolved blob A1/R2 exists only at the merge commit.
         printf 'A1\nR2\n' > quickemu
         git add -A
