@@ -32,6 +32,7 @@ setup() {
         git commit --quiet -m c1
         git remote add origin "$TEST_DIR/upstream.git"
         git push --quiet origin master
+        BASE_C1="$(git rev-parse master)"
         printf 'A1\nA2\nA3\n' > quickemu
         git commit --quiet -am c2
         printf 'A1\nA2\nA3\nA4\n' > quickemu
@@ -137,6 +138,24 @@ R2" ]
 C2" ]
         run cat "$STATE_FILE"
         [[ "$output" == *"CHANGED=2"* ]]
+        [[ "$output" == *"CONFLICTS=0"* ]]
+}
+
+@test "sync caches the fork base and skips the history scan on later runs" {
+        local c1="$BASE_C1"
+        make_app wrong_base
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        # First run detects and caches the real fork base (c1 is a zero-diff match).
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu.base")" = "$c1" ]
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickget.base")" = "$c1" ]
+        # Second run with unchanged upstream reuses the cache, reports no change,
+        # and must not regress (previously it rescanned the whole history).
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        [ "$(cat "$TEST_DIR/app/upstream/baseline/quickemu.base")" = "$c1" ]
+        run cat "$STATE_FILE"
+        [[ "$output" == *"CHANGED=0"* ]]
         [[ "$output" == *"CONFLICTS=0"* ]]
 }
 

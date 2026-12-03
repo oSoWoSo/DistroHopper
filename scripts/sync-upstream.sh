@@ -84,6 +84,23 @@ find_base_commit() {
     printf '%s\n' "${best}"
 }
 
+# The fork base of a customized file is stable, so remember it and only run the
+# expensive history scan when the cache is empty or its commit is unavailable.
+cached_base() {
+    local file="$1" cache="${BASELINE_DIR}/${file}.base" base=""
+    if [ -f "${cache}" ]; then
+        base="$(cat "${cache}")"
+        if ! git cat-file -e "${base}:${file}" 2>/dev/null; then
+            base=""
+        fi
+    fi
+    if [ -z "${base}" ]; then
+        base="$(find_base_commit "${file}")"
+        [ -n "${base}" ] && printf '%s\n' "${base}" > "${cache}"
+    fi
+    printf '%s\n' "${base}"
+}
+
 # Restore the executable bit of a materialized vendored file. Existing working
 # copies keep their current mode; brand-new files take the upstream blob mode.
 apply_vendored_mode() {
@@ -144,6 +161,7 @@ for file in ${VENDORED_FILES}; do
         fi
         git show "${base}:${file}" > "${baseline}"
         BASELINE_CREATED=1
+        printf '%s\n' "${base}" > "${BASELINE_DIR}/${file}.base"
         echo "baseline for ${file} recorded from upstream ${base:0:12} (local fork base)"
     fi
 
@@ -176,7 +194,7 @@ for file in ${VENDORED_FILES}; do
         if [ "${rc}" -eq 0 ]; then
             if cmp -s "${TMP}/${file}.merged" "${file}"; then
                 if [ "${attempts}" -eq 1 ] && cmp -s "${baseline}" "${TMP}/${file}" && ! cmp -s "${file}" "${baseline}"; then
-                    base="$(find_base_commit "${file}")"
+                    base="$(cached_base "${file}")"
                     if [ -n "${base}" ]; then
                         git show "${base}:${file}" > "${TMP}/${file}.rebase" 2>/dev/null
                         if ! cmp -s "${TMP}/${file}.rebase" "${baseline}"; then
