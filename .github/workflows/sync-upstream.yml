@@ -69,8 +69,10 @@ jobs:
           # least for branch names containing a slash), which made this lookup
           # always find no PR. A bare head can also match fork PRs, so drop any
           # cross-repository result; fail the job if the lookup errors instead
-          # of treating the failure as "no open PR".
-          PR_JSON="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${PR_BRANCH}" --state open \
+          # of treating the failure as "no open PR". Lift the 30-result default
+          # limit so fork PRs sharing the branch name cannot push the in-repo
+          # PR past the end of the list before the filter runs.
+          PR_JSON="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${PR_BRANCH}" --state open --limit 100 \
               --json number,headRefOid,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | .[0] // empty')"
           if [ -n "${PR_JSON}" ]; then
             PR_NUMBER="$(printf '%s' "${PR_JSON}" | jq -r '.number')"
