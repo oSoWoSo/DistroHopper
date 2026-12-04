@@ -285,4 +285,4 @@ jobs:
 
       - name: "Run bats regression tests 🧪"
         run: |
-          bats tests/test-sync-upstream.bats
+          bats tests/test-sync-upstream*.bats
