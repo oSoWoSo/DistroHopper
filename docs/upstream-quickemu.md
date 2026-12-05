@@ -1,5 +1,5 @@
 ---
-last_checked: 2026-12-04T13:39:41Z
+last_checked: 2026-12-05T10:20:56Z
 last_merged_at: 2026-12-01T09:06:13Z
 ---
 
@@ -29,7 +29,7 @@ _0 new PR merged since the last check._
 | [#1968](https://github.com/quickemu-project/quickemu/pull/1968) | docs: document host CPU requirements for macOS guests | 2026-11-08 | xunguangzlj-cloud |
 | [#1967](https://github.com/quickemu-project/quickemu/pull/1967) | fix(quickemu): diagnose invalid macOS EFI firmware | 2026-11-08 | xunguangzlj-cloud |
 | [#1966](https://github.com/quickemu-project/quickemu/pull/1966) | feat(quickget): add Cyclop OS | 2026-11-04 | RahmonexTheOne |
-| [#1957](https://github.com/quickemu-project/quickemu/pull/1957) | fix: honor --fullscreen for the GTK display backend | 2026-09-28 | rwinkelman |
+| [#1957](https://github.com/quickemu-project/quickemu/pull/1957) | fix: honor --fullscreen for the GTK display backend | 2026-09-28 | shadow-supremacy |
 | [#1949](https://github.com/quickemu-project/quickemu/pull/1949) | fix: fix `chown` syntax (`root:user` to `user:root`) | 2026-09-07 | 34j |
 | [#1942](https://github.com/quickemu-project/quickemu/pull/1942) | fix: improve ARM64 guest support | 2026-08-08 | xel-arjona |
 | [#1940](https://github.com/quickemu-project/quickemu/pull/1940) | fix: fix windows iso downloading | 2026-07-21 | Crab-K1ng |
