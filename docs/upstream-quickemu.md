@@ -1,5 +1,5 @@
 ---
-last_checked: 2026-12-05T10:20:56Z
+last_checked: 2026-12-06T10:00:39Z
 last_merged_at: 2026-12-01T09:06:13Z
 ---
 
