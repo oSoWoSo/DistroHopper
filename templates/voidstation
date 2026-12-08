@@ -1,0 +1,91 @@
+# Template file for 'voidstation'
+OSNAME="voidstation"
+PRETTY="VoidStation"
+LOGO=""
+ICON="voidstation.svg"
+CATEGORY="Desktop, Live Medium, Multimedia"
+BASEDOF="Void"
+DESCRIPTION="Void Linux as a TV station: a dark tile interface for televisions and home theatres, controlled with a gamepad, remote, mouse or keyboard"
+HOMEPAGE="https://voidstation.de"
+# The live session runs as the unprivileged user 'tv' without a password;
+# SSH is disabled in the live system, so there is nothing to log in with.
+CREDENTIALS="-"
+GPG=""
+RSS="https://sourceforge.net/projects/voidstation/rss?path=/"
+DW=""
+
+# One x86_64 live ISO per version folder, plus the experimental i686 image in
+# its own '32-Bit' folder (version may carry a URL-encoded '+', e.g.
+# 2026.10%2Btesting.20261022).
+function _voidstation_isos_() {
+	web_pipe "${RSS}" | awk '
+		function emit(version, url, arch) {
+			printf "%s\t%s\t%s\n", version, url, arch
+		}
+		/<link>https:\/\/sourceforge.net\/projects\/voidstation\/files\/[0-9.]+\/voidstation-[0-9.]+-[0-9]+\.iso\/download<\/link>/ {
+			url = $0
+			sub(/^.*<link>/, "", url)
+			sub(/<\/link>.*$/, "", url)
+			version = url
+			sub(/^.*\/files\//, "", version)
+			sub(/\/.*$/, "", version)
+			emit(version, url, "amd64")
+		}
+		/<link>https:\/\/sourceforge.net\/projects\/voidstation\/files\/32-Bit\/voidstation-[^<]*-i686-[0-9]+\.iso\/download<\/link>/ {
+			url = $0
+			sub(/^.*<link>/, "", url)
+			sub(/<\/link>.*$/, "", url)
+			version = url
+			sub(/^.*\/voidstation-/, "", version)
+			sub(/-i686-.*$/, "", version)
+			gsub(/%2B/, "+", version)
+			sub(/\.[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/, "", version)
+			emit(version, url, "i686")
+		}
+	'
+}
+
+function arch_() {
+	echo "amd64 i686"
+}
+
+function releases_() {
+	# One line, space separated: qget compares the selected release against
+	# "${RELEASES}" with surrounding spaces, so newlines would never match.
+	local arch="${ARCH:-amd64}"
+	_voidstation_isos_ | awk -F '\t' -v arch="${arch}" '("v" $3) == ("v" arch) { print $1 }' \
+		| sort -rVu | paste -sd ' ' -
+}
+
+function get_() {
+	local arch="${ARCH:-amd64}" URL HASH=""
+	# Compare as strings: awk would treat "2026.1" and "2026.10" as the same
+	# number, so prefixing both sides forces an exact textual match.
+	URL=$(_voidstation_isos_ | awk -F '\t' -v arch="${arch}" -v release="${RELEASE:-}" \
+		'("v" $3) == ("v" arch) && ("v" $1) == ("v" release) { print $2; exit }')
+	[ -n "${URL}" ] || return 1
+	# The published .sha256 sits next to the ISO and holds "<hash>  <name>".
+	# One retry: a transient fetch failure would leave the download
+	# unverified (qget only warns when it gets no hash at all).
+	local attempt
+	for attempt in 1 2; do
+		HASH=$(web_pipe "${URL%.iso/download}.iso.sha256/download" | awk 'NR == 1 { print $1 }')
+		if [[ "${HASH}" =~ ^[[:xdigit:]]{64}$ ]]; then
+			break
+		fi
+		HASH=""
+	done
+	if [ -n "${HASH}" ]; then
+		printf '%s %s\n' "${URL}" "${HASH}"
+	else
+		printf '%s\n' "${URL}"
+	fi
+}
+
+function config_() {
+	echo "disk_size=\"20G\"" >> "${CONF_FILE}"
+	# The experimental i686 image boots on BIOS only.
+	if [ "${ARCH:-amd64}" == "i686" ]; then
+		echo 'boot="legacy"' >> "${CONF_FILE}"
+	fi
+}
