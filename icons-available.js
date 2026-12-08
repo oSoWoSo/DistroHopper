@@ -169,6 +169,7 @@ window.iconsAvailable = {
   "ventoy": {"svg":true,"svgUrl":"icons/ventoy.svg?v=f4fb5eb6a10edbd6fb162c00906890917e85f6bd5547901902f6e74ee4e3f967"},
   "void-linux": {"svg":true,"svgUrl":"icons/void-linux.svg?v=9bbec96a7db7340081f89d1c1e1bf34f36e44afcd67c58ce6d6b244193f809ea"},
   "voidpup": {"svg":true,"svgUrl":"icons/voidpup.svg?v=020ffef02086d319ae550b438f833b00de63fa85e7f5e2d8e8b8e563824a76ab"},
+  "voidstation": {"svg":true,"svgUrl":"icons/voidstation.svg?v=797bf8854438d3ef850b4d93e65a011e5baf5119bdbcfbf8a31f5cec26ff586f"},
   "voyager": {"svg":true,"svgUrl":"icons/voyager.svg?v=87174d49d9f40968c85c48cc47e561fb3fba01241555941059cfea9c462a2372"},
   "vx-linux": {"svg":true,"svgUrl":"icons/vx-linux.svg?v=f32b1ce3013c832c146ea52f9fecfce8570c3904127481e9d927aba9fcc9a620"},
   "vyrm-linux": {"svg":true,"svgUrl":"icons/vyrm-linux.svg?v=61384578407be2ab38f64bc67e4143e7b8d83d32aede1452a9ee19337a6c9b31"},
