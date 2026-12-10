@@ -1,5 +1,5 @@
 ---
-last_checked: 2026-12-09T14:26:44Z
+last_checked: 2026-12-10T16:32:31Z
 last_merged_at: 2026-12-01T09:06:13Z
 ---
 
@@ -16,10 +16,11 @@ _0 new PR merged since the last check._
 | PR | Title | Merged | Author |
 |---|------|--------|--------|
 
-## Open pull requests (28)
+## Open pull requests (29)
 
 | PR | Title | Opened | Author |
 |---|------|--------|--------|
+| [#1998](https://github.com/quickemu-project/quickemu/pull/1998) | feat(quickget): add HorneroOS support | 2026-12-10 | ulises-jeremias |
 | [#1984](https://github.com/quickemu-project/quickemu/pull/1984) | fix(quickget): reject HTML responses in web_get and fix virtio downloads | 2026-11-27 | okj579 |
 | [#1982](https://github.com/quickemu-project/quickemu/pull/1982) | fix(quickemu): map 32-bit x86 guest architectures to QEMU i386 | 2026-11-24 | zen0bit |
 | [#1977](https://github.com/quickemu-project/quickemu/pull/1977) | feat(quickget): add Kan-Linux support | 2026-11-21 | zhouwg |
