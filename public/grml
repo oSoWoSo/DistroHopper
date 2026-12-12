@@ -17,7 +17,7 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="2026.09 2026.04 unstable testing"
+RELEASES="2026.12 2026.09 2026.04 unstable testing"
 EDITIONS="full small"
 EDITIONS_LIST="full
 small"
@@ -28,7 +28,7 @@ arch_() {
 }
 
 releases_() {
-	echo $(web_pipe "https://download.grml.org/" | grep -oE 'grml-20[0-9]{2}\.[0-9]{2}-' | sed 's/grml-//; s/-//' | sort -uVr | head -n 5) testing unstable
+	echo $(web_pipe "https://download.grml.org/" | grep -oE 'grml-(full|small)-20[0-9]{2}\.[0-9]{2}-[a-z0-9]+\.iso' | grep -oE '20[0-9]{2}\.[0-9]{2}' | sort -uVr | head -n 5) testing unstable
 }
 
 editions_() {
