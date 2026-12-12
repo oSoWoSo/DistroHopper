@@ -191,7 +191,7 @@ DistroHopper.
 - A Linux host.
 - QEMU (`qemu-system-*`, `qemu-img`).
 - `bash`, `coreutils`, `grep`, `sed`, `util-linux`, `procps`, `python3`, `jq`,
-  `wget`, `unzip`, `zsync`, `socat`, `swtpm`, `genisoimage`/`cdrtools`,
+  `curl`, `wget`, `unzip`, `zsync`, `socat`, `swtpm`, `genisoimage`/`cdrtools`,
   `xdg-user-dirs`, `xrandr`.
 - A SPICE viewer (`spice-gtk` / `virt-viewer`) if you use the graphical display.
 - Front-end extras: `yad` (`dh`), `fzf` (`quickfzf`), `gum` (`q`, `qrun`,
