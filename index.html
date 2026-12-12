@@ -110,117 +110,411 @@
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
-<li><a href="#this-repository-contains-a-multiple-tools"
-id="toc-this-repository-contains-a-multiple-tools">This repository
-contains a multiple tools</a>
+<li><a href="#what-is-distrohopper" id="toc-what-is-distrohopper">What
+is DistroHopper?</a></li>
+<li><a href="#why-distrohopper" id="toc-why-distrohopper">Why
+DistroHopper?</a></li>
+<li><a href="#project-status" id="toc-project-status">Project status</a>
 <ul>
+<li><a href="#quickemu-patches" id="toc-quickemu-patches">Quickemu
+patches</a></li>
+</ul></li>
+<li><a href="#the-tools" id="toc-the-tools">The tools</a>
+<ul>
+<li><a href="#core" id="toc-core">Core</a></li>
+<li><a href="#qget-vs-quickget"
+id="toc-qget-vs-quickget"><code>qget</code> vs
+<code>quickget</code></a></li>
+<li><a href="#other-quickget-builds"
+id="toc-other-quickget-builds">Other quickget builds</a></li>
 <li><a href="#i-made-some-user-interfaces-for-quickemu"
 id="toc-i-made-some-user-interfaces-for-quickemu">I made some user
-interfaces for quickemu...</a></li>
-<li><a href="#how-the-release-and-edition-lists-are-built"
-id="toc-how-the-release-and-edition-lists-are-built">How the release and
-edition lists are built</a>
-<ul>
-<li><a href="#what-does-renew-supported-refresh"
-id="toc-what-does-renew-supported-refresh">What does “Renew supported”
-refresh?</a></li>
-<li><a
-href="#open-source-version-without-removed-proprietary-oses-macwindows"
-id="toc-open-source-version-without-removed-proprietary-oses-macwindows">open
-source version without removed proprietary OSes (Mac,Windows)</a></li>
-<li><a href="#extended-version-with-more-distros-then-upstream-quickemu"
-id="toc-extended-version-with-more-distros-then-upstream-quickemu">Extended
-version with more distros then upstream quickemu</a></li>
-<li><a href="#quickget-with-gum-ui"
-id="toc-quickget-with-gum-ui">quickget+ with gum UI</a></li>
-<li><a href="#quickget-with-easybashgui-ui"
-id="toc-quickget-with-easybashgui-ui">quickget+ with easybashgui
-UI</a></li>
+interfaces for Quickemu</a></li>
 </ul></li>
-</ul></li>
-<li><a href="#thanks-to" id="toc-thanks-to">Thanks to:</a>
+<li><a href="#installation" id="toc-installation">Installation</a>
 <ul>
-<li><a href="#quickemu-introduction"
-id="toc-quickemu-introduction">quickemu Introduction</a></li>
-</ul></li>
-<li><a href="#quickemu" id="toc-quickemu">Quickemu</a></li>
-<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
-<li><a href="#features" id="toc-features">Features</a>
-<ul>
-<li><a href="#as-featured-on-linux-matters-podcast"
-id="toc-as-featured-on-linux-matters-podcast">As featured on Linux
-Matters podcast!</a></li>
+<li><a href="#from-a-source-checkout-primary"
+id="toc-from-a-source-checkout-primary">From a source checkout
+(primary)</a></li>
+<li><a href="#appimage-x86_64-only"
+id="toc-appimage-x86_64-only">AppImage (x86_64 only)</a></li>
+<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
 </ul></li>
 <li><a href="#quick-start" id="toc-quick-start">Quick start</a>
 <ul>
-<li><a href="#demo" id="toc-demo">Demo</a></li>
+<li><a href="#download-and-run-a-vm"
+id="toc-download-and-run-a-vm">Download and run a VM</a></li>
+<li><a href="#refresh-the-distro-metadata"
+id="toc-refresh-the-distro-metadata">Refresh the distro
+metadata</a></li>
 </ul></li>
+<li><a href="#metadata-static-vs-live"
+id="toc-metadata-static-vs-live">Metadata: static vs live</a></li>
 <li><a href="#documentation"
 id="toc-documentation">Documentation</a></li>
+<li><a href="#thanks-to" id="toc-thanks-to">Thanks to</a></li>
+<li><a href="#license" id="toc-license">License</a></li>
 </ul>
 </nav>
-<h1 id="this-repository-contains-a-multiple-tools">This repository
-contains a multiple tools</h1>
-<p>Can be used together with quickemu</p>
-<h2 id="i-made-some-user-interfaces-for-quickemu">I made some user
-interfaces for quickemu...</h2>
+<p align="center">
+  <img src="https://dh.osowoso.org/hop220.png" alt="DistroHopper" width="220" />
+</p>
+
+<h1 align="center">DistroHopper</h1>
+
+<p align="center"><strong>Download, create and run virtual machines of many operating systems.</strong></p>
+
+<p align="center">
+  Built on upstream <a href="https://github.com/quickemu-project/quickemu">Quickemu</a>,
+  with a template-per-distro downloader (<code>qget</code>), generated offline
+  metadata, and optional GUI and terminal front-ends.
+</p>
+
+<p align="center">
+  <a href="https://github.com/oSoWoSo/DistroHopper/releases">⬇️ Releases</a>
+  &nbsp;·&nbsp;
+  <a href="https://dh.osowoso.org/">🌐 Website</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/oSoWoSo/DistroHopper">🐙 GitHub</a>
+</p>
+
+<hr />
+<h2 id="what-is-distrohopper">What is DistroHopper?</h2>
+<p>DistroHopper is a set of Bash tools built on <a
+href="https://github.com/quickemu-project/quickemu">Quickemu</a>. Once
+installed, the core workflow is two commands:</p>
+<pre class="shell"><code>qget ubuntu 22.04            # download the image and write ubuntu-22.04.conf
+quickemu --vm ubuntu-22.04.conf</code></pre>
+<p><code>qget</code> handles the download and the VM configuration;
+<code>quickemu</code>, the upstream VM engine, runs the VM. Around those
+two, DistroHopper adds:</p>
+<ul>
+<li>separate distro templates (<code>templates/&lt;os&gt;</code>) and a
+generated static copy (<code>public/&lt;os&gt;</code>) that
+<code>qget</code> reads;</li>
+<li><code>generate</code>, which rebuilds <code>public/</code> from
+<code>templates/</code>;</li>
+<li>optional front-ends: <code>dh</code> (yad GUI), <code>q</code>,
+<code>qrun</code>, <code>quicktui</code> (gum TUIs) and
+<code>quickfzf</code> (fzf TUI);</li>
+<li><code>dh-refresh</code>, for unattended metadata refreshes
+(optionally daily via cron).</li>
+</ul>
+<p>The repository currently ships generated metadata for <strong>101
+systems</strong> in <code>public/</code>. Having metadata is not a
+guarantee that every image downloads or boots; see <a
+href="docs/release-audit.md"><code>docs/release-audit.md</code></a> for
+the current audit and known failures.</p>
+<h2 id="why-distrohopper">Why DistroHopper?</h2>
+<p>DistroHopper started because getting changes into upstream Quickemu
+was hard. This repository keeps those changes in one place and adds
+tooling around the same Quickemu engine.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DistroHopper</th>
+<th>Upstream Quickemu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distro data</td>
+<td>One file per distro in <code>templates/&lt;os&gt;</code>, plus a
+generated <code>public/&lt;os&gt;</code> copy.</td>
+<td>Inside the single <code>quickget</code> script.</td>
+</tr>
+<tr>
+<td>Adding or fixing a distro</td>
+<td>Edit one template file, then regenerate.</td>
+<td>Patch the large <code>quickget</code> script.</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td><code>qget</code> reads <code>public/</code> by default;
+<code>--templates</code> reads live data.</td>
+<td><code>quickget</code> queries the mirrors live.</td>
+</tr>
+<tr>
+<td>Changes ahead of upstream</td>
+<td>Local patches live here first — for example, the 32-bit x86 guest
+mapping is open upstream as PR #1982.</td>
+<td>Land after upstream review.</td>
+</tr>
+<tr>
+<td>Tooling</td>
+<td><code>qget</code>, <code>generate</code>, <code>dh</code>,
+<code>q</code>, <code>qrun</code>, <code>quicktui</code>,
+<code>quickfzf</code>, <code>dh-refresh</code>.</td>
+<td><code>quickemu</code>, <code>quickget</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Use DistroHopper if you want the template split, offline metadata,
+the extra front-ends, or the local patches. Use plain Quickemu/quickget
+if you only want the upstream engine and downloader.</p>
+<h2 id="project-status">Project status</h2>
+<p>DistroHopper is still a testing project — the man page calls it a
+"Still Testing version". This is the state of each part in the source
+tree:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Version</th>
+<th>State</th>
+<th>Architecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qget</code></td>
+<td>0.9</td>
+<td><strong>Beta.</strong> Downloads an image and writes a VM
+config.</td>
+<td><code>--arch</code>; defaults to the host architecture.</td>
+</tr>
+<tr>
+<td><code>generate</code></td>
+<td>0.6</td>
+<td><strong>Beta.</strong> Rebuilds <code>public/</code> from
+<code>templates/</code>.</td>
+<td>Records each distro's <code>QEMU_ARCH</code> list.</td>
+</tr>
+<tr>
+<td><code>quickemu</code></td>
+<td>upstream 4.9.10 + local patches</td>
+<td>Runs the VMs. Not plain upstream — see below.</td>
+<td>Runs the guest architecture from the <code>.conf</code>.</td>
+</tr>
+<tr>
+<td><code>dh</code> (yad GUI)</td>
+<td>0.93</td>
+<td><strong>In development.</strong></td>
+<td>Architecture/Release/Edition picker in the supported-VM launchers;
+calls <code>qget --arch</code>.</td>
+</tr>
+<tr>
+<td><code>q</code></td>
+<td>0.70</td>
+<td><strong>In development.</strong></td>
+<td>Architecture picker; host architecture is the default. Prefers
+<code>qget</code>, falls back to <code>quickget</code>.</td>
+</tr>
+<tr>
+<td><code>qrun</code></td>
+<td>0.3</td>
+<td><strong>In development.</strong></td>
+<td>Architecture picker when <code>qget</code> is the downloader; with
+<code>quickget</code> only, it uses the host architecture.</td>
+</tr>
+<tr>
+<td><code>quicktui</code></td>
+<td>0.34</td>
+<td><strong>In development</strong> (usable, under heavy
+development).</td>
+<td>Architecture picker; uses <code>qget</code>.</td>
+</tr>
+<tr>
+<td><code>quickfzf</code></td>
+<td>0.4</td>
+<td><strong>In development.</strong></td>
+<td>Architecture picker when <code>qget</code> is the downloader; with
+<code>quickget</code> only, it uses the host architecture.</td>
+</tr>
+</tbody>
+</table>
+<p>The terminal front-ends ask for the guest architecture before release
+and edition when the distro declares more than one; <code>dh</code> uses
+a combined Architecture/Release/Edition form in its supported-VM
+launchers. The selection is passed to the downloader as
+<code>--arch</code>. The release audit still notes that
+multi-architecture downloads and boots are not certified, so the
+command-line tools remain the most complete path.</p>
+<h3 id="quickemu-patches">Quickemu patches</h3>
+<p>The <code>quickemu</code> in this repository is <strong>upstream
+Quickemu 4.9.10 plus local patches</strong>, not an unmodified copy. The
+local changes include:</p>
+<ul>
+<li>snapshot handling that returns errors instead of exiting, and
+refuses snapshot changes while the VM is running;</li>
+<li>EFI NVRAM variable paths (<code>edk2-i386-vars.fd</code>);</li>
+<li>deferred QEMU lookup, and mapping 32-bit x86 guests
+(<code>i586</code>, <code>i686</code>, <code>x86</code>) to QEMU's
+<code>i386</code> binary.</li>
+</ul>
+<p>The 32-bit mapping is not upstream yet; the PR is open: <a
+href="https://github.com/quickemu-project/quickemu/pull/1982">quickemu#1982</a>.
+Upstream PR and issue status is tracked in <a
+href="docs/upstream-quickemu.md"><code>docs/upstream-quickemu.md</code></a>.</p>
+<h2 id="the-tools">The tools</h2>
+<p>Start with <code>qget</code> + <code>quickemu</code>. The other tools
+are optional helpers or front-ends.</p>
+<h3 id="core">Core</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="https://github.com/oSoWoSo/DistroHopper/blob/all/qget"><code>qget</code></a></td>
+<td>CLI</td>
+<td>Download an OS image and create its VM config
+(<code>.conf</code>).</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/oSoWoSo/DistroHopper/blob/all/generate"><code>generate</code></a></td>
+<td>CLI</td>
+<td>Build <code>public/</code> metadata from
+<code>templates/</code>.</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/quickemu-project/quickemu"><code>quickemu</code></a></td>
+<td>CLI</td>
+<td>Run a VM from a <code>.conf</code> file.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="qget-vs-quickget"><code>qget</code> vs
+<code>quickget</code></h3>
+<p>The difference is the template split. <code>qget</code> reads each
+distro from <code>templates/&lt;os&gt;</code> (or its generated
+<code>public/&lt;os&gt;</code> copy); <code>quickget</code> keeps every
+distro inside its own script (<code>releases_*()</code>,
+<code>editions_*()</code>, <code>arch_*()</code> functions).</p>
+<p><code>quickget</code> is included in this repository only for
+comparison and to make it easier to apply changes to our tooling. Use
+<code>qget</code>; <code>quickget</code> is only a fallback in some
+terminal front-ends when <code>qget</code> is not installed.</p>
+<h3 id="other-quickget-builds">Other quickget builds</h3>
+<ul>
+<li><a
+href="https://github.com/oSoWoSo/DistroHopper/tree/open-source-only/quickget">quickget-</a>
+— open source version without the proprietary OSes (Mac, Windows).</li>
+<li><a
+href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-extended/quickget">quickget+</a>
+— extended version with more distros than upstream Quickemu.</li>
+<li><a
+href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-gum-UI/quickget">quickget+gum</a>
+— quickget+ with a gum UI.</li>
+<li><a
+href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-ebg-UI/quickget">quickget+ebg</a>
+— quickget+ with an easybashgui UI.</li>
+</ul>
+<h3 id="i-made-some-user-interfaces-for-quickemu">I made some user
+interfaces for Quickemu</h3>
 <p>🦚 <a
-href="https://github.com/oSoWoSo/DistroHopper/blob/all/dh">dh</a> GUI
-and TUI using yad</p>
+href="https://github.com/oSoWoSo/DistroHopper/blob/all/dh">dh</a> — GUI
+using yad</p>
 <p>🕊️ <a
 href="https://github.com/oSoWoSo/DistroHopper/blob/all/quickfzf">quickfzf</a>
-TUI using fzf</p>
+— TUI using fzf</p>
 <p>🐲 <a
 href="https://github.com/oSoWoSo/DistroHopper/blob/all/quicktui">quicktui</a>
-TUI using gum (🚧 usable but under heavy development)</p>
+— TUI using gum (🚧 usable but under heavy development)</p>
 <p>🐅 <a
-href="https://github.com/oSoWoSo/DistroHopper/blob/all/qrun">qrun</a>
-TUI using gum (offline launch and snapshot management) <a
-href="https://asciinema.org/a/fPcYGWhF8aGoJJ5M30Q1CWdqe"><img
+href="https://github.com/oSoWoSo/DistroHopper/blob/all/qrun">qrun</a> —
+TUI using gum (offline launch and snapshot management)</p>
+<p>🦈 <a href="https://github.com/oSoWoSo/DistroHopper/blob/all/q">q</a>
+— TUI using gum</p>
+<p>Architecture support differs per front-end; the table in
+<strong>Project status</strong> lists what each one actually does.</p>
+<p><a href="https://asciinema.org/a/fPcYGWhF8aGoJJ5M30Q1CWdqe"><img
 src="https://asciinema.org/a/fPcYGWhF8aGoJJ5M30Q1CWdqe.svg"
 alt="asciicast" /></a></p>
-<p>🦈 <a href="https://github.com/oSoWoSo/DistroHopper/blob/all/q">q</a>
-TUI using gum</p>
-<p>and</p>
-<h2 id="how-the-release-and-edition-lists-are-built">How the release and
-edition lists are built</h2>
-<p><code>templates/&lt;os&gt;</code> is the <strong>dynamic</strong>
-part: its <code>releases_()</code>, <code>editions_()</code> and
-<code>arch_()</code> functions scrape the upstream mirror to find out
-which releases and editions exist right now. They need the network and
-they are slow.</p>
-<p><code>public/&lt;os&gt;</code> is the <strong>static</strong> part:
-the same functions plus the releases and editions that were parsed at
-generation time, stored as plain variables:</p>
-<pre><code>RELEASES=&quot;v3.24 v3.23 …&quot;
-EDITIONS=&quot;boot dvd minimal&quot;
-QEMU_ARCH=&quot;amd64 arm64 …&quot;</code></pre>
-<p>The front-ends read the static copy, so listing the supported systems
-and picking a release works <strong>without a network
-connection</strong>. Only the download itself needs one.</p>
-<p>Rebuild the static copy with:</p>
-<pre><code>./generate &lt;os&gt;        # one distro
-./generate --all       # every distro, in order
+<h2 id="installation">Installation</h2>
+<h3 id="from-a-source-checkout-primary">From a source checkout
+(primary)</h3>
+<pre class="shell"><code>git clone https://github.com/oSoWoSo/DistroHopper.git
+cd DistroHopper
+./dh</code></pre>
+<p>On the first run, <code>dh</code> installs the required packages with
+<code>apt</code>, <code>dnf</code>, <code>pacman</code> or
+<code>xbps-install</code>, copies the tools into <code>/usr/bin</code>,
+and then opens the GUI. The GUI is still in development; the installed
+command-line tools (<code>qget</code>, <code>generate</code>,
+<code>quickemu</code>) are the most complete part.</p>
+<p>The scripts can also be run in place (<code>./qget</code>,
+<code>./quickemu</code>) once the requirements are installed.</p>
+<h3 id="appimage-x86_64-only">AppImage (x86_64 only)</h3>
+<p>The AppImage workflow builds for <strong>x86_64 only</strong> and
+bundles only <code>qemu-system-x86_64</code>. It is a convenience build,
+not the primary way to run DistroHopper.</p>
+<ol type="1">
+<li><p>Download the latest <code>DistroHopper-*.AppImage</code> from <a
+href="https://github.com/oSoWoSo/DistroHopper/releases">Releases</a>.</p></li>
+<li><p>Make it executable and run it:</p>
+<pre class="shell"><code>chmod +x DistroHopper-*.AppImage
+./DistroHopper-*.AppImage</code></pre></li>
+</ol>
+<h3 id="requirements">Requirements</h3>
+<ul>
+<li>A Linux host.</li>
+<li>QEMU (<code>qemu-system-*</code>, <code>qemu-img</code>).</li>
+<li><code>bash</code>, <code>coreutils</code>, <code>grep</code>,
+<code>sed</code>, <code>util-linux</code>, <code>procps</code>,
+<code>python3</code>, <code>jq</code>, <code>curl</code>,
+<code>wget</code>, <code>unzip</code>, <code>zsync</code>,
+<code>socat</code>, <code>swtpm</code>,
+<code>genisoimage</code>/<code>cdrtools</code>,
+<code>xdg-user-dirs</code>, <code>xrandr</code>.</li>
+<li>A SPICE viewer (<code>spice-gtk</code> / <code>virt-viewer</code>)
+if you use the graphical display.</li>
+<li>Front-end extras: <code>yad</code> (<code>dh</code>),
+<code>fzf</code> (<code>quickfzf</code>), <code>gum</code>
+(<code>q</code>, <code>qrun</code>, <code>quicktui</code>).</li>
+</ul>
+<p>The exact package names per distro are in the
+<code>install_needed_*</code> functions in <a
+href="https://github.com/oSoWoSo/DistroHopper/blob/all/dh"><code>dh</code></a>.</p>
+<h2 id="quick-start">Quick start</h2>
+<h3 id="download-and-run-a-vm">Download and run a VM</h3>
+<pre class="shell"><code>qget ubuntu 22.04            # writes ubuntu-22.04.conf
+quickemu --vm ubuntu-22.04.conf</code></pre>
+<p>With an edition:</p>
+<pre class="shell"><code>qget nixos unstable minimal  # writes nixos-unstable-minimal.conf</code></pre>
+<p>Choose a guest architecture explicitly:</p>
+<pre class="shell"><code>qget --arch arm64 fedora-linux 43 Workstation</code></pre>
+<p><code>qget</code> uses the host architecture by default. Use
+<code>qget --show &lt;os&gt;</code> to inspect what is available, and
+<code>qget --list</code> to list supported systems.</p>
+<p>If you are running from the checkout without installing, use
+<code>./qget</code> and <code>./quickemu</code> instead.</p>
+<h3 id="refresh-the-distro-metadata">Refresh the distro metadata</h3>
+<pre class="shell"><code>./generate --all       # every distro, in order
 ./generate --parallel  # every distro, in parallel
-./generate --test &lt;os&gt; # check whether the image URLs still resolve</code></pre>
-<p>A distro whose upstream cannot be reached keeps its previous
-metadata, so a failed run never removes a distro from the list.</p>
-<p><code>dh-refresh</code> does the same unattended and can schedule
-itself:</p>
-<pre><code>dh-refresh --install-cron   # refresh every day at 04:00
-dh-refresh --show-cron      # show the schedule
-dh-refresh --remove-cron    # remove the schedule</code></pre>
-<p>The schedule is opt-in, and the other entries in your crontab are
+./generate &lt;os&gt;        # just one distro
+./generate --test &lt;os&gt; # check the image URLs for one distro</code></pre>
+<p>Or unattended:</p>
+<pre class="shell"><code>dh-refresh                # refresh every distro now
+dh-refresh alpine debian  # refresh only these
+dh-refresh --install-cron # daily refresh at 04:00 (opt-in)</code></pre>
+<p>The cron schedule is opt-in; the other entries in your crontab are
 left alone.</p>
-<p>To read the live templates instead of the generated metadata — for
-example right after a new release was announced — use
-<code>--templates</code>:</p>
-<pre><code>qget --templates --show &lt;os&gt;
+<h2 id="metadata-static-vs-live">Metadata: static vs live</h2>
+<p><code>templates/&lt;os&gt;</code> is the dynamic source: its
+<code>releases_()</code>, <code>editions_()</code> and
+<code>arch_()</code> functions query the upstream mirrors, which needs
+network access. <code>public/&lt;os&gt;</code> is the static copy
+generated from the templates, so listing systems, releases and editions
+works offline; only the download needs the network. A distro whose
+upstream cannot be reached keeps its previous metadata, so a failed run
+never removes a distro from the list.</p>
+<p>To use the live templates instead of <code>public/</code>:</p>
+<pre class="shell"><code>qget --templates --show &lt;os&gt;
 qget --templates --list</code></pre>
-<p>The same switch is in the GUI under <em>Options → Metadata
+<p>The GUI exposes the same switch under <em>Options → Metadata
 source</em>.</p>
-<h3 id="what-does-renew-supported-refresh">What does “Renew supported”
-refresh?</h3>
+<details>
+<summary>What does “Renew supported” refresh?</summary>
+
 <ul>
 <li><strong>Options → Renew supported</strong> rebuilds the supported
 <code>.desktop</code> launchers and their embedded
@@ -270,180 +564,37 @@ only after it finishes. Failed workers count as processed; failures are
 reported separately rather than silently treated as successful
 regeneration. Regeneration status is shown in the progress window only;
 no desktop notifications or notification service are needed.</p>
-<p>and</p>
-<h3
-id="open-source-version-without-removed-proprietary-oses-macwindows">open
-source version without removed proprietary OSes (Mac,Windows)</h3>
-<p><a
-href="https://github.com/oSoWoSo/DistroHopper/tree/open-source-only/quickget">quickget-</a></p>
-<h3
-id="extended-version-with-more-distros-then-upstream-quickemu">Extended
-version with more distros then upstream quickemu</h3>
-<p><a
-href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-extended/quickget">quickget+</a></p>
-<h3 id="quickget-with-gum-ui">quickget+ with gum UI</h3>
-<p><a
-href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-gum-UI/quickget">quickget+gum</a></p>
-<h3 id="quickget-with-easybashgui-ui">quickget+ with easybashgui UI</h3>
-<p><a
-href="https://github.com/oSoWoSo/DistroHopper/tree/quickget-ebg-UI/quickget">quickget+ebg</a></p>
-<p>Enjoy...</p>
-<p><a href="https://github.com/oSoWoSo/DistroHopper/">repo</a></p>
-<p>Everything could work</p>
-<h1 id="thanks-to">Thanks to:</h1>
+</details>
+
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="https://dh.osowoso.org/">Website</a></li>
+<li><a href="https://github.com/quickemu-project/quickemu/wiki">Quickemu
+wiki</a> — the underlying VM engine.</li>
+<li><a href="documents/distrohopper.1.md">Man page</a></li>
+<li><a href="docs/release-audit.md">Release audit</a></li>
+<li><a href="docs/upstream-quickemu.md">Upstream Quickemu
+tracker</a></li>
+</ul>
+<h2 id="thanks-to">Thanks to</h2>
 <ul>
 <li><a
 href="https://github.com/BashGui/easybashgui">easybashgui</a></li>
 <li><a href="https://github.com/v1cont/yad">yad</a></li>
 <li><a href="https://github.com/junegunn/fzf">fzf</a></li>
+<li><a href="https://github.com/charmbracelet/gum">gum</a></li>
 <li><a
 href="https://github.com/quickemu-project/quickemu">quickemu</a></li>
 <li>Special thanks to all members of <strong>LINUX</strong>
-community</li>
+community.</li>
 </ul>
+<p>Enjoy...</p>
+<h2 id="license">License</h2>
+<p>DistroHopper is released under the <a href="LICENSE">GNU General
+Public License v3</a>.</p>
 <p><img
 src="https://repobeats.axiom.co/api/embed/a2ddede7bf2c42e7c6cc92602c461ea8c86fd9f2.svg"
 title="Repobeats analytics image" alt="Alt" /></p>
-<h2 id="quickemu-introduction">quickemu Introduction</h2>
-<div align="center">
-<img src="https://dh.osowoso.org/logo.png" alt="Quickemu" width="256" />
-
-<h1 id="quickemu">Quickemu</h1>
-<p><strong>Quickly create and run optimised Windows, macOS and Linux
-virtual machines:</strong></p>
-<p><strong>Made with 💝 for
-<img src="https://dh.osowoso.org/tux.png" align="middle" width="24" alt="Tux (Linux)"/>
-&amp;
-<img src="https://dh.osowoso.org/apple.png" align="middle" width="24" alt="Apple (macOS)"/></strong></p>
-</div>
-
-<p align="center">
-  &nbsp;<a href="https://wimpysworld.io/discord" target="_blank"><img alt="Discord" src="https://img.shields.io/discord/712850672223125565?style=for-the-badge&logo=discord&logoColor=%23ffffff&label=Discord&labelColor=%234253e8&color=%23e4e2e2"></a>&nbsp;
-  &nbsp;<a href="https://fosstodon.org/@wimpy" target="_blank"><img alt="Mastodon" src="https://img.shields.io/badge/Mastodon-6468fa?style=for-the-badge&logo=mastodon&logoColor=%23ffffff"></a>&nbsp;
-  &nbsp;<a href="https://twitter.com/m_wimpress" target="_blank"><img alt="Twitter" src="https://img.shields.io/badge/Twitter-303030?style=for-the-badge&logo=x&logoColor=%23ffffff"></a>&nbsp;
-  &nbsp;<a href="https://linkedin.com/in/martinwimpress" target="_blank"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-1667be?style=for-the-badge&logo=linkedin&logoColor=%23ffffff"></a>&nbsp;
-</p>
-
-<h1 id="introduction">Introduction</h1>
-<p><strong>Quickemu</strong> is a wrapper for the excellent <a
-href="https://www.qemu.org/">QEMU</a> that automatically <em>"does the
-right thing"</em> when creating virtual machines. No requirement for
-exhaustive configuration options. You decide what operating system you
-want to run and Quickemu takes care of the rest 🤖</p>
-<ul>
-<li><code>quickget</code> <strong>automatically downloads the upstream
-OS</strong> and creates the configuration 📀</li>
-<li><code>quickemu</code> enumerates your hardware and launches the
-virtual machine with the <strong>optimum configuration best suited to
-your computer</strong> ⚡️</li>
-</ul>
-<p>The original objective of the project was to <a
-href="https://github.com/quickemu-project/quickemu/wiki/02-Create-Linux-virtual-machines">enable
-quick testing of Linux distributions</a> where the virtual machines and
-their configuration can be stored anywhere (such as external USB storage
-or your home directory) and no elevated permissions are required to run
-the virtual machines.</p>
-<p><strong>Today, Quickemu includes comprehensive support for <a
-href="https://github.com/quickemu-project/quickemu/wiki/03-Create-macOS-virtual-machines">macOS</a>,
-<a
-href="https://github.com/quickemu-project/quickemu/wiki/04-Create-Windows-virtual-machines">Windows</a></strong>,
-most of the BSDs, novel non-Linux operating systems such as FreeDOS,
-Haiku, KolibriOS, OpenIndiana, ReactOS, and more.</p>
-<h1 id="features">Features</h1>
-<ul>
-<li>Host support for <strong>Linux and macOS</strong></li>
-<li><strong>macOS</strong> Sonoma, Ventura, Monterey, Big Sur, Catalina
-&amp; Mojave</li>
-<li><strong>Windows</strong> 10 and 11 including TPM 2.0</li>
-<li><strong>Windows Server</strong> 2022 2019 2016</li>
-<li><a href="https://ubuntu.com/desktop">Ubuntu</a> and all the
-<strong><a href="https://ubuntu.com/download/flavours">official Ubuntu
-flavours</a></strong></li>
-<li><strong>Nearly 1000 operating system editions are
-supported!</strong></li>
-<li>Full SPICE support including host/guest clipboard sharing</li>
-<li>VirtIO-webdavd file sharing for Linux and Windows guests</li>
-<li>VirtIO-9p file sharing for Linux and macOS guests</li>
-<li><a href="https://wiki.qemu.org/Features/GuestAgent">QEMU Guest Agent
-support</a>; provides access to a system-level agent via standard QMP
-commands</li>
-<li>Samba file sharing for Linux, macOS and Windows guests (<em>if
-<code>smbd</code> is installed on the host</em>)</li>
-<li>VirGL acceleration</li>
-<li>USB device pass-through</li>
-<li>Smartcard pass-through</li>
-<li>Automatic SSH port forwarding to guests</li>
-<li>Network port forwarding</li>
-<li>Full duplex audio</li>
-<li>Braille support</li>
-<li>EFI (with or without SecureBoot) and Legacy BIOS boot</li>
-</ul>
-<h2 id="as-featured-on-linux-matters-podcast">As featured on <a
-href="https://linuxmatters.sh">Linux Matters</a> podcast!</h2>
-<p>The presenters of Linux Matters 🐧🎙️ are the creators of each of the
-principal Quickemu projects. We discussed Quickemu's 2024 reboot in <a
-href="https://linuxmatters.sh/30">Episode 30 - Quickemu Rising From the
-Bashes</a>.
-<!-- and in [Episode 32 - Quick, quicker, quickest](https://linuxmatters.sh/32) [Martin](https://github.com/flexiondotorg) unveils macOS host support for [**Quickemu**](https://github.com/quickemu-project/quickemu), [Mark](https://github.com/marxjohnson) explains the origins of the [**Quickgui**](https://github.com/quickemu-project/quickgui) desktop app and upcoming improvements, and [Alan](https://github.com/popey) debuts [**Quicktest**](https://github.com/quickemu-project/quicktest); a framework for automatically testing operating systems via Quickemu --></p>
-<div align="center">
-  <a href="https://linuxmatters.sh" target="_blank"><img src="https://github.com/wimpysworld/nix-config/raw/main/.github/screenshots/linuxmatters.png" alt="Linux Matters Podcast"/></a>
-  <br />
-  <em>Linux Matters Podcast</em>
-</div>
-
-<h1 id="quick-start">Quick start</h1>
-<p><a
-href="https://github.com/quickemu-project/quickemu/wiki/01-Installation">Once
-Quickemu is installed</a>, there are two simple steps to create and run
-a virtual machine:</p>
-<ul>
-<li><code>quickget</code> automatically downloads the ISO image for the
-operating system you want to run and creates a configuration file for
-the virtual machine.</li>
-</ul>
-<pre class="shell"><code>quickget nixos unstable minimal</code></pre>
-<ul>
-<li><code>quickemu</code> starts the virtual machine using the
-configuration file created by <code>quickget</code>.</li>
-</ul>
-<pre class="shell"><code>quickemu --vm nixos-unstable-minimal.conf</code></pre>
-<p>Execute <code>quickget</code> (with no arguments) to see a list of
-all the supported operating systems.</p>
-<h2 id="demo">Demo</h2>
-<div align="center">
-
-<p><a href="https://asciinema.org/a/658148?autoplay=1" target="_blank"><img src="https://asciinema.org/a/658148.svg" /></a></p>
-</div>
-
-<h1 id="documentation">Documentation</h1>
-<p>The wiki describes how to get up and running with Quickemu and also
-covers more advanced configuration and usage.</p>
-<ul>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/01-Installation"><strong>Installation</strong></a>
-💾</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/02-Create-Linux-virtual-machines"><strong>Create
-Linux virtual machines</strong></a> 🐧</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/03-Create-macOS-virtual-machines"><strong>Create
-macOS virtual machines</strong></a> 🍏</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/04-Create-Windows-virtual-machines"><strong>Create
-Windows virtual machines</strong></a> 🪟</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/05-Advanced-quickemu-configuration"><strong>Advanced
-quickemu configuration</strong></a> 🔧</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/06-Advanced-quickget-features"><strong>Advanced
-quickget features</strong></a> 🤓</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/07-Alternative-frontends"><strong>Alternative
-frontends</strong></a> 🧑‍💻</li>
-<li><a
-href="https://github.com/quickemu-project/quickemu/wiki/08-References"><strong>References</strong></a>
-📚️</li>
-</ul>
 <script>
 (function () {
   function hexToRgb(hex) {
