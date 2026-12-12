@@ -17,7 +17,7 @@ function releases_() {
 }
 
 function editions_() {
-	echo cinnamon gnome lxqt-kwin plasma xfce4
+	echo cinnamon gnome lxqt-xfwm4 mate plasma xfce4
 }
 
 function get_() {
