@@ -259,6 +259,9 @@ jobs:
   feed-check:
     name: "Feed check (distro-feeds) 📡"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v7
 
@@ -268,6 +271,9 @@ jobs:
           SUDO_ASKPASS="$__hermes_sudo_dir/a" sudo "${__hermes_sudo_o[@]}" apt-get -y install curl jq
 
       - name: "Run feed-check 📡"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           chmod +x ./feed-check
           ./feed-check
@@ -285,4 +291,4 @@ jobs:
 
       - name: "Run bats regression tests 🧪"
         run: |
-          bats tests/test-sync-upstream*.bats
+          bats tests/test-sync-upstream*.bats tests/test-feed-check.bats

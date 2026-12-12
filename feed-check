@@ -6,6 +6,12 @@
 # DistroHopper offers that exact ISO URL (OFFERED) and whether the ISO
 # is actually downloadable (AVAILABLE).
 #
+# When a feed release is downloadable but not offered by DistroHopper yet,
+# a GitHub issue is opened via the API. This only happens in CI (or anywhere
+# GITHUB_TOKEN/GH_TOKEN and GITHUB_REPOSITORY are set); local runs without
+# credentials just keep the INFO line. Existing open issues about the same
+# ISO are never duplicated.
+#
 # Usage: feed-check [os]   (no arg = all OSes present in the feed)
 set -u
 
@@ -55,6 +61,69 @@ with open(out_path, "w") as f:
     f.write("\n".join(lines) + ("\n" if lines else ""))
 PY
 
+# Open a GitHub issue when a distro's latest feed release is downloadable but
+# not offered by DistroHopper yet. No-op without credentials/repo (local runs).
+# Deduplicates against existing open issues mentioning the same ISO filename.
+open_feed_issue() {
+        local dh_os="$1" iso_url="$2" iso_name="$3"
+        local token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+        local api_repo="${GITHUB_REPOSITORY:-}"
+        [ -n "${token}" ] || return 0
+        [ -n "${api_repo}" ] || return 0
+
+        local existing
+        existing=$(curl --silent --fail --location \
+                --header "Authorization: Bearer ${token}" \
+                --header "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${api_repo}/issues?state=open&per_page=100" 2>/dev/null |
+                python3 -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+name = sys.argv[1]
+for i in data if isinstance(data, list) else []:
+    if "pull_request" in i:
+        continue
+    if name in (i.get("title") or "") or name in (i.get("body") or ""):
+        print(i.get("html_url", ""))
+        sys.exit(0)
+' "${iso_name}")
+        if [ -n "${existing}" ]; then
+                echo "ISSUE: ${dh_os} already tracked at ${existing}"
+                return 0
+        fi
+
+        local title="[feed-check] ${dh_os} — ${iso_name} not offered"
+        local body="distro-feeds lists a downloadable latest release that DistroHopper does not offer:
+
+* Distro / OS: ${dh_os}
+* ISO: ${iso_name}
+* URL: ${iso_url}
+
+The upstream release above is downloadable, but DistroHopper's metadata does not offer it yet. Refresh the distro metadata so the new release is offered (e.g. \`./generate ${dh_os}\` or \`./dh\`).
+
+_(Opened automatically by feed-check.)_"
+        local payload
+        payload=$(python3 -c 'import json, sys; print(json.dumps({"title": sys.argv[1], "body": sys.argv[2]}))' "${title}" "${body}")
+        local resp url
+        resp=$(curl --silent --fail --location --request POST \
+                --header "Authorization: Bearer ${token}" \
+                --header "Accept: application/vnd.github+json" \
+                --data "${payload}" \
+                "https://api.github.com/repos/${api_repo}/issues" 2>/dev/null) || {
+                echo "ISSUE: failed to open issue for ${dh_os} (GitHub API error)"
+                return 1
+        }
+        url=$(printf '%s' "${resp}" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("html_url", ""))' 2>/dev/null)
+        if [ -n "${url}" ]; then
+                echo "ISSUE: opened ${url}"
+        else
+                echo "ISSUE: opened (no URL in response)"
+        fi
+}
+
 PASS=0; FAIL=0; SKIP=0
 while IFS=$'|' read -r dw_slug dh_os iso_url title; do
     [ -z "${dw_slug}" ] && continue
@@ -94,6 +163,7 @@ while IFS=$'|' read -r dw_slug dh_os iso_url title; do
         FAIL=$((FAIL+1))
     else
         echo "INFO: ${dh_os}  offered=${offered}  ${avail}  ${iso_url}  (latest from feed not offered by DistroHopper)"
+        open_feed_issue "${dh_os}" "${iso_url}" "${iso_name}"
         SKIP=$((SKIP+1))
     fi
 done < "${TMP}"
