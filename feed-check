@@ -64,6 +64,7 @@ PY
 # Open a GitHub issue when a distro's latest feed release is downloadable but
 # not offered by DistroHopper yet. No-op without credentials/repo (local runs).
 # Deduplicates against existing open issues mentioning the same ISO filename.
+# Returns non-zero when the lookup or creation failed (the caller counts it).
 open_feed_issue() {
         local dh_os="$1" iso_url="$2" iso_name="$3"
         local token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
@@ -71,48 +72,71 @@ open_feed_issue() {
         [ -n "${token}" ] || return 0
         [ -n "${api_repo}" ] || return 0
 
-        local existing
-        existing=$(curl --silent --fail --location \
-                --header "Authorization: Bearer ${token}" \
-                --header "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/${api_repo}/issues?state=open&per_page=100" 2>/dev/null |
-                python3 -c '
-import json, sys
+        local api_base="https://api.github.com/repos/${api_repo}/issues"
+        local page=1 url existing body count
+
+        # Fail-closed dedup scan. A transient API/parse failure must not be
+        # read as "no matching issue" — that would create duplicates. Scan all
+        # pages: GitHub caps per_page at 100 and pull requests consume page
+        # slots too, so a match may live beyond the first page.
+        while :; do
+                body=$(curl --silent --fail --location --connect-timeout 10 --max-time 30 \
+                        --header "Authorization: Bearer ${token}" \
+                        --header "Accept: application/vnd.github+json" \
+                        "${api_base}?state=open&per_page=100&page=${page}" 2>/dev/null) || {
+                        echo "ISSUE: dedup lookup failed for ${dh_os} (GitHub API error) — not creating an issue"
+                        return 1
+                }
+                existing=$(printf '%s' "${body}" | python3 -c '
+import json, re, sys
 try:
     data = json.load(sys.stdin)
 except Exception:
-    sys.exit(0)
+    sys.exit(2)
+if not isinstance(data, list):
+    sys.exit(1)
 name = sys.argv[1]
-for i in data if isinstance(data, list) else []:
+# The filename must appear as its own token: "foo.iso" must not be treated
+# as a match for "foo.iso.sha256" or "barfoo.iso".
+pattern = re.compile(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])")
+for i in data:
     if "pull_request" in i:
         continue
-    if name in (i.get("title") or "") or name in (i.get("body") or ""):
+    if pattern.search(i.get("title") or "") or pattern.search(i.get("body") or ""):
         print(i.get("html_url", ""))
         sys.exit(0)
-' "${iso_name}")
-        if [ -n "${existing}" ]; then
-                echo "ISSUE: ${dh_os} already tracked at ${existing}"
-                return 0
-        fi
+' "${iso_name}") || {
+                        echo "ISSUE: dedup lookup returned malformed data for ${dh_os} — not creating an issue"
+                        return 1
+                }
+                if [ -n "${existing}" ]; then
+                        echo "ISSUE: ${dh_os} already tracked at ${existing}"
+                        return 0
+                fi
+                # A shorter-than-full page means the scan is complete.
+                count=$(printf '%s' "${body}" | python3 -c 'import json, sys; print(len(json.load(sys.stdin)))')
+                [ "${count}" -lt 100 ] && break
+                page=$((page + 1))
+        done
 
         local title="[feed-check] ${dh_os} — ${iso_name} not offered"
-        local body="distro-feeds lists a downloadable latest release that DistroHopper does not offer:
+        local body_text="distro-feeds lists a downloadable latest release that DistroHopper does not offer:
 
 * Distro / OS: ${dh_os}
 * ISO: ${iso_name}
 * URL: ${iso_url}
 
-The upstream release above is downloadable, but DistroHopper's metadata does not offer it yet. Refresh the distro metadata so the new release is offered (e.g. \`./generate ${dh_os}\` or \`./dh\`).
+The upstream release above is downloadable, but DistroHopper's metadata does not offer it yet. Refresh the distro metadata so the new release is offered (e.g. \`./dh-refresh ${dh_os}\`).
 
 _(Opened automatically by feed-check.)_"
         local payload
-        payload=$(python3 -c 'import json, sys; print(json.dumps({"title": sys.argv[1], "body": sys.argv[2]}))' "${title}" "${body}")
-        local resp url
-        resp=$(curl --silent --fail --location --request POST \
+        payload=$(python3 -c 'import json, sys; print(json.dumps({"title": sys.argv[1], "body": sys.argv[2]}))' "${title}" "${body_text}")
+        local resp
+        resp=$(curl --silent --fail --location --request POST --connect-timeout 10 --max-time 30 \
                 --header "Authorization: Bearer ${token}" \
                 --header "Accept: application/vnd.github+json" \
                 --data "${payload}" \
-                "https://api.github.com/repos/${api_repo}/issues" 2>/dev/null) || {
+                "${api_base}" 2>/dev/null) || {
                 echo "ISSUE: failed to open issue for ${dh_os} (GitHub API error)"
                 return 1
         }
@@ -124,7 +148,7 @@ _(Opened automatically by feed-check.)_"
         fi
 }
 
-PASS=0; FAIL=0; SKIP=0
+PASS=0; FAIL=0; SKIP=0; ISSUE_FAIL=0
 while IFS=$'|' read -r dw_slug dh_os iso_url title; do
     [ -z "${dw_slug}" ] && continue
     if [ -z "${dh_os}" ]; then
@@ -163,14 +187,18 @@ while IFS=$'|' read -r dw_slug dh_os iso_url title; do
         FAIL=$((FAIL+1))
     else
         echo "INFO: ${dh_os}  offered=${offered}  ${avail}  ${iso_url}  (latest from feed not offered by DistroHopper)"
-        open_feed_issue "${dh_os}" "${iso_url}" "${iso_name}"
+        if ! open_feed_issue "${dh_os}" "${iso_url}" "${iso_name}"; then
+                ISSUE_FAIL=$((ISSUE_FAIL+1))
+        fi
         SKIP=$((SKIP+1))
     fi
 done < "${TMP}"
 
 echo
-echo "Results: PASS=${PASS} FAIL=${FAIL} SKIP=${SKIP}"
-if [ "${FAIL}" -gt 0 ]; then
+echo "Results: PASS=${PASS} FAIL=${FAIL} SKIP=${SKIP} ISSUE_FAIL=${ISSUE_FAIL}"
+# Both are real problems for the tracking workflow: FAIL is a broken published
+# ISO, ISSUE_FAIL is a new release we could not file a tracking issue for.
+if [ "${FAIL}" -gt 0 ] || [ "${ISSUE_FAIL}" -gt 0 ]; then
 	exit 1
 fi
 exit 0
