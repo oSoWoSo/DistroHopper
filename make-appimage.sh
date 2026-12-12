@@ -29,6 +29,7 @@ quick-sharun \
 	/usr/bin/fzf \
 	/usr/bin/jq \
 	/usr/bin/wget \
+	/usr/bin/curl \
 	/usr/bin/socat \
 	/usr/bin/spicy \
 	/usr/bin/remote-viewer \
