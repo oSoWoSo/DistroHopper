@@ -17,7 +17,7 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="2026.12 2026.09 2026.04 unstable testing"
+RELEASES="2026.12 2026.09 unstable testing"
 EDITIONS="full small"
 EDITIONS_LIST="full
 small"
