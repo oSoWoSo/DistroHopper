@@ -18,7 +18,7 @@ TORRENT=""
 CHAT=""
 GUEST="freebsd"
 
-RELEASES="15.2-RC2 15.2-RC1 15.1-RELEASE 15.0-RELEASE 14.5-RELEASE 14.4-RELEASE"
+RELEASES="15.2-RELEASE 15.2-RC2 15.1-RELEASE 15.0-RELEASE 14.5-RELEASE 14.4-RELEASE"
 EDITIONS="disc1 dvd1"
 EDITIONS_LIST="disc1
 dvd1"
@@ -26,10 +26,19 @@ QEMU_ARCH="amd64"
 
 releases_() {
 	# List available release directories (RELEASE and RC/BETA), newest first.
-	web_pipe "https://download.freebsd.org/ftp/releases/amd64/amd64/" \
+	# Old RC/BETA directories can linger after their images were removed, so
+	# only keep releases that still have ISO images.
+	local RELEASE VER
+	while IFS= read -r RELEASE; do
+		VER="${RELEASE%%-*}"
+		if web_pipe "https://download.freebsd.org/ftp/releases/amd64/amd64/ISO-IMAGES/${VER}/" \
+			| grep -q "FreeBSD-${RELEASE}-amd64-disc1.iso"; then
+			printf '%s\n' "${RELEASE}"
+		fi
+	done < <(web_pipe "https://download.freebsd.org/ftp/releases/amd64/amd64/" \
 		| grep -Eo 'href="[0-9.]+-(RELEASE|RC[0-9]+)' \
 		| sed 's/href="//' \
-		| sort -rV | uniq
+		| sort -rV | uniq)
 }
 
 editions_() {
