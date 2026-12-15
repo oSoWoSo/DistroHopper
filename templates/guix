@@ -19,6 +19,6 @@ function releases_() {
 function get_() {
 	local HASH=""
 	local ISO="guix-system-install-${RELEASE}.x86_64-linux.iso"
-	local URL="https://ftpmirror.gnu.org/gnu/guix/"
+	local URL="https://ftp.gnu.org/gnu/guix"
 	echo "${URL}/${ISO} ${HASH}"
 }
