@@ -18,7 +18,7 @@ jobs:
     - name: Commit changes
       # 65bf468d1d03f013c2caa86f00af91dd50b7e43f v4
       # https://github.com/elstudio/actions-js-build/tags
-      uses: elstudio/actions-js-build/commit@65bf468d1d03f013c2caa86f00af91dd50b7e43f
+      uses: elstudio/actions-js-build/commit@v4
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         PUSH_BRANCH: 'main'
