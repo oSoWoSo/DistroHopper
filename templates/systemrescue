@@ -1,0 +1,23 @@
+# Template file for 'systemrescue'
+OSNAME="systemrescue"
+PRETTY="SystemRescue"
+ICON="systemrescue.svg"
+CATEGORY="Live Medium, Rescue"
+BASEDOF="Arch"
+HOMEPAGE="https://www.system-rescue.org"
+DESCRIPTION="Live Linux toolkit for system recovery, disk management, and backups"
+CREDENTIALS="-"
+
+function releases_() {
+	web_pipe 'https://www.system-rescue.org/Download/' --fail |
+		grep -oE 'systemrescue-[0-9]+\.[0-9]+(\.[0-9]+)?-amd64\.iso' |
+		sed -E 's/systemrescue-(.*)-amd64\.iso/\1/' | sort -uV | tail -n 1
+}
+
+function get_() {
+	local file="systemrescue-${RELEASE}-amd64.iso" url hash
+	url="https://fastly-cdn.system-rescue.org/releases/${RELEASE}/${file}"
+	hash=$(web_pipe "${url}.sha256" --fail | awk -v file="$file" '$2 == file || $2 == "*" file {print $1; exit}')
+	[[ "$hash" =~ ^[[:xdigit:]]{64}$ ]] || return 1
+	printf '%s %s\n' "$url" "$hash"
+}
