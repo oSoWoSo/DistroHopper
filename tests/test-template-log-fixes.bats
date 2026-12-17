@@ -50,12 +50,14 @@ setup() {
 	[[ "${lines[2]##* }" =~ ^[[:xdigit:]]{64}$ ]]
 }
 
-@test "PCLinuxOS uses the upstream case-sensitive edition names" {
+@test "PCLinuxOS resolves case-sensitive ISOs and their matching MD5 sidecars" {
 	run bash -c '
 		web_pipe() {
 			case "$1" in
-				*XFCE*) printf "%032d  pclinuxos64-XFCE-2026.10.iso\n" 0;;
-				*MATE*) printf "%032d  pclinuxos64-MATE-2026.10.iso\n" 0;;
+				https://ftp.fau.de/pclinuxos/iso/pclinuxos64-XFCE-2026.10.md5sum)
+					printf "%032d  pclinuxos64-XFCE-2026.10.iso\n" 0;;
+				https://ftp.fau.de/pclinuxos/iso/pclinuxos64-MATE-2026.10.md5sum)
+					printf "%032d  pclinuxos64-MATE-2026.10.iso\n" 0;;
 			esac
 		}
 		. "$1/templates/pclinuxos"

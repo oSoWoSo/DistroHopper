@@ -30,6 +30,6 @@ function get_() {
 	esac
 	local ISO="pclinuxos64-${IMAGE_EDITION}-${RELEASE}.iso"
 	local HASH=""
-	HASH=$(web_pipe "${URL}/${ISO}.md5sum" | awk -v iso="${ISO}" '$2 == iso && length($1) == 32 {print $1; exit}')
+	HASH=$(web_pipe "${URL}/${ISO%.iso}.md5sum" | awk -v iso="${ISO}" '$2 == iso && length($1) == 32 {print $1; exit}')
 	echo "${URL}/${ISO} ${HASH}"
 }
