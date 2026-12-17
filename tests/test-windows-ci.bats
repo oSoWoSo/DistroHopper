@@ -41,8 +41,20 @@ case "$url" in
 			empty) ;;
 			*) printf '{"ProductDownloadOptions":[{"Uri":"https://software.download.prss.microsoft.com/dbazure/windows_x64.iso?secret=temporary"}]}\n' ;;
 		esac ;;
+	*/evalcenter/download-windows-server-2025)
+		printf '%s\n' \
+			'<a aria-label="Download VHD (en-US)" href="https://go.microsoft.com/fwlink/?linkid=90&amp;clcid=0x409&amp;culture=en-us&amp;country=us">VHD</a>' \
+			'<a href="https://go.microsoft.com/fwlink/?linkid=91&amp;clcid=0x409&amp;culture=en-us&amp;country=us"' \
+			' aria-label="Download Windows Server 2025 ISO 64-bit (fr-FR)">ISO</a>' \
+			'<a aria-label="Download Windows Server 2025 ISO 64-bit (en-US)" href="https://go.microsoft.com/fwlink/?linkid=92&amp;clcid=0x409&amp;culture=en-us&amp;country=us">ISO</a>' ;;
 	*/evalcenter/download-windows-server-*)
 		printf '<a href="https://go.microsoft.com/fwlink/p/?LinkID=123&clcid=0x409&culture=en-us&country=US">ISO</a>\n' ;;
+	'https://go.microsoft.com/fwlink/?linkid=91&clcid=0x409&culture=en-us&country=us')
+		[ "$head" = true ] || exit 99
+		printf 'https://software.download.prss.microsoft.com/dbazure/SERVER_EVAL_x64FRE_fr-fr.iso' ;;
+	'https://go.microsoft.com/fwlink/?linkid=92&clcid=0x409&culture=en-us&country=us')
+		[ "$head" = true ] || exit 99
+		printf 'https://software.download.prss.microsoft.com/dbazure/SERVER_EVAL_x64FRE_en-us.iso' ;;
 	https://go.microsoft.com/fwlink/*)
 		[ "$head" = true ] || exit 99
 		printf 'https://software.download.prss.microsoft.com/dbazure/server.iso?secret=temporary' ;;
@@ -50,6 +62,7 @@ case "$url" in
 		# Fail the test if a resolver attempts an actual ISO GET.
 		[ "$head" = true ] || { echo 'Unexpected ISO download'; exit 99; }
 		[ "$WINDOWS_TEST_MODE" != broken_link ] || exit 22
+		printf '%s\n' "$url"
 		;;
 	*) exit 99 ;;
 esac
@@ -75,10 +88,14 @@ teardown() {
 @test "Windows probe exercises the server resolver and redacts signed URLs" {
 	run "$REPO_ROOT/scripts/check-windows-ci" windows-server
 	[ "$status" -eq 0 ]
-	[ "$(printf '%s\n' "$output" | grep -c '^PASS:')" -eq 3 ]
+	[ "$(printf '%s\n' "$output" | grep -c '^PASS:')" -eq 4 ]
+	[[ "$output" == *'PASS: windows-server-2025-english'* ]]
 	[[ "$output" != *'secret=temporary'* ]]
 	[[ "$output" != *'command not found'* ]]
-	grep -q 'evalcenter/download-windows-server-' "$WINDOWS_TEST_CALLS"
+	grep -q 'evalcenter/download-windows-server-2025' "$WINDOWS_TEST_CALLS"
+	grep -q -- '--head.*SERVER_EVAL_x64FRE_en-us.iso' "$WINDOWS_TEST_CALLS"
+	[[ "$output" == *'SERVER_EVAL_x64FRE_en-us.iso'* ]]
+	[[ "$output" != *'SERVER_EVAL_x64FRE_fr-fr.iso'* ]]
 }
 
 @test "Windows probe marks explicit Microsoft rejection as skipped" {
@@ -93,7 +110,7 @@ teardown() {
 	export WINDOWS_TEST_MODE=restricted
 	run "$REPO_ROOT/scripts/check-windows-ci" windows-server
 	[ "$status" -eq 0 ]
-	[ "$(printf '%s\n' "$output" | grep -c '^SKIP:')" -eq 3 ]
+	[ "$(printf '%s\n' "$output" | grep -c '^SKIP:')" -eq 4 ]
 	[[ "$output" != *'FAIL:'* ]]
 }
 
