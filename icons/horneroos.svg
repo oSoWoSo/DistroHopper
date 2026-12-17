@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HorneroOS">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#ba571b"/>
+  <path d="M15 42c8-4 9-11 13-16 3-4 7-5 12-4l8 3-7 4c0 9-7 15-15 15z" fill="#fff4da"/>
+  <circle cx="37" cy="26" r="1.5" fill="#ba571b"/>
+  <path d="M16 49h32" stroke="#fff4da" stroke-linecap="round" stroke-width="3"/>
+</svg>

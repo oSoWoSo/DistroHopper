@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SystemRescue">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#2a5593"/>
+  <path d="m32 12 16 6v14c0 11-7 17-16 21-9-4-16-10-16-21V18z" fill="#fff"/>
+  <path d="M32 22v20m-10-10h20" stroke="#2a5593" stroke-width="5"/>
+</svg>
