@@ -18,7 +18,7 @@ TORRENT=""
 CHAT=""
 ORIGIN="Independent"
 
-RELEASES="2026.11"
+RELEASES="2026.12"
 EDITIONS="kde kde-darkstar mate xfce"
 EDITIONS_LIST="kde
 kde-darkstar
@@ -44,7 +44,7 @@ get_() {
 	esac
 	local ISO="pclinuxos64-${IMAGE_EDITION}-${RELEASE}.iso"
 	local HASH=""
-	HASH=$(web_pipe "${URL}/${ISO}.md5sum" | awk -v iso="${ISO}" '$2 == iso && length($1) == 32 {print $1; exit}')
+	HASH=$(web_pipe "${URL}/${ISO%.iso}.md5sum" | awk -v iso="${ISO}" '$2 == iso && length($1) == 32 {print $1; exit}')
 	echo "${URL}/${ISO} ${HASH}"
 }
 

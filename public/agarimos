@@ -18,10 +18,11 @@ TORRENT=""
 CHAT=""
 
 RELEASES="latest"
-EDITIONS="cinnamon gnome lxqt-kwin plasma xfce4"
+EDITIONS="cinnamon gnome lxqt-xfwm4 mate plasma xfce4"
 EDITIONS_LIST="cinnamon
 gnome
-lxqt-kwin
+lxqt-xfwm4
+mate
 plasma
 xfce4"
 QEMU_ARCH="amd64"
@@ -31,7 +32,7 @@ releases_() {
 }
 
 editions_() {
-	echo cinnamon gnome lxqt-kwin plasma xfce4
+	echo cinnamon gnome lxqt-xfwm4 mate plasma xfce4
 }
 
 get_() {

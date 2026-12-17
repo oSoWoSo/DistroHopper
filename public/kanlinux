@@ -1,0 +1,43 @@
+# Template file for 'kanlinux'
+OSNAME="kanlinux"
+PRETTY="Kan-Linux"
+LOGO=""
+ICON="kanlinux.svg"
+ICON_ONLINE=""
+CATEGORY="Desktop"
+BASEDOF=""
+DESCRIPTION="Independent Linux distribution built from scratch for agent workflows"
+HOMEPAGE="https://kan-linux.org"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+ORIGIN="Independent"
+
+RELEASES="0.3.6"
+QEMU_ARCH="amd64"
+
+releases_() {
+	web_pipe 'https://api.github.com/repos/kantv-linux/kan/releases?per_page=100' --fail |
+		jq -r '.[] | select(.draft != true and .prerelease != true)
+			| (.tag_name | select(startswith("v")) | ltrimstr("v")) as $version
+			| select(any(.assets[]?; .name == "kan-linux-\($version)-x86_64.iso"))
+			| $version' | sort -uVr | paste -sd ' ' -
+}
+
+get_() {
+	local file="kan-linux-${RELEASE}-x86_64.iso" url hash
+	url="https://github.com/kantv-linux/kan/releases/download/v${RELEASE}/${file}"
+	hash=$(web_pipe "${url}.sha256" --fail | awk -v file="$file" '$2 == file || $2 == "*" file {print $1; exit}')
+	[[ "$hash" =~ ^[[:xdigit:]]{64}$ ]] || return 1
+	printf '%s %s\n' "$url" "$hash"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}

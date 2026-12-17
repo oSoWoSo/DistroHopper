@@ -1,0 +1,37 @@
+# Template file for 'horneroos'
+OSNAME="horneroos"
+PRETTY="HorneroOS"
+LOGO=""
+ICON="horneroos.svg"
+ICON_ONLINE=""
+CATEGORY="Desktop"
+BASEDOF="Arch"
+DESCRIPTION="Arch-based Linux distribution for workstations, with Desktop, Studio, and Gaming editions"
+HOMEPAGE="https://horneroos.com"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="latest"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo latest
+}
+
+get_() {
+	web_pipe 'https://raw.githubusercontent.com/HorneroOS/website/main/src/data/download.json' --fail |
+		jq -er '.iso | select(.url | strings | test("^https://[^[:space:]]+\\.iso$"))
+			| select(.sha256 | strings | test("^[a-fA-F0-9]{64}$"))
+			| "\(.url) \(.sha256)"'
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}

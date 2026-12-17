@@ -1,0 +1,40 @@
+# Template file for 'systemrescue'
+OSNAME="systemrescue"
+PRETTY="SystemRescue"
+LOGO=""
+ICON="systemrescue.svg"
+ICON_ONLINE=""
+CATEGORY="Live Medium, Rescue"
+BASEDOF="Arch"
+DESCRIPTION="Live Linux toolkit for system recovery, disk management, and backups"
+HOMEPAGE="https://www.system-rescue.org"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="13.03"
+QEMU_ARCH="amd64"
+
+releases_() {
+	web_pipe 'https://www.system-rescue.org/Download/' --fail |
+		grep -oE 'systemrescue-[0-9]+\.[0-9]+(\.[0-9]+)?-amd64\.iso' |
+		sed -E 's/systemrescue-(.*)-amd64\.iso/\1/' | sort -uV | tail -n 1
+}
+
+get_() {
+	local file="systemrescue-${RELEASE}-amd64.iso" url hash
+	url="https://fastly-cdn.system-rescue.org/releases/${RELEASE}/${file}"
+	hash=$(web_pipe "${url}.sha256" --fail | awk -v file="$file" '$2 == file || $2 == "*" file {print $1; exit}')
+	[[ "$hash" =~ ^[[:xdigit:]]{64}$ ]] || return 1
+	printf '%s %s\n' "$url" "$hash"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}

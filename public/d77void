@@ -18,7 +18,7 @@ TORRENT=""
 CHAT=""
 
 RELEASES="latest"
-EDITIONS="fabric fluxbox gnome hypr-dms mango-dms niri-dms niri-noctalia pmmac pwm wasp"
+EDITIONS="fabric fluxbox gnome hypr-dms mango-dms niri-dms niri-noctalia pmmac pwm wasp whiplash"
 EDITIONS_LIST="fabric
 fluxbox
 gnome
@@ -28,7 +28,8 @@ niri-dms
 niri-noctalia
 pmmac
 pwm
-wasp"
+wasp
+whiplash"
 QEMU_ARCH="amd64"
 
 releases_() {
