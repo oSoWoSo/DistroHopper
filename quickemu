@@ -868,6 +868,30 @@ function configure_cpu() {
     fi
 
     SMP="-smp cores=${GUEST_CPU_LOGICAL_CORES},threads=${GUEST_CPU_THREADS},sockets=${HOST_CPU_SOCKETS}"
+
+    # cpu_model= from the VM config replaces only the model name and keeps
+    # guest-specific CPU flags that the branches above already appended.
+    if [ -n "${cpu_model}" ]; then
+        if [[ ! "${cpu_model}" =~ ^[A-Za-z0-9._:+-]+$ ]]; then
+            echo "ERROR! cpu_model='${cpu_model}' contains unsupported characters."
+            exit 1
+        fi
+        if [ -n "${CPU}" ] && [[ "${CPU}" == "-cpu "* ]]; then
+            local CPU_SPEC="${CPU#-cpu }"
+            case "${CPU_SPEC}" in
+                *,*)
+                    CPU="-cpu ${cpu_model},${CPU_SPEC#*,}"
+                    ;;
+                *)
+                    CPU="-cpu ${cpu_model}"
+                    ;;
+            esac
+        else
+            CPU="-cpu ${cpu_model}"
+        fi
+        CPU_MODEL="${cpu_model}"
+    fi
+
     echo " - CPU:      ${HOST_CPU_MODEL}"
     echo " - CPU VM:   ${CPU_MODEL%%,*}, ${HOST_CPU_SOCKETS} Socket(s), ${GUEST_CPU_LOGICAL_CORES} Core(s), ${GUEST_CPU_THREADS} Thread(s)"
 
@@ -1150,6 +1174,51 @@ function configure_bios() {
     fi
 
     echo " - BOOT:     ${BOOT_STATUS}"
+}
+
+function configure_opencore() {
+    if [ "${MAC_BOOTLOADER}" != "${VMDIR}/OpenCore.qcow2" ]; then
+        return
+    fi
+    if ! command -v mcopy &>/dev/null; then
+        echo "ERROR! macOS guests need mtools, but mcopy was not found."
+        exit 1
+    fi
+
+    local TMP=""
+    local X_RES="1920"
+    local Y_RES="1080"
+    if [ -n "${width}" ] && [ -n "${height}" ]; then
+        X_RES="${width}"
+        Y_RES="${height}"
+    fi
+    local BOOT_ARGS="keepsyms=1 amfi_get_out_of_my_way=1 tlbto_us=0 vti=9"
+    if [ "${macos_verbose}" == "on" ]; then
+        BOOT_ARGS="-v ${BOOT_ARGS}"
+    fi
+
+    # Use per-launch temporary files, so two launches cannot mix their files.
+    if ! TMP=$(mktemp -d "${VMDIR}/.opencore.XXXXXX"); then
+        echo "ERROR! Unable to create a temporary directory in ${VMDIR}."
+        exit 1
+    fi
+    # The EFI partition starts at 1 MiB in the OpenCore image.
+    if "${QEMU_IMG}" convert -O raw "${MAC_BOOTLOADER}" "${TMP}/OpenCore.raw" &&
+        mcopy -n -i "${TMP}/OpenCore.raw@@1M" ::/EFI/OC/config.plist "${TMP}/config.plist" &&
+        { grep -q "<key>Resolution</key>" "${TMP}/config.plist" ||
+            echo "WARNING! The OpenCore config has no Resolution key, so the macOS resolution is unchanged."; } &&
+        sed -i -e "/<key>Resolution<\/key>/{n;s|<string>.*</string>|<string>${X_RES}x${Y_RES}@32</string>|}" \
+            -e "/<key>boot-args<\/key>/{n;s|<string>.*</string>|<string>${BOOT_ARGS}</string>|}" \
+            -e "/<key>Timeout<\/key>/{n;s|<integer>.*</integer>|<integer>5</integer>|}" "${TMP}/config.plist" &&
+        mcopy -o -i "${TMP}/OpenCore.raw@@1M" "${TMP}/config.plist" ::/EFI/OC/config.plist &&
+        "${QEMU_IMG}" convert -O qcow2 "${TMP}/OpenCore.raw" "${TMP}/OpenCore.qcow2" &&
+        mv "${TMP}/OpenCore.qcow2" "${MAC_BOOTLOADER}"; then
+        rm -rf "${TMP}"
+    else
+        rm -rf "${TMP}"
+        echo "ERROR! Failed to write the OpenCore config to ${MAC_BOOTLOADER}."
+        exit 1
+    fi
 }
 
 function configure_os_quirks() {
@@ -1936,6 +2005,7 @@ function vm_boot() {
     configure_ram
     check_macos_tsc_stability
     configure_bios
+    configure_opencore
     configure_os_quirks
     configure_storage
     lock_ports
@@ -2198,10 +2268,15 @@ function vm_boot() {
             args+=(-blockdev node-name=rom,driver=file,filename="${EFI_CODE}",read-only=true
                 -blockdev node-name=efivars,driver=file,filename="${EFI_VARS}")
         else
-          # x86 uses traditional pflash drives with secure boot support
+          # x86 uses traditional pflash drives with secure boot support.
+          # macOS guests run without SMM, where secure flash makes the UEFI
+          # variable store read-only and OpenCore loses the boot order.
+          if [ "${guest_os}" != "macos" ]; then
+            # shellcheck disable=SC2054
+            args+=(-global driver=cfi.pflash01,property=secure,value=on)
+          fi
           # shellcheck disable=SC2054
-          args+=(-global driver=cfi.pflash01,property=secure,value=on
-              -drive if=pflash,format="${EFI_CODE_FORMAT}",unit=0,file="${EFI_CODE}",readonly=on
+          args+=(-drive if=pflash,format="${EFI_CODE_FORMAT}",unit=0,file="${EFI_CODE}",readonly=on
               -drive if=pflash,format="${EFI_VARS_FORMAT}",unit=1,file="${EFI_VARS}")
         fi
     fi
@@ -2932,6 +3007,7 @@ function monitor_send_cmd {
 # Lowercase variables are used in the VM config file only
 boot="efi"
 cpu_cores=""
+cpu_model=""
 disk_format="${disk_format:-qcow2}"
 disk_img="${disk_img:-}"
 disk_size="${disk_size:-16G}"
@@ -2944,6 +3020,7 @@ img=""
 iso=""
 macaddr=""
 macos_release=""
+macos_verbose="off"
 network=""
 port_forwards=()
 preallocation="off"
@@ -3019,9 +3096,12 @@ readonly DISK_MIN_SIZE=$((197632 * 8))
 readonly VERSION="4.9.10"
 
 <<<<<<< quickemu
+<<<<<<< quickemu
 # Check for qemu-img early; the guest QEMU binary depends on the VM config.
 =======
 >>>>>>> /tmp/tmp.mdL7SxF9X7/quickemu
+=======
+>>>>>>> /tmp/tmp.fZLc9OMVpI/quickemu
 ARCH_HOST=$(uname -m)
 QEMU_IMG=$(command -v qemu-img)
 if [ ! -x "${QEMU_IMG}" ]; then
