@@ -167,12 +167,14 @@ function kill_vm() {
         rm -f "${VMDIR}/${VMNAME}.pid"
         rm -f "${VMDIR}/${VMNAME}.spice"
         rm -f "${VMDIR}/${VMNAME}.sock"
+        stop_virtiofsd
     elif [ -n "${VM_PID}" ]; then
         if kill -9 "${VM_PID}" > /dev/null 2>&1; then
             echo " - ${VMNAME} (${VM_PID}) killed."
             rm -f "${VMDIR}/${VMNAME}.pid"
             rm -f "${VMDIR}/${VMNAME}.spice"
             rm -f "${VMDIR}/${VMNAME}.sock"
+            stop_virtiofsd
         else
             echo " - ${VMNAME} (${VM_PID}) was not killed."
         fi
@@ -267,6 +269,55 @@ function get_port() {
     done
 }
 
+# Serialise port selection and QEMU start across concurrent quickemu runs, so
+# two VMs cannot pick the same free port. mkdir is atomic and, unlike flock,
+# available on macOS.
+function lock_ports() {
+    local dir=""
+    # Use the first usable directory. A per-user name stops another user's lock
+    # in a shared /tmp from blocking this run.
+    for dir in "${XDG_RUNTIME_DIR}" "${TMPDIR}" /tmp; do
+        if [ -d "${dir}" ] && [ -w "${dir}" ]; then
+            break
+        fi
+    done
+    PORTS_LOCK="${dir}/quickemu-ports-$(id -u).lock"
+    local owner=""
+    local tries=0
+    until mkdir "${PORTS_LOCK}" 2>/dev/null; do
+        # mkdir cannot succeed, so do not wait for a lock that will never come.
+        if [ ! -d "${PORTS_LOCK%/*}" ] || [ ! -w "${PORTS_LOCK%/*}" ]; then
+            return
+        fi
+        # Wait while the owner lives. Reclaim the lock when the owner is gone,
+        # or when it has no pid file after 2 seconds. The rename is atomic, so
+        # only one waiter reclaims it.
+        owner=$(cat "${PORTS_LOCK}/pid" 2>/dev/null)
+        if [ -n "${owner}" ]; then
+            tries=0
+        else
+            tries=$((tries+1))
+        fi
+        if { [ -n "${owner}" ] && ! kill -0 "${owner}" 2>/dev/null; } || [ "${tries}" -gt 20 ]; then
+            if mv "${PORTS_LOCK}" "${PORTS_LOCK}.$$" 2>/dev/null; then
+                rm -rf "${PORTS_LOCK}.$$"
+            fi
+            tries=0
+        fi
+        sleep 0.1
+    done
+    echo "$$" > "${PORTS_LOCK}/pid"
+    trap unlock_ports EXIT
+}
+
+function unlock_ports() {
+    # Remove the lock only if this process owns it.
+    if [ "$(cat "${PORTS_LOCK}/pid" 2>/dev/null)" == "$$" ]; then
+        rm -rf "${PORTS_LOCK}"
+    fi
+    trap - EXIT
+}
+
 function configure_usb() {
     local DEVICE=""
     local USB_BUS=""
@@ -292,7 +343,7 @@ function configure_usb() {
                 echo "             o ${USB_NAME} on bus ${USB_BUS} device ${USB_DEV} is accessible."
             else
                 echo "             x ${USB_NAME} on bus ${USB_BUS} device ${USB_DEV} needs permission changes:"
-                echo "               sudo chown -v root:${USER} /dev/bus/usb/${USB_BUS}/${USB_DEV}"
+                echo "               sudo chown -v ${USER}:root /dev/bus/usb/${USB_BUS}/${USB_DEV}"
                 USB_NOT_READY=1
             fi
             USB_PASSTHROUGH="${USB_PASSTHROUGH} -device usb-host,bus=hostpass.0,vendorid=0x${VENDOR_ID},productid=0x${PRODUCT_ID}"
@@ -728,6 +779,11 @@ function configure_cpu() {
                     add_cpu_flag "hv_vendor_id=1234567890ab"
                     add_cpu_flag "hv_vpindex"
                 fi
+                # KVM emulates the Intel-only ARCH_CAPABILITIES MSR on AMD hosts and QEMU before 10.1 advertises it.
+                # Windows 11 24H2 and Server 2025 builds 26100.4202 to 26100.4483 stop with UNSUPPORTED_PROCESSOR when they see it.
+                if [ "${HOST_CPU_VENDOR}" == "AuthenticAMD" ]; then
+                    add_cpu_flag "arch-capabilities=off"
+                fi
             fi
             # Disable S3 support in the VM to ensure Windows can boot with SecureBoot enabled
             #  - https://wiki.archlinux.org/title/QEMU/Troubleshooting#Virtual_machine_not_booting_when_using_a_Secure_Boot_enabled_OVMF
@@ -812,6 +868,30 @@ function configure_cpu() {
     fi
 
     SMP="-smp cores=${GUEST_CPU_LOGICAL_CORES},threads=${GUEST_CPU_THREADS},sockets=${HOST_CPU_SOCKETS}"
+
+    # cpu_model= from the VM config replaces only the model name and keeps
+    # guest-specific CPU flags that the branches above already appended.
+    if [ -n "${cpu_model}" ]; then
+        if [[ ! "${cpu_model}" =~ ^[A-Za-z0-9._:+-]+$ ]]; then
+            echo "ERROR! cpu_model='${cpu_model}' contains unsupported characters."
+            exit 1
+        fi
+        if [ -n "${CPU}" ] && [[ "${CPU}" == "-cpu "* ]]; then
+            local CPU_SPEC="${CPU#-cpu }"
+            case "${CPU_SPEC}" in
+                *,*)
+                    CPU="-cpu ${cpu_model},${CPU_SPEC#*,}"
+                    ;;
+                *)
+                    CPU="-cpu ${cpu_model}"
+                    ;;
+            esac
+        else
+            CPU="-cpu ${cpu_model}"
+        fi
+        CPU_MODEL="${cpu_model}"
+    fi
+
     echo " - CPU:      ${HOST_CPU_MODEL}"
     echo " - CPU VM:   ${CPU_MODEL%%,*}, ${HOST_CPU_SOCKETS} Socket(s), ${GUEST_CPU_LOGICAL_CORES} Core(s), ${GUEST_CPU_THREADS} Thread(s)"
 
@@ -876,6 +956,17 @@ function is_firmware_qcow2() {
     local magic
     magic=$(od -An -tx1 -N4 "$1" 2>/dev/null | tr -d ' ')
     [ "$magic" = "514649fb" ] && echo "true" || echo "false"
+}
+
+function is_valid_macos_firmware() {
+    local firmware="${1}" size
+    [ -f "${firmware}" ] && [ -r "${firmware}" ] || return 1
+    [ "$(is_firmware_qcow2 "${firmware}")" = "true" ] && return 0
+
+    size=$(wc -c < "${firmware}") || return 1
+    (( size > 0 && size % 4096 == 0 )) || return 1
+
+    ! head -c 512 < "${firmware}" | LC_ALL=C grep -aiEq '^[[:space:]]*(<!doctype[[:space:]]+html|<html([[:space:]]|>))'
 }
 
 # Derive QEMU share path from binary location
@@ -944,6 +1035,16 @@ function configure_bios() {
             echo "ERROR! macOS ${MAC_MISSING} was not found."
             echo "       Use 'quickget' to download the required files."
             exit 1
+        fi
+        if [ "${ARCH_VM}" = "x86_64" ]; then
+            local firmware
+            for firmware in "${EFI_CODE}" "${EFI_VARS}"; do
+                if ! is_valid_macos_firmware "${firmware}"; then
+                    echo "ERROR! Invalid macOS EFI firmware: ${firmware}"
+                    echo "       Move this file aside, then run 'quickget' to download a replacement."
+                    exit 1
+                fi
+            done
         fi
         BOOT_STATUS="EFI (macOS), OVMF ($(basename "${EFI_CODE}")), SecureBoot (${secureboot})."
     elif [[ "${boot}" == *"efi"* ]]; then
@@ -1075,6 +1176,51 @@ function configure_bios() {
     echo " - BOOT:     ${BOOT_STATUS}"
 }
 
+function configure_opencore() {
+    if [ "${MAC_BOOTLOADER}" != "${VMDIR}/OpenCore.qcow2" ]; then
+        return
+    fi
+    if ! command -v mcopy &>/dev/null; then
+        echo "ERROR! macOS guests need mtools, but mcopy was not found."
+        exit 1
+    fi
+
+    local TMP=""
+    local X_RES="1920"
+    local Y_RES="1080"
+    if [ -n "${width}" ] && [ -n "${height}" ]; then
+        X_RES="${width}"
+        Y_RES="${height}"
+    fi
+    local BOOT_ARGS="keepsyms=1 amfi_get_out_of_my_way=1 tlbto_us=0 vti=9"
+    if [ "${macos_verbose}" == "on" ]; then
+        BOOT_ARGS="-v ${BOOT_ARGS}"
+    fi
+
+    # Use per-launch temporary files, so two launches cannot mix their files.
+    if ! TMP=$(mktemp -d "${VMDIR}/.opencore.XXXXXX"); then
+        echo "ERROR! Unable to create a temporary directory in ${VMDIR}."
+        exit 1
+    fi
+    # The EFI partition starts at 1 MiB in the OpenCore image.
+    if "${QEMU_IMG}" convert -O raw "${MAC_BOOTLOADER}" "${TMP}/OpenCore.raw" &&
+        mcopy -n -i "${TMP}/OpenCore.raw@@1M" ::/EFI/OC/config.plist "${TMP}/config.plist" &&
+        { grep -q "<key>Resolution</key>" "${TMP}/config.plist" ||
+            echo "WARNING! The OpenCore config has no Resolution key, so the macOS resolution is unchanged."; } &&
+        sed -i -e "/<key>Resolution<\/key>/{n;s|<string>.*</string>|<string>${X_RES}x${Y_RES}@32</string>|}" \
+            -e "/<key>boot-args<\/key>/{n;s|<string>.*</string>|<string>${BOOT_ARGS}</string>|}" \
+            -e "/<key>Timeout<\/key>/{n;s|<integer>.*</integer>|<integer>5</integer>|}" "${TMP}/config.plist" &&
+        mcopy -o -i "${TMP}/OpenCore.raw@@1M" "${TMP}/config.plist" ::/EFI/OC/config.plist &&
+        "${QEMU_IMG}" convert -O qcow2 "${TMP}/OpenCore.raw" "${TMP}/OpenCore.qcow2" &&
+        mv "${TMP}/OpenCore.qcow2" "${MAC_BOOTLOADER}"; then
+        rm -rf "${TMP}"
+    else
+        rm -rf "${TMP}"
+        echo "ERROR! Failed to write the OpenCore config to ${MAC_BOOTLOADER}."
+        exit 1
+    fi
+}
+
 function configure_os_quirks() {
 
     if [ "${guest_os}" == "batocera" ] || [ "${guest_os}" == "haiku" ] || [ "${guest_os}" == "kolibrios" ]; then
@@ -1089,7 +1235,7 @@ function configure_os_quirks() {
         windows-server) NET_DEVICE="e1000";;
         *bsd|linux*|windows) NET_DEVICE="virtio-net-pci";;
         freedos) NET_DEVICE="pcnet";;
-        *solaris) usb_controller="xhci";;
+        *solaris) USB_CONTROLLER="xhci";;
         reactos) NET_DEVICE="e1000"
                  keyboard="ps2";;
         macos)
@@ -1106,14 +1252,14 @@ function configure_os_quirks() {
                     NET_DEVICE="virtio-net-pci"
                     USB_HOST_PASSTHROUGH_CONTROLLER="nec-usb-xhci"
                     GUEST_TWEAKS+=" -global nec-usb-xhci.msi=off"
-                    usb_controller="xhci";;
+                    USB_CONTROLLER="xhci";;
                 big-sur)
                     BALLOON="-device virtio-balloon"
                     MAC_DISK_DEV="virtio-blk-pci"
                     NET_DEVICE="virtio-net-pci"
                     USB_HOST_PASSTHROUGH_CONTROLLER="nec-usb-xhci"
                     GUEST_TWEAKS+=" -global nec-usb-xhci.msi=off"
-                    usb_controller="xhci";;
+                    USB_CONTROLLER="xhci";;
                 *)
                     # Backwards compatibility if no macos_release is specified.
                     # Also safe catch all for High Sierra and Mojave
@@ -1256,6 +1402,28 @@ function check_cocoa_gl_es_support() {
     return 1
 }
 
+# DRM render node selected for egl-headless / VirGL (empty if none)
+RENDER_NODE=""
+
+function check_egl_support() {
+    # egl-headless needs a usable DRM render node. Without one QEMU reports
+    # "EGL is not supported on this platform".
+    [ "${OS_KERNEL}" != "Linux" ] && return 0
+
+    # Pick a render node the user can actually open; egl-headless must be
+    # given the same node we validated here.
+    RENDER_NODE=""
+    local node
+    for node in /dev/dri/renderD*; do
+        [ -e "${node}" ] || continue
+        if [ -r "${node}" ] && [ -w "${node}" ]; then
+            RENDER_NODE="${node}"
+            break
+        fi
+    done
+    [ -n "${RENDER_NODE}" ]
+}
+
 function configure_display() {
     # Determine which audio driver to use: PipeWire, PulseAudio, or ALSA
     # Socket detection is more reliable than process detection on headless servers
@@ -1309,7 +1477,16 @@ function configure_display() {
             fi;;
         macos)
             # macOS has native VMware display driver support; aligns with OSX-KVM
-            DISPLAY_DEVICE="vmware-svga";;
+            DISPLAY_DEVICE="vmware-svga"
+            # Intel Mac hosts can use ParavirtualizedGraphics (QEMU 10.0+) for Big Sur and newer guests
+            if [ "${OS_KERNEL}" == "Darwin" ] && [ "${ARCH_HOST}" == "x86_64" ]; then
+                case ${macos_release} in
+                    big-sur|monterey|ventura|sonoma|sequoia|tahoe)
+                        if "${QEMU}" -device help 2>&1 | grep -q '"apple-gfx-pci"'; then
+                            DISPLAY_DEVICE="apple-gfx-pci"
+                        fi;;
+                esac
+            fi;;
         windows|windows-server)
             case ${display} in
                 none|spice) DISPLAY_DEVICE="qxl-vga";;
@@ -1332,7 +1509,12 @@ function configure_display() {
                 DISPLAY_RENDER="${display}"
                 [ "${gl}" == "on" ] && gl="off"
             fi;;
-        gtk)        DISPLAY_RENDER="${display},grab-on-hover=on,zoom-to-fit=off,gl=${gl}";;
+        gtk)
+            if [ -n "${FULLSCREEN}" ]; then
+                DISPLAY_RENDER="${display},grab-on-hover=on,zoom-to-fit=off,gl=${gl},full-screen=on"
+            else
+                DISPLAY_RENDER="${display},grab-on-hover=on,zoom-to-fit=off,gl=${gl}"
+            fi;;
         none)       DISPLAY_RENDER="none"
                     gl="off";;  # No display backend means no GL context
         spice)
@@ -1340,7 +1522,7 @@ function configure_display() {
             # for VirGL. Don't use gl=on in SPICE itself as it blocks the main loop.
             if [ -z "${ACCESS}" ] || [ "${ACCESS}" == "local" ]; then
                 if [ "${gl}" == "on" ]; then
-                    DISPLAY_RENDER="egl-headless,rendernode=/dev/dri/renderD128"
+                    DISPLAY_RENDER="egl-headless,rendernode=${RENDER_NODE:-/dev/dri/renderD128}"
                 else
                     DISPLAY_RENDER="none"
                 fi
@@ -1365,10 +1547,31 @@ function configure_display() {
             virtio-vga)     GL_DEVICE="virtio-vga-gl";;
         esac
 
+        local GPU_BLOB="off"
+        local GPU_VENUS="off"
         if "${QEMU}" -device help 2>&1 | grep -q "\"${GL_DEVICE}\""; then
             DISPLAY_DEVICE="${GL_DEVICE}"
+            # Blob resources map host GPU memory into the guest, which lifts guest
+            # OpenGL from 4.3 to 4.6 and is required for Venus (Vulkan).
+            # KVM can only map that memory from Linux 6.13.
+            local GL_PROPS=""
+            local KERNEL_MAJOR=""
+            local KERNEL_MINOR=""
+            GL_PROPS=$("${QEMU}" -device "${GL_DEVICE},help" 2>&1)
+            IFS=. read -r KERNEL_MAJOR KERNEL_MINOR _ <<< "$(uname -r)"
+            KERNEL_MINOR="${KERNEL_MINOR%%[!0-9]*}"
+            if [ "${OS_KERNEL}" == "Linux" ] && \
+               { [ "${KERNEL_MAJOR}" -gt 6 ] || { [ "${KERNEL_MAJOR}" -eq 6 ] && [ "${KERNEL_MINOR:-0}" -ge 13 ]; }; } && \
+               grep -q "^  blob=" <<< "${GL_PROPS}" && grep -q "^  hostmem=" <<< "${GL_PROPS}"; then
+                GPU_BLOB="on"
+                DISPLAY_DEVICE="${DISPLAY_DEVICE},hostmem=4G,blob=true"
+                if [ "${vulkan}" == "on" ] && grep -q "^  venus=" <<< "${GL_PROPS}"; then
+                    GPU_VENUS="on"
+                    DISPLAY_DEVICE="${DISPLAY_DEVICE},venus=true"
+                fi
+            fi
         fi
-        echo -n " - Display:  ${display^^}, ${DISPLAY_DEVICE}, GL (${gl}), VirGL (on)"
+        echo -n " - Display:  ${display^^}, ${DISPLAY_DEVICE%%,*}, GL (${gl}), VirGL (on), Blob (${GPU_BLOB}), Venus (${GPU_VENUS})"
     else
         echo -n " - Display:  ${display^^}, ${DISPLAY_DEVICE}, GL (${gl}), VirGL (off)"
     fi
@@ -1379,12 +1582,16 @@ function configure_display() {
       none|spice|spice-app) VGA="-vga none";;
       *) VGA="";;
     esac
+    # QEMU adds a default VGA beside apple-gfx-pci, which is not a VGA device
+    if [ "${DISPLAY_DEVICE}" == "apple-gfx-pci" ]; then
+        VGA="-vga none"
+    fi
 
     # Build the video configuration
     VIDEO="${VGA:+${VGA} }-device ${DISPLAY_DEVICE}"
 
-    # ARM64 needs ramfb for UEFI boot display before virtio-gpu driver loads
-    if [ "${ARCH_VM}" == "aarch64" ]; then
+    # The aarch64 firmware drives virtio-gpu, so only other display devices need ramfb for the boot screens
+    if [ "${ARCH_VM}" == "aarch64" ] && [[ "${DISPLAY_DEVICE}" != virtio-gpu* ]]; then
         VIDEO="-device ramfb ${VIDEO}"
     fi
 
@@ -1401,7 +1608,7 @@ function configure_display() {
     # Allocate VRAM to VGA devices
     # Note: virtio devices (virtio-vga, virtio-gpu-pci, and their -gl variants) use
     # dynamic memory management and don't require explicit VRAM allocation via parameters.
-    # They use QEMU's default max_hostmem setting (256 MiB) which is sufficient for most use cases.
+    # With blob resources, hostmem sizes the host-visible region instead (see above).
     case ${DISPLAY_DEVICE} in
         bochs-display) VIDEO="${VIDEO},vgamem=67108864";;
         qxl|qxl-vga) VIDEO="${VIDEO},ram_size=65536,vram_size=65536,vgamem_mb=64";;
@@ -1421,7 +1628,13 @@ function configure_audio() {
     # Build the sound hardware configuration
     case ${sound_card} in
         ich9-intel-hda|intel-hda) SOUND="-device ${sound_card} -device ${sound_duplex},audiodev=audio0";;
-        usb-audio) SOUND="-device ${sound_card},audiodev=audio0";;
+        usb-audio)
+            if [ "${USB_CONTROLLER}" == "xhci" ]; then
+                SOUND="-device ${sound_card},audiodev=audio0"
+            else
+                # usb-audio is full speed, so it cannot attach to EHCI; give it its own UHCI controller
+                SOUND="-device ich9-usb-uhci1,id=usbaudio -device ${sound_card},audiodev=audio0,bus=usbaudio.0"
+            fi;;
         virtio-sound-pci) SOUND="-device ${sound_card},audiodev=audio0";;
         ac97|es1370|sb16) SOUND="-device ${sound_card},audiodev=audio0";;
         none) SOUND="";;
@@ -1475,9 +1688,6 @@ function configure_ports() {
                 echo "unix,${VMDIR}/${VMNAME}.sock" >> "${VMDIR}/${VMNAME}.ports"
                 echo "${VMDIR}/${VMNAME}.sock" > "${VMDIR}/${VMNAME}.spice"
                 echo -n " - SPICE:    On host:  spicy --uri=\"spice+unix://${VMDIR}/${VMNAME}.sock\" --title \"${VMNAME}\""
-                if [ "${guest_os}" != "macos" ] && [ -n "${PUBLIC}" ]; then
-                    echo -n " --spice-shared-dir ${PUBLIC}"
-                fi
                 echo "${FULLSCREEN}"
             else
                 # TCP mode for remote access (no GL support)
@@ -1500,10 +1710,7 @@ function configure_ports() {
                 SPICE+=",port=${spice_port},addr=${SPICE_ADDR}"
                 echo "spice,${spice_port}" >> "${VMDIR}/${VMNAME}.ports"
                 echo "${spice_port}" > "${VMDIR}/${VMNAME}.spice"
-                echo -n " - SPICE:    On host:  spicy --title \"${VMNAME}\" --port ${spice_port}"
-                if [ "${guest_os}" != "macos" ] && [ -n "${PUBLIC}" ]; then
-                    echo -n " --spice-shared-dir ${PUBLIC}"
-                fi
+                echo -n " - SPICE:    On host:  spicy --title \"${VMNAME}\"${SPICE_ADDR:+ --host ${SPICE_ADDR}} --port ${spice_port}"
                 echo "${FULLSCREEN}"
             fi
         elif [ "${display}" == "none" ]; then
@@ -1531,50 +1738,35 @@ function configure_ports() {
             SPICE+=",port=${spice_port},addr=${SPICE_ADDR}"
             echo "spice,${spice_port}" >> "${VMDIR}/${VMNAME}.ports"
             echo "${spice_port}" > "${VMDIR}/${VMNAME}.spice"
-            echo -n " - SPICE:    On host:  spicy --title \"${VMNAME}\" --port ${spice_port}"
-            if [ "${guest_os}" != "macos" ] && [ -n "${PUBLIC}" ]; then
-                echo -n " --spice-shared-dir ${PUBLIC}"
-            fi
+            echo -n " - SPICE:    On host:  spicy --title \"${VMNAME}\"${SPICE_ADDR:+ --host ${SPICE_ADDR}} --port ${spice_port}"
             echo "${FULLSCREEN}"
         fi
     fi
 }
 
 function configure_file_sharing() {
-    if [ -n "${PUBLIC}" ]; then
-        # WebDAV
-        case ${guest_os} in
-            macos)
-                if [ "${display}" == "none" ] || [ "${display}" == "spice" ] || [ "${display}" == "spice-app" ]; then
-                    # Reference: https://gitlab.gnome.org/GNOME/phodav/-/issues/5
-                    echo " - WebDAV:   On guest: build spice-webdavd (https://gitlab.gnome.org/GNOME/phodav/-/merge_requests/24)"
-                    echo " - WebDAV:   On guest: Finder -> Connect to Server -> http://localhost:9843/"
-                fi;;
-            *) echo " - WebDAV:   On guest: dav://localhost:9843/";;
-        esac
-
-        # 9P
-        if [ "${guest_os}" != "windows" ] || [ "${guest_os}" == "windows-server" ]; then
-            echo -n " - 9P:       On guest: "
-            if [ "${guest_os}" == "linux" ]; then
-                echo "sudo mount -t 9p -o trans=virtio,version=9p2000.L,msize=104857600 ${PUBLIC_TAG} ~/$(basename "${PUBLIC}")"
-            elif [ "${guest_os}" == "macos" ]; then
-                # PUBLICSHARE needs to be world writeable for seamless integration with
-                # macOS. Test if it is world writeable, and prompt what to do if not.
-                echo "sudo mount_9p ${PUBLIC_TAG}"
-                if [ "${PUBLIC_PERMS}" != "drwxrwxrwx" ]; then
-                    echo " - 9P:       On host:  chmod 777 ${PUBLIC}"
-                    echo "             Required for macOS integration 👆"
-                fi
-            fi
+    # A virtiofs share without a socket printed its own line in start_virtiofsd.
+    if [ "${PUBLIC_TRANSPORT}" == "virtiofs" ] && [ -n "${VIRTIOFSD_SOCKET}" ]; then
+        if [ "${guest_os}" == "linux" ]; then
+            echo " - virtiofs: On guest: sudo mount -t virtiofs ${PUBLIC_TAG} ~/$(basename "${PUBLIC}")"
+            echo "             Guests set up with Quickemu 4 or older: change the mount type to virtiofs and remove the 9p options (trans, version and msize)."
+        else
+            echo " - virtiofs: On guest: the share is drive Z:, or the next free letter below it"
+            echo "             VMs installed with Quickemu 4 or older need WinFsp and the VirtIO-FS service first."
         fi
-
-        # SMB
-        # We need to search in NixOS compatible paths as well as the standard location
-        # since /usr/sbin/smbd may not be in the PATH.
-        if [ -x "$(command -v smbd)" ] || [ -x "/usr/sbin/smbd" ]; then
-            NET+=",smb=${PUBLIC}"
-            echo " - smbd:     On guest: smb://10.0.2.4/qemu"
+    elif [ "${PUBLIC_TRANSPORT}" == "9p" ]; then
+        if [ "${guest_os}" == "linux" ]; then
+            echo " - 9P:       On guest: sudo mount -t 9p -o trans=virtio,version=9p2000.L,msize=512000 ${PUBLIC_TAG} ~/$(basename "${PUBLIC}")"
+        elif [ "${guest_os}" == "macos" ]; then
+            # public_dir needs to be world writeable for seamless integration with
+            # macOS. Test if it is world writeable, and prompt what to do if not.
+            echo " - 9P:       On guest: sudo mount_9p ${PUBLIC_TAG}"
+            if [ "${PUBLIC_PERMS}" != "drwxrwxrwx" ]; then
+                echo " - 9P:       On host:  chmod 777 ${PUBLIC}"
+                echo "             Required for macOS integration 👆"
+            fi
+        else
+            echo " - 9P:       On guest: mount the virtio-9p tag ${PUBLIC_TAG}"
         fi
     fi
 }
@@ -1623,6 +1815,130 @@ function configure_cpu_pinning() {
     done
 
     echo " - CPU Pinning: Bind guest cores to host cores (${GUEST_CPUS} -> ${CPU_PINNING})"
+}
+
+function start_virtiofsd() {
+    # Start virtiofsd as a background daemon and record its PID so it can be
+    # cleaned up when the VM exits. The socket path is placed alongside other
+    # VM runtime files in VMDIR.
+    if [ -z "${VIRTIOFSD}" ]; then
+        return
+    fi
+
+    # Older QEMU builds lack vhost-user-fs-pci and would abort VM startup.
+    if ! "${QEMU}" -device help 2>&1 | grep -q '"vhost-user-fs-pci"'; then
+        echo "ERROR! QEMU does not support vhost-user-fs-pci, which virtiofs file sharing needs."
+        exit 1
+    fi
+
+    # Skip virtiofs when booting from an ISO (installation). By this point in
+    # vm_boot(), quickemu has already cleared $iso when the disk is in use, so
+    # a non-empty $iso reliably means we are booting the installer. The
+    # shared-memory NUMA backend required for virtiofs can cause installer hangs.
+    if [ -n "${iso}" ]; then
+        echo " - virtiofs: Off while booting from an ISO; available after installation"
+        VIRTIOFSD=""
+        return
+    fi
+
+    VIRTIOFSD_SOCKET="${VMDIR}/${VMNAME}.virtiofsd-sock"
+    # Remove any stale socket left by an unclean shutdown. quickemu already
+    # checks the PID file and refuses to start if the VM is running, so a
+    # live virtiofsd cannot be behind this socket at this point.
+    rm -f "${VIRTIOFSD_SOCKET}"
+    local virtiofsd_args=(
+        --socket-path="${VIRTIOFSD_SOCKET}"
+        --shared-dir="${PUBLIC}"
+        --announce-submounts
+        --translate-uid="squash-guest:0:$(id -u):65536"  # any guest UID in 0..65535 becomes current host UID
+        --translate-gid="squash-guest:0:$(id -g):65536"  # any guest GID in 0..65535 becomes current host GID
+    )
+
+    # virtiofsd keeps its own log because QEMU truncates the VM log.
+    local virtiofsd_log="${VMDIR}/${VMNAME}-virtiofsd.log"
+    { printf '%q ' "${VIRTIOFSD}" "${virtiofsd_args[@]}"; echo "&"; } >> "${VMDIR}/${VMNAME}.sh"
+    ${VIRTIOFSD} "${virtiofsd_args[@]}" &> "${virtiofsd_log}" &
+    local virtiofsd_bg=$!
+
+    # virtiofsd creates the socket before it sets up its sandbox, and the
+    # started process exits if the sandbox fails. Poll for the socket, then
+    # wait briefly and check that the started process is still alive.
+    local i
+    for i in $(seq 1 20); do
+        [ -S "${VIRTIOFSD_SOCKET}" ] && break
+        sleep 0.1
+    done
+    sleep 0.5
+
+    if [ ! -S "${VIRTIOFSD_SOCKET}" ] || ! kill -0 "${virtiofsd_bg}" 2>/dev/null; then
+        VIRTIOFSD_PID="${virtiofsd_bg}"
+        stop_virtiofsd
+        if grep -q "sandbox" "${virtiofsd_log}" 2>/dev/null; then
+            echo "ERROR! virtiofsd could not set up its sandbox, so it cannot share ${PUBLIC}."
+            echo "       The host probably blocks unprivileged user namespaces, as Ubuntu 24.04 does with AppArmor."
+        else
+            echo "ERROR! virtiofsd stopped before QEMU started, so it cannot share ${PUBLIC}."
+        fi
+        echo "       See ${virtiofsd_log}"
+        echo "       To boot without file sharing, set public_dir=\"none\"."
+        exit 1
+    fi
+
+    # Resolve the daemon child's PID via the socket to avoid PID reuse issues.
+    # Prefer fuser (unambiguous socket owner); fall back to pgrep with a comm
+    # check to confirm the process is actually virtiofsd.
+    if command -v fuser >/dev/null 2>&1; then
+        VIRTIOFSD_PID=$(fuser "${VIRTIOFSD_SOCKET}" 2>/dev/null | tr -s ' ' '\n' | grep -m1 '[0-9]')
+    else
+        local candidate socket_pat
+        # Escape regex metacharacters in the socket path before passing to pgrep -f.
+        socket_pat=$(printf '%s' "${VIRTIOFSD_SOCKET}" | sed 's/[[\.*^$()+?{}|]/\\&/g')
+        candidate=$(pgrep -f "virtiofsd.*${socket_pat}" 2>/dev/null | head -1)
+        if ps -p "${candidate}" -o comm= 2>/dev/null | grep -q 'virtiofsd'; then
+            VIRTIOFSD_PID="${candidate}"
+        fi
+    fi
+    echo "${VIRTIOFSD_PID}" > "${VMDIR}/${VMNAME}.virtiofsd-pid"
+    echo " - virtiofsd: ${VIRTIOFSD_SOCKET} (${VIRTIOFSD_PID})"
+    # Replace the lock_ports trap so any exit before QEMU starts also stops
+    # virtiofsd. unlock_ports clears the trap once QEMU owns the daemon.
+    trap 'stop_virtiofsd; unlock_ports' EXIT
+}
+
+function stop_virtiofsd() {
+    local pid_file="${VMDIR}/${VMNAME}.virtiofsd-pid"
+    local socket="${VMDIR}/${VMNAME}.virtiofsd-sock"
+    local pid=""
+
+    if [ -n "${VIRTIOFSD_PID}" ]; then
+        pid="${VIRTIOFSD_PID}"
+    elif [ -r "${pid_file}" ]; then
+        pid=$(cat "${pid_file}")
+    fi
+
+    if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+        # Guard against PID reuse: only signal the process if it is still
+        # a virtiofsd instance.
+        if ps -p "${pid}" -o comm= 2>/dev/null | grep -q 'virtiofsd'; then
+            # Ask virtiofsd to shut down gracefully first; it will close the
+            # vhost-user socket and flush any pending I/O before exiting.
+            kill -TERM "${pid}" 2>/dev/null
+            local i
+            for i in 1 2 3 4 5; do
+                kill -0 "${pid}" 2>/dev/null || break
+                sleep 0.2
+            done
+            # Force-kill only if it is still alive after the grace period.
+            if kill -0 "${pid}" 2>/dev/null; then
+                kill -KILL "${pid}" 2>/dev/null
+            fi
+        fi
+    fi
+
+    # virtiofsd writes its own PID file next to the socket.
+    rm -f "${pid_file}" "${socket}" "${socket}.pid"
+    VIRTIOFSD_PID=""
+    VIRTIOFSD_SOCKET=""
 }
 
 function vm_boot() {
@@ -1689,8 +2005,11 @@ function vm_boot() {
     configure_ram
     check_macos_tsc_stability
     configure_bios
+    configure_opencore
     configure_os_quirks
     configure_storage
+    lock_ports
+    start_virtiofsd
     configure_display
     configure_audio
     configure_ports
@@ -1780,25 +2099,29 @@ function vm_boot() {
             -chardev socket,id=agent0,path="${VMDIR}/${VMNAME}-agent.sock",server=on,wait=off
             -device virtserialport,chardev=agent0,name=org.qemu.guest_agent.0
             -chardev spicevmc,id=vdagent0,name=vdagent
-            -device virtserialport,chardev=vdagent0,name=com.redhat.spice.0
-            -chardev spiceport,id=webdav0,name=org.spice-space.webdav.0
-            -device virtserialport,chardev=webdav0,name=org.spice-space.webdav.0)
+            -device virtserialport,chardev=vdagent0,name=com.redhat.spice.0)
     fi
 
     # shellcheck disable=SC2054
     args+=(-device virtio-rng-pci,rng=rng0 -object rng-random,id=rng0,filename=/dev/urandom)
 
-    # macOS doesn't support SPICE
-    if [ "${OS_KERNEL}" == "Linux" ]; then
+    # macOS doesn't support SPICE. USB redirection and smartcard passthrough
+    # via SPICE need a SPICE display.
+    if [ "${OS_KERNEL}" == "Linux" ] && \
+        { [ "${display}" == "none" ] || [ "${display}" == "spice" ] || [ "${display}" == "spice-app" ]; }; then
+        # USB redirection also needs a QEMU build with the spicevmc chardev
+        if ${QEMU} -machine none -chardev help 2>/dev/null | grep -q '^[[:space:]]*spicevmc[[:space:]]*$'; then
+            # shellcheck disable=SC2054
+            args+=(-device "${USB_HOST_PASSTHROUGH_CONTROLLER}",id=spicepass
+                -chardev spicevmc,id=usbredirchardev1,name=usbredir
+                -device usb-redir,chardev=usbredirchardev1,id=usbredirdev1
+                -chardev spicevmc,id=usbredirchardev2,name=usbredir
+                -device usb-redir,chardev=usbredirchardev2,id=usbredirdev2
+                -chardev spicevmc,id=usbredirchardev3,name=usbredir
+                -device usb-redir,chardev=usbredirchardev3,id=usbredirdev3)
+        fi
         # shellcheck disable=SC2054
-        args+=(-device "${USB_HOST_PASSTHROUGH_CONTROLLER}",id=spicepass
-            -chardev spicevmc,id=usbredirchardev1,name=usbredir
-            -device usb-redir,chardev=usbredirchardev1,id=usbredirdev1
-            -chardev spicevmc,id=usbredirchardev2,name=usbredir
-            -device usb-redir,chardev=usbredirchardev2,id=usbredirdev2
-            -chardev spicevmc,id=usbredirchardev3,name=usbredir
-            -device usb-redir,chardev=usbredirchardev3,id=usbredirdev3
-            -device pci-ohci,id=smartpass
+        args+=(-device pci-ohci,id=smartpass
             -device usb-ccid)
 
         if ${QEMU} -device help | grep -q "passthrough smartcard"; then
@@ -1811,17 +2134,12 @@ function vm_boot() {
     fi
 
     # setup usb-controller
-    if [ "${usb_controller}" == "ehci" ]; then
-        # shellcheck disable=SC2054
-        args+=(-device usb-ehci,id=input)
-    elif [ "${usb_controller}" == "xhci" ]; then
+    if [ "${USB_CONTROLLER}" == "xhci" ]; then
         # shellcheck disable=SC2054
         args+=(-device qemu-xhci,id=input)
-    elif [ "${usb_controller}" == "none" ]; then
-        # add nothing
-        :
     else
-        echo " - WARNING!  Unknown usb-controller value: '${usb_controller}'"
+        # shellcheck disable=SC2054
+        args+=(-device usb-ehci,id=input)
     fi
 
     # setup keyboard
@@ -1847,7 +2165,7 @@ function vm_boot() {
 
     # Braille requires SDL, so disable for macOS
     if [ -n "${BRAILLE}" ] && [ "${OS_KERNEL}" == "Linux" ]; then
-        if ${QEMU} -chardev help | grep -q braille; then
+        if ${QEMU} -machine none -chardev help 2>/dev/null | grep -q '^[[:space:]]*braille[[:space:]]*$'; then
             # shellcheck disable=SC2054
             #args+=(-chardev braille,id=brltty
             #       -device usb-braille,id=usbbrl,chardev=brltty)
@@ -1919,8 +2237,12 @@ function vm_boot() {
             MAC=",mac=${macaddr}"
         fi
 
+        # Use qemu-bridge-helper from PATH when present, otherwise QEMU's built-in default
+        local BRIDGE_HELPER=""
+        BRIDGE_HELPER=$(command -v qemu-bridge-helper)
+
         # shellcheck disable=SC2054,SC2206
-        args+=(-nic bridge,br=${network},model=${NET_DEVICE}${MAC})
+        args+=(-nic "bridge,br=${network}${BRIDGE_HELPER:+,helper=${BRIDGE_HELPER}},model=${NET_DEVICE}${MAC}")
     else
         echo " - Network:  User (${NET_DEVICE})"
         # shellcheck disable=SC2054,SC2206
@@ -1946,10 +2268,15 @@ function vm_boot() {
             args+=(-blockdev node-name=rom,driver=file,filename="${EFI_CODE}",read-only=true
                 -blockdev node-name=efivars,driver=file,filename="${EFI_VARS}")
         else
-          # x86 uses traditional pflash drives with secure boot support
+          # x86 uses traditional pflash drives with secure boot support.
+          # macOS guests run without SMM, where secure flash makes the UEFI
+          # variable store read-only and OpenCore loses the boot order.
+          if [ "${guest_os}" != "macos" ]; then
+            # shellcheck disable=SC2054
+            args+=(-global driver=cfi.pflash01,property=secure,value=on)
+          fi
           # shellcheck disable=SC2054
-          args+=(-global driver=cfi.pflash01,property=secure,value=on
-              -drive if=pflash,format="${EFI_CODE_FORMAT}",unit=0,file="${EFI_CODE}",readonly=on
+          args+=(-drive if=pflash,format="${EFI_CODE_FORMAT}",unit=0,file="${EFI_CODE}",readonly=on
               -drive if=pflash,format="${EFI_VARS_FORMAT}",unit=1,file="${EFI_VARS}")
         fi
     fi
@@ -1969,7 +2296,7 @@ function vm_boot() {
         args+=(-boot order=d
             -drive if=ide,index=2,media=cdrom,file="${iso}")
         iso=""
-    elif [ -n "${iso}" ] && [ "${guest_os}" == "windows" ] && [ -e "${VMDIR}/unattended.iso" ]; then
+    elif [ -n "${iso}" ] && [[ "${guest_os}" == "windows"* ]] && [ -e "${VMDIR}/unattended.iso" ]; then
         # Attach the unattended configuration to Windows guests when booting from ISO
         # shellcheck disable=SC2054
         args+=(-drive media=cdrom,index=2,file="${VMDIR}/unattended.iso")
@@ -2025,19 +2352,19 @@ function vm_boot() {
 
         # shellcheck disable=SC2054,SC2206
         args+=(-device ${MAC_DISK_DEV},drive=SystemDisk
-            -drive id=SystemDisk,if=none,format=qcow2,file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
+            -drive id=SystemDisk,if=none,format=${disk_format},file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
     elif [ "${guest_os}" == "kolibrios" ]; then
         # shellcheck disable=SC2054,SC2206
         args+=(-device ahci,id=ahci
             -device ide-hd,bus=ahci.0,drive=SystemDisk
-            -drive id=SystemDisk,if=none,format=qcow2,file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
+            -drive id=SystemDisk,if=none,format=${disk_format},file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
 
     elif [ "${guest_os}" == "batocera" ] ; then
         # shellcheck disable=SC2054,SC2206
         args+=(-device virtio-blk-pci,drive=BootDisk
             -drive id=BootDisk,if=none,format=raw,file="${img}"
             -device virtio-blk-pci,drive=SystemDisk
-            -drive id=SystemDisk,if=none,format=qcow2,file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
+            -drive id=SystemDisk,if=none,format=${disk_format},file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
 
     elif [ "${guest_os}" == "reactos" ]; then
         # https://reactos.org/wiki/QEMU
@@ -2047,7 +2374,7 @@ function vm_boot() {
     elif [ "${guest_os}" == "windows-server" ]; then
         # shellcheck disable=SC2054,SC2206
         args+=(-device ide-hd,drive=SystemDisk
-            -drive id=SystemDisk,if=none,format=qcow2,file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
+            -drive id=SystemDisk,if=none,format=${disk_format},file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
 
     else
         if [ "${ARCH_VM}" == "aarch64" ]; then
@@ -2062,9 +2389,18 @@ function vm_boot() {
         fi
     fi
 
+    # File sharing: fileshare_param_check picks one transport. virtiofs attaches
+    # only when start_virtiofsd is running the daemon.
     # https://wiki.qemu.org/Documentation/9psetup
     # https://askubuntu.com/questions/772784/9p-libvirt-qemu-share-modes
-    if [ "${guest_os}" != "windows" ] || [ "${guest_os}" == "windows-server" ] && [ -n "${PUBLIC}" ]; then
+    if [ "${PUBLIC_TRANSPORT}" == "virtiofs" ] && [ -n "${VIRTIOFSD_SOCKET}" ]; then
+        # virtiofs requires a shared-memory backend; the size mirrors the VM RAM.
+        # shellcheck disable=SC2054
+        args+=(-object "memory-backend-memfd,id=mem,size=${RAM_VM},share=on"
+            -numa node,memdev=mem
+            -chardev "socket,id=char0,path=${VIRTIOFSD_SOCKET}"
+            -device "vhost-user-fs-pci,queue-size=1024,chardev=char0,tag=${PUBLIC_TAG}")
+    elif [ "${PUBLIC_TRANSPORT}" == "9p" ]; then
         # shellcheck disable=SC2054
         args+=(-fsdev local,id=fsdev0,path="${PUBLIC}",security_model=mapped-xattr
             -device virtio-9p-pci,fsdev=fsdev0,mount_tag="${PUBLIC_TAG}")
@@ -2179,6 +2515,7 @@ function vm_boot() {
             exit 1
         fi
     fi
+    unlock_ports
 }
 
 function wait_for_spice() {
@@ -2297,11 +2634,6 @@ function start_viewer {
     # Add common arguments
     viewer_args+=("--title" "${VMNAME}")
 
-    # Add shared directory if configured (not for macOS guests)
-    if [ "${guest_os}" != "macos" ] && [ -n "${PUBLIC}" ]; then
-        viewer_args+=("--spice-shared-dir" "${PUBLIC}")
-    fi
-
     # Add fullscreen if requested
     if [ -n "${FULLSCREEN}" ]; then
         viewer_args+=("${FULLSCREEN}")
@@ -2310,6 +2642,12 @@ function start_viewer {
     # Add URI for remote-viewer (spicy uses --uri= in the args already)
     if [ "${viewer}" == "remote-viewer" ] && [ -n "${viewer_uri}" ]; then
         viewer_args+=("${viewer_uri}")
+    fi
+
+    # Add extra arguments
+    if [ -n "${viewer_extra_args}" ]; then
+        # shellcheck disable=SC2206
+        viewer_args+=(${viewer_extra_args})
     fi
 
     # Wait for QEMU to bind the SPICE socket or TCP port before launching the viewer
@@ -2388,12 +2726,12 @@ function usage() {
     echo "  --snapshot delete <tag>           : Delete a snapshot."
     echo "  --snapshot info                   : Show disk/snapshot info."
     echo "  --status-quo                      : Do not commit any changes to disk/snapshot."
-    echo "  --viewer <viewer>                 : Choose an alternative viewer. @Options: 'spicy' (default), 'remote-viewer', 'none'"
+    echo "  --viewer <viewer>                 : Choose an alternative SPICE viewer. @Options: 'spicy', 'remote-viewer', 'none' (default: first installed, else 'none')"
     echo "  --width <width>                   : Set VM screen width; requires '--height'"
     echo "  --height <height>                 : Set VM screen height; requires '--width'"
     echo "  --ssh-port <port>                 : Set SSH port manually"
     echo "  --spice-port <port>               : Set SPICE port manually"
-    echo "  --public-dir <path>               : Expose share directory. @Options: '' (default: xdg-user-dir PUBLICSHARE), '<directory>', 'none'"
+    echo "  --public-dir <path>               : Share a host directory with the guest. @Options: '<directory>', 'none' (default: none)"
     echo "  --monitor <type>                  : Set monitor connection type. @Options: 'socket' (default), 'telnet', 'none'"
     echo "  --monitor-telnet-host <ip/host>   : Set telnet host for monitor. (default: 'localhost')"
     echo "  --monitor-telnet-port <port>      : Set telnet port for monitor. (default: '4440')"
@@ -2404,7 +2742,6 @@ function usage() {
     echo "  --keyboard <type>                 : Set keyboard. @Options: 'usb' (default), 'ps2', 'virtio'"
     echo "  --keyboard_layout <layout>        : Set keyboard layout: 'en-us' (default)"
     echo "  --mouse <type>                    : Set mouse. @Options: 'tablet' (default), 'ps2', 'usb', 'virtio'"
-    echo "  --usb-controller <type>           : Set usb-controller. @Options: 'ehci' (default), 'xhci', 'none'"
     echo "  --sound-card <type>               : Set sound card. @Options: 'intel-hda' (default), 'ac97', 'es1370', 'sb16', 'usb-audio', 'virtio-sound-pci', 'none'"
     echo "  --sound-duplex <type>             : Set sound card duplex. @Options: 'hda-micro' (default: speaker/mic), 'hda-duplex' (line-in/line-out), 'hda-output' (output-only)"
     echo "  --extra_args <arguments>          : Pass additional arguments to qemu"
@@ -2416,7 +2753,7 @@ function display_param_check() {
     if [ -n "${BRAILLE}" ]; then
         display="sdl"
         # XHCI supports USB 1.1/2.0/3.0; required for full-speed braille devices
-        usb_controller="xhci"
+        USB_CONTROLLER="xhci"
     fi
 
     # Fallback to SDL if GTK display is not available
@@ -2450,6 +2787,14 @@ function display_param_check() {
         else
             gl="on"
         fi
+    fi
+
+    # SPICE builds egl-headless, which needs a DRM render node. Fall back when
+    # none is usable so guests still start. GTK and SDL get GL from the
+    # window system, and QEMU loads libEGL at run time, so check nothing else.
+    if [ "${display}" == "spice" ] && [ "${gl}" != "off" ] && ! check_egl_support; then
+        echo " - NOTE: no usable DRM render node for EGL, falling back to gl=off"
+        gl="off"
     fi
 
     # Enable grab-on-hover for SDL: https://github.com/quickemu-project/quickemu/issues/541
@@ -2486,9 +2831,10 @@ function sound_card_param_check() {
         exit 1
     fi
 
-    # USB audio requires xhci controller
-    if [ "${sound_card}" == "usb-audio" ]; then
-        usb_controller="xhci";
+    # USB audio requires xhci controller, except macOS Mojave and Catalina, which have no
+    # xHCI driver for QEMU's controllers; configure_audio gives them a UHCI controller
+    if [ "${sound_card}" == "usb-audio" ] && [[ ! "${macos_release}" =~ ^(mojave|catalina)$ ]]; then
+        USB_CONTROLLER="xhci";
     fi
 
     #name "hda-duplex", bus HDA, desc "HDA Audio Codec, duplex (line-out, line-in)"
@@ -2519,29 +2865,26 @@ function viewer_param_check() {
         echo "ERROR! Requested viewer '${viewer}' is not recognised."
         exit 1
     fi
-    if [ "${viewer}" == "spicy" ] && ! command -v spicy &>/dev/null; then
-        echo "ERROR! Requested 'spicy' as viewer, but 'spicy' is not installed."
-        exit 1
-    elif [ "${viewer}" == "remote-viewer" ] && ! command -v remote-viewer &>/dev/null; then
-        echo "ERROR! Requested 'remote-viewer' as viewer, but 'remote-viewer' is not installed."
-        exit 1
+    # Fall back instead of aborting: spice-gtk / virt-viewer are optional
+    # and often missing on minimal hosts.
+    if [ "${viewer}" != "none" ] && ! command -v "${viewer}" &>/dev/null; then
+        local fallback="none"
+        if [ "${viewer}" == "spicy" ] && command -v remote-viewer &>/dev/null; then
+            fallback="remote-viewer"
+        elif [ "${viewer}" == "remote-viewer" ] && command -v spicy &>/dev/null; then
+            fallback="spicy"
+        fi
+        echo " - NOTE: '${viewer}' is not installed, falling back to viewer '${fallback}'"
+        viewer="${fallback}"
     fi
 }
 
 function fileshare_param_check() {
-    if [ "${PUBLIC}" == "none" ]; then
+    # File sharing is off unless public_dir or --public-dir names a directory.
+    if [ -z "${PUBLIC}" ] || [ "${PUBLIC}" == "none" ]; then
         PUBLIC=""
+        return
     else
-        # PUBLICSHARE is the only directory exposed to guest VMs for file
-        # sharing via 9P, spice-webdavd and Samba. This path is not configurable.
-        if [ -z "${PUBLIC}" ]; then
-            if command -v xdg-user-dir &>/dev/null; then
-                PUBLIC=$(xdg-user-dir PUBLICSHARE)
-            elif [ -d "${HOME}/Public" ]; then
-                PUBLIC="${HOME}/Public"
-            fi
-        fi
-
         if [ ! -d "${PUBLIC}" ]; then
             echo " - WARNING! Public directory: '${PUBLIC}' doesn't exist!"
             PUBLIC=""
@@ -2567,6 +2910,40 @@ function fileshare_param_check() {
                 fi
             fi
             PUBLIC_PERMS=$(${STAT}  -c "%A" "${PUBLIC}")
+        fi
+    fi
+
+    if [ -z "${PUBLIC}" ]; then
+        return
+    fi
+
+    # One transport per host and guest: virtiofs needs virtiofsd, which only
+    # runs on Linux hosts. Windows guests have no 9p driver.
+    case "${OS_KERNEL}:${guest_os,,}" in
+        Linux:linux|Linux:windows|Linux:windows-server) PUBLIC_TRANSPORT="virtiofs";;
+        Darwin:windows|Darwin:windows-server)
+            echo " - WARNING! File sharing is not available for Windows guests on macOS hosts."
+            PUBLIC=""
+            return;;
+        *) PUBLIC_TRANSPORT="9p";;
+    esac
+
+    # NOTE: only the standalone virtiofsd (Rust) is supported — the legacy
+    # QEMU-bundled C daemon (/usr/lib/qemu/virtiofsd) uses incompatible CLI
+    # syntax and requires root, so it is intentionally ignored here.
+    # Debian, Ubuntu and Fedora install virtiofsd in /usr/libexec, and Arch
+    # in /usr/lib, outside PATH.
+    if [ "${PUBLIC_TRANSPORT}" == "virtiofs" ] && [ -z "${VM_PID}" ]; then
+        VIRTIOFSD=$(command -v virtiofsd 2>/dev/null)
+        local candidate
+        for candidate in /usr/libexec/virtiofsd /usr/lib/virtiofsd; do
+            [ -x "${VIRTIOFSD}" ] && break
+            VIRTIOFSD="${candidate}"
+        done
+        if [ ! -x "${VIRTIOFSD}" ]; then
+            echo "ERROR! File sharing with ${guest_os} guests needs virtiofsd."
+            echo "       Install the virtiofsd package, or set public_dir=\"none\"."
+            exit 1
         fi
     fi
 }
@@ -2630,6 +3007,7 @@ function monitor_send_cmd {
 # Lowercase variables are used in the VM config file only
 boot="efi"
 cpu_cores=""
+cpu_model=""
 disk_format="${disk_format:-qcow2}"
 disk_img="${disk_img:-}"
 disk_size="${disk_size:-16G}"
@@ -2642,6 +3020,7 @@ img=""
 iso=""
 macaddr=""
 macos_release=""
+macos_verbose="off"
 network=""
 port_forwards=()
 preallocation="off"
@@ -2649,7 +3028,18 @@ ram=""
 secureboot="off"
 tpm="off"
 usb_devices=()
-viewer="${viewer:-spicy}"
+# Prefer a SPICE viewer that is actually installed (spice-gtk is optional)
+if [ -z "${viewer}" ]; then
+    if command -v spicy &>/dev/null; then
+        viewer="spicy"
+    elif command -v remote-viewer &>/dev/null; then
+        viewer="remote-viewer"
+    else
+        viewer="none"
+    fi
+fi
+viewer_extra_args="${viewer_extra_args:-}"
+vulkan="${vulkan:-off}"
 width="${width:-}"
 height="${height:-}"
 ssh_port="${ssh_port:-}"
@@ -2661,8 +3051,6 @@ monitor_telnet_host="${monitor_telnet_host:-localhost}"
 serial="${serial:-}"
 serial_telnet_port="${serial_telnet_port:-6660}"
 serial_telnet_host="${serial_telnet_host:-localhost}"
-# options: ehci (USB2.0), xhci (USB3.0)
-usb_controller="${usb_controller:-ehci}"
 keyboard="${keyboard:-usb}"
 keyboard_layout="${keyboard_layout:-en-us}"
 mouse="${mouse:-tablet}"
@@ -2682,12 +3070,17 @@ MONITOR_CMD=""
 PUBLIC=""
 PUBLIC_PERMS=""
 PUBLIC_TAG=""
+PUBLIC_TRANSPORT=""
+VIRTIOFSD=""
+VIRTIOFSD_PID=""
+VIRTIOFSD_SOCKET=""
 SHORTCUT_OPTIONS=""
 SNAPSHOT_ACTION=""
 SNAPSHOT_TAG=""
 SOCKET_MONITOR=""
 SOCKET_SERIAL=""
 STATUS_QUO=""
+USB_CONTROLLER="ehci"
 USB_PASSTHROUGH=""
 VM=""
 VMDIR=""
@@ -2702,7 +3095,13 @@ readonly LAUNCHER=$(basename "${0}")
 readonly DISK_MIN_SIZE=$((197632 * 8))
 readonly VERSION="4.9.10"
 
+<<<<<<< quickemu
+<<<<<<< quickemu
 # Check for qemu-img early; the guest QEMU binary depends on the VM config.
+=======
+>>>>>>> /tmp/tmp.mdL7SxF9X7/quickemu
+=======
+>>>>>>> /tmp/tmp.fZLc9OMVpI/quickemu
 ARCH_HOST=$(uname -m)
 QEMU_IMG=$(command -v qemu-img)
 if [ ! -x "${QEMU_IMG}" ]; then
@@ -2869,8 +3268,7 @@ else
                 mouse="${2}"
                 shift 2;;
             -usb-controller|--usb-controller)
-                SHORTCUT_OPTIONS+="--usb-controller ${2} "
-                usb_controller="${2}"
+                echo " - WARNING! ${1} is ignored: Quickemu chooses the USB controller. Remove it from your command or desktop shortcut."
                 shift 2;;
             -extra_args|--extra_args)
                 SHORTCUT_OPTIONS+="--extra_args ${2} "
@@ -2960,14 +3358,14 @@ if [ -n "${VM}" ] && [ -e "${VM}" ]; then
                 ;;
             macos)
                 case "${macos_release,,}" in
-                    monterey|ventura|sonoma|sequoia|tahoe)
-                        # macOS 12+ (Monterey onwards) supports virtio-sound-pci natively
+                    big-sur|monterey|ventura|sonoma|sequoia|tahoe)
+                        # macOS has a native duplex virtio-sound driver from Big Sur
                         sound_card="virtio-sound-pci"
                         ;;
-                    big-sur)
-                        # Big Sur uses VirtIO but usb-audio/VoodooHDA don't work reliably
-                        # Fall back to ich9-intel-hda which may work with VoodooHDA
-                        sound_card="ich9-intel-hda"
+                    mojave|catalina)
+                        # Mojave has no virtio-sound or HDA driver, and Catalina's virtio-sound is mono;
+                        # the macOS USB audio driver gives both stereo output
+                        sound_card="usb-audio"
                         ;;
                     *)
                         sound_card="intel-hda"
@@ -3044,6 +3442,10 @@ else
     echo "ERROR! Virtual machine configuration not found."
     usage
     exit 1
+fi
+
+if [ -n "${usb_controller:-}" ]; then
+    echo " - WARNING! usb_controller is ignored: Quickemu chooses the USB controller. Remove the usb_controller line from ${VM}"
 fi
 
 display_param_check
