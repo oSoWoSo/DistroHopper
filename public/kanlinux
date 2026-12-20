@@ -18,7 +18,7 @@ TORRENT=""
 CHAT=""
 ORIGIN="Independent"
 
-RELEASES="0.3.6"
+RELEASES="0.8.9"
 QEMU_ARCH="amd64"
 
 releases_() {

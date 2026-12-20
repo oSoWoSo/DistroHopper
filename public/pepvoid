@@ -19,9 +19,8 @@ CHAT=""
 PEPVOID_URL="https://peppermintos.org/PepVoid"
 
 RELEASES="current"
-EDITIONS="loaded xlibre"
-EDITIONS_LIST="loaded
-xlibre"
+EDITIONS="loaded"
+EDITIONS_LIST="loaded"
 QEMU_ARCH="amd64"
 
 releases_() {

@@ -18,18 +18,10 @@ TORRENT=""
 CHAT=""
 
 RELEASES="latest"
-EDITIONS="fabric fluxbox gnome hypr-dms mango-dms niri-dms niri-noctalia pmmac pwm wasp whiplash"
-EDITIONS_LIST="fabric
-fluxbox
-gnome
-hypr-dms
-mango-dms
-niri-dms
-niri-noctalia
-pmmac
-pwm
-wasp
-whiplash"
+EDITIONS="hypr-dms umbriel-noctalia wasp"
+EDITIONS_LIST="hypr-dms
+umbriel-noctalia
+wasp"
 QEMU_ARCH="amd64"
 
 releases_() {

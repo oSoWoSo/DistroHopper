@@ -19,7 +19,7 @@ CHAT=""
 IMAGE_TYPE="img"
 BASE_URL="https://downloads.raspberrypi.com/raspios_lite_arm64/images"
 
-RELEASES="2026-12-16 2026-12-15 2026-12-11 2026-12-10 2026-12-09"
+RELEASES="2026-12-24 2026-12-22 2026-12-18 2026-12-16 2026-12-15"
 QEMU_ARCH="arm64"
 
 releases_() {

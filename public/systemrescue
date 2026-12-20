@@ -17,7 +17,7 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="13.03"
+RELEASES="13.04"
 QEMU_ARCH="amd64"
 
 releases_() {

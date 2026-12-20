@@ -1,0 +1,89 @@
+# Template file for 'hamsteros'
+OSNAME="hamsteros"
+PRETTY="HamsterOS"
+LOGO=""
+ICON="hamsteros.png"
+ICON_ONLINE=""
+CATEGORY="Desktop, Old Computers, Live Medium"
+BASEDOF="Independent"
+DESCRIPTION="Retro graphical operating system for 386-class PCs, distributed as bootable floppy images (1.44 MB VGA, 720K and 360K CGA)"
+HOMEPAGE="https://meanhamster.com/products/hamsteros"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+GUEST="freedos"
+IMAGE_TYPE="none"
+
+RELEASES="77.27"
+EDITIONS="cga-360k cga-720k vga"
+EDITIONS_LIST="cga-360k
+cga-720k
+vga"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo 77.27
+}
+
+editions_() {
+	echo vga cga-720k cga-360k
+}
+
+get_() {
+	local image=""
+	[ "${RELEASE}" == "77.27" ] || return 1
+	case "${EDITION}" in
+		vga) image="hamster.img" ;;
+		cga-720k) image="hamster-cga-720k.img" ;;
+		cga-360k) image="hamster-cga-360k.img" ;;
+		*) return 1 ;;
+	esac
+	# The download endpoint requires accepting the free-use agreement, which
+	# is the same query parameter the site's own download button sends.
+	printf '%s %s\n' "https://meanhamster.com/downloads/hamsteros/file/${image}?agree=hamsteros-free-use-v1" ""
+}
+
+config_() {
+	local image
+	case "${EDITION}" in
+		cga-720k) image="hamster-cga-720k.img" ;;
+		cga-360k) image="hamster-cga-360k.img" ;;
+		*) image="hamster.img" ;;
+	esac
+	echo 'boot="legacy"' >> "${CONF_FILE}"
+	# 32-bit legacy guest: quickemu then runs it under TCG, since HamsterOS
+	# turns the VGA screen black after mode switch under KVM.
+	echo 'arch="i386"' >> "${CONF_FILE}"
+	echo 'ram="32M"' >> "${CONF_FILE}"
+	echo 'disk_size="1G"' >> "${CONF_FILE}"
+	echo "floppy=\"${VM_PATH}/${image}\"" >> "${CONF_FILE}"
+	# quickemu insists on an iso=/img= boot source even when booting a floppy.
+	echo "img=\"${VM_PATH}/${image}\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
