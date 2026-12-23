@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Template file for 'nateli-linux'
+OSNAME="nateli-linux"
+PRETTY="Nateli Linux"
+ICON="nateli-linux.png"
+CATEGORY="Desktop, Live Medium"
+BASEDOF="Void"
+HOMEPAGE="https://github.com/ddddaaaattttoooo/nateli"
+DESCRIPTION="Minimal Void Linux-based desktop distribution with a choice of desktops at installation"
+CREDENTIALS="-"
+RSS="https://sourceforge.net/projects/nateli/rss?path=/"
+
+function releases_() {
+	local feed
+	feed=$(web_pipe "${RSS}" --fail) || return 1
+	# Only advertise releases with both the ISO and its matching SHA-256 file.
+	awk '
+		{
+			path = $0
+			if (!sub(/^[[:space:]]*<link>https:\/\/sourceforge\.net\/projects\/nateli\/files\//, "", path) ||
+			    !sub(/\/download<\/link>[[:space:]]*$/, "", path) ||
+			    split(path, parts, "/") != 2 || parts[1] !~ /^[0-9]+(\.[0-9]+)+$/) next
+			iso = "nateli-" parts[1] "-x86_64.iso"
+			if (parts[2] == iso) images[parts[1]] = 1
+			if (parts[2] == iso ".sha256") checksums[parts[1]] = 1
+		}
+		END {
+			for (version in images) if (version in checksums) print version
+		}
+	' <<< "${feed}" | sort -Vr | paste -sd ' ' -
+}
+
+function get_() {
+	local release="${RELEASE:-}" iso url checksum hash
+	[[ "${release}" =~ ^[0-9]+(\.[0-9]+)+$ ]] || return 1
+	iso="nateli-${release}-x86_64.iso"
+	url="https://sourceforge.net/projects/nateli/files/${release}/${iso}"
+	checksum=$(web_pipe "${url}.sha256/download" --fail --max-filesize 4096) || return 1
+	hash=$(awk -v iso="${iso}" '
+		NF == 2 && ($2 == iso || $2 == "*" iso) && length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ { print $1; exit }
+	' <<< "${checksum}")
+	[[ -n "${hash}" ]] || return 1
+	# qget takes the local filename from the URL before following redirects.
+	printf '%s %s\n' "https://downloads.sourceforge.net/project/nateli/${release}/${iso}" "${hash}"
+}
