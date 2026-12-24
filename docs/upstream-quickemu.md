@@ -1,5 +1,5 @@
 ---
-last_checked: 2026-12-23T08:27:45Z
+last_checked: 2026-12-24T08:26:48Z
 last_merged_at: 2026-12-22T00:10:23Z
 ---
 
@@ -25,10 +25,11 @@ _0 new PR merged since the last check._
 | [#1942](https://github.com/quickemu-project/quickemu/pull/1942) | fix: improve ARM64 guest support | 2026-08-08 | xel-arjona |
 | [#1780](https://github.com/quickemu-project/quickemu/pull/1780) | feat: add support for KDE Linux | 2025-12-16 | LazymanzoidOfficial |
 
-## Open issues (8)
+## Open issues (9)
 
 | Issue | Title | Opened | Author |
 |---|------|--------|--------|
+| [#2060](https://github.com/quickemu-project/quickemu/issues/2060) | Quickget Curl Error: MX-Linux download failure | 2026-12-24 | DtDEncryption |
 | [#2058](https://github.com/quickemu-project/quickemu/issues/2058) | Vgpu inside qemu vms support in one quickemu command | 2026-12-21 | osevan |
 | [#2046](https://github.com/quickemu-project/quickemu/issues/2046) | Add LiberNT (free NT operating system) to quickget | 2026-12-18 | ackalker |
 | [#1956](https://github.com/quickemu-project/quickemu/issues/1956) | Ubuntu Black screen | 2026-09-25 | jredfox |
