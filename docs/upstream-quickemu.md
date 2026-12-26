@@ -1,5 +1,5 @@
 ---
-last_checked: 2026-12-25T08:43:18Z
+last_checked: 2026-12-26T08:18:35Z
 last_merged_at: 2026-12-22T00:10:23Z
 ---
 
@@ -16,18 +16,20 @@ _0 new PR merged since the last check._
 | PR | Title | Merged | Author |
 |---|------|--------|--------|
 
-## Open pull requests (3)
+## Open pull requests (4)
 
 | PR | Title | Opened | Author |
 |---|------|--------|--------|
+| [#2062](https://github.com/quickemu-project/quickemu/pull/2062) | feat(quickget): add Omarchy (Arch-based Linux by DHH) | 2026-12-25 | ackalker |
 | [#1966](https://github.com/quickemu-project/quickemu/pull/1966) | feat(quickget): add Cyclop OS | 2026-11-04 | RahmonexTheOne |
 | [#1942](https://github.com/quickemu-project/quickemu/pull/1942) | fix: improve ARM64 guest support | 2026-08-08 | xel-arjona |
 | [#1780](https://github.com/quickemu-project/quickemu/pull/1780) | feat: add support for KDE Linux | 2025-12-16 | LazymanzoidOfficial |
 
-## Open issues (9)
+## Open issues (10)
 
 | Issue | Title | Opened | Author |
 |---|------|--------|--------|
+| [#2061](https://github.com/quickemu-project/quickemu/issues/2061) | quickget macos will always re-download basesystem.dmg | 2026-12-25 | xlucn |
 | [#2060](https://github.com/quickemu-project/quickemu/issues/2060) | Quickget Curl Error: MX-Linux download failure | 2026-12-24 | DtDEncryption |
 | [#2058](https://github.com/quickemu-project/quickemu/issues/2058) | Vgpu inside qemu vms support in one quickemu command | 2026-12-21 | osevan |
 | [#2046](https://github.com/quickemu-project/quickemu/issues/2046) | Add LiberNT (free NT operating system) to quickget | 2026-12-18 | ackalker |
