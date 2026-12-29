@@ -3095,13 +3095,7 @@ readonly LAUNCHER=$(basename "${0}")
 readonly DISK_MIN_SIZE=$((197632 * 8))
 readonly VERSION="4.9.10"
 
-<<<<<<< quickemu
-<<<<<<< quickemu
 # Check for qemu-img early; the guest QEMU binary depends on the VM config.
-=======
->>>>>>> /tmp/tmp.mdL7SxF9X7/quickemu
-=======
->>>>>>> /tmp/tmp.fZLc9OMVpI/quickemu
 ARCH_HOST=$(uname -m)
 QEMU_IMG=$(command -v qemu-img)
 if [ ! -x "${QEMU_IMG}" ]; then
