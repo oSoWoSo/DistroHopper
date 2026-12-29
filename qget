@@ -1078,7 +1078,7 @@ function create_vm() {
 				extract_ || return $?
 			fi
 			make_vm_config "${ISO}"
-			table_write ./TODO/all
+			table_write ./TODO/downloads
 			return 0
 		else
 			echo "WARNING: Magnet download failed, falling back to HTTP..." >&2
@@ -1152,7 +1152,7 @@ function create_vm() {
 		extract_ || return $?
 	fi
 	make_vm_config "${ISO}"
-	table_write ./TODO/all
+	table_write ./TODO/downloads
 }
 
 function create_config() {

@@ -234,7 +234,13 @@ If you are running from the checkout without installing, use `./qget` and
 ./generate --parallel  # every distro, in parallel
 ./generate <os>        # just one distro
 ./generate --test <os> # check the image URLs for one distro
+./generate --test -p   # check every distro and rebuild TODO/all
 ```
+
+`TODO/all` is an aligned snapshot of the URL checks. A single-distro check
+updates that distro's results and keeps the other cached results. `SKIP` means
+there was no URL to check, or no check results are available yet. Running
+without `--test` refreshes metadata without changing the report.
 
 Or unattended:
 

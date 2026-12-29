@@ -1140,7 +1140,7 @@ table_add_row() {
 table_write() {
 	local output="${1:-}"
 	if [ -z "$output" ]; then
-		output="${RESOURCE_DIR:-.}/TODO/all"
+		output="${RESOURCE_DIR:-.}/TODO/downloads"
 	fi
 	local dir
 	dir="$(dirname "$output")"
@@ -1192,12 +1192,13 @@ function _emit_entry() {
 	[[ "${URL}" =~ ^https?://[^[:space:]]+$ ]] && HAS_DOWNLOAD_URL=true
 
 	if [ "${OPERATION}" == "test" ]; then
-		if [[ "${ALLOW_EMPTY}" != true && "${HAS_DOWNLOAD_URL}" != true ]]; then
+		if [[ "${ALLOW_EMPTY}" == true && -z "${URL}" ]]; then
+			STATUS="SKIP"
+		elif [[ "${HAS_DOWNLOAD_URL}" != true ]]; then
 			STATUS="FAIL"
 		else
 			STATUS=$(web_check "${URL}" && echo "PASS" || echo "FAIL")
 		fi
-		table_add_row "$OS" "$ARCH" "$RELEASE" "$EDITION" "$URL" "$STATUS"
 	elif [[ "${ALLOW_EMPTY}" != true && "${HAS_DOWNLOAD_URL}" != true ]]; then
 		STATUS="WARN"
 	fi

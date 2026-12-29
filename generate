@@ -84,8 +84,8 @@ function write_output() {
 	fi
 
 	if [ -s "${DAT}" ]; then
-		while IFS=$'\t' read -r _arch _rel _ed _url _st; do
-			[[ "${_st}" == "${_filter}" ]] || continue
+		while IFS=$'	' read -r _arch _rel _ed _url _st; do
+			[[ "${_st}" == "${_filter}" || "${_st}" == SKIP ]] || continue
 			[ -n "${_arch}" ] || continue
 			[[ " ${_all_archs} " == *" ${_arch} "* ]] || _all_archs+=" ${_arch}"
 			[[ " ${_arch_releases[${_arch}]} " == *" ${_rel} "* ]] || _arch_releases[${_arch}]+=" ${_rel}"
@@ -295,7 +295,8 @@ function is_arch_supported() {
 
 function _iterate_os() {
 	# Some arch_ hooks return a narrower list when given a release.
-	local ARCH="" RELEASE="" EDITION=""
+	local ARCH="" RELEASE="" EDITION="" I18N
+	local -a I18NS=()
 	OS="${1}"
 	mkdir -p "${PUBLIC_DIR}"
 	# The previous metadata of this distro is kept until the new one was
@@ -310,7 +311,7 @@ function _iterate_os() {
 	trap 'rm -rf "${_WEB_CACHE_DIR}"; unset _WEB_CACHE_DIR' RETURN
 
 	# Prevent a template-specific entry hook from leaking into the next distro.
-	unset -f get_ releases_ editions_ arch_ config_ extract_ get_entries_
+	unset -f get_ releases_ editions_ arch_ config_ extract_ get_entries_ languages_
 	get_entries_() {
 		_default_get_entries_ "$@"
 	}
@@ -323,41 +324,22 @@ function _iterate_os() {
 		ARCHS="amd64"
 	fi
 
-	# ── Special cases ──────────────────────────────────────────────────
-	# windows*: uses languages_() instead of editions_()/get_().
-	# macos:    get_() calls exit 0 in show mode, can't use in pipeline.
-	# Both need public/ metadata + functions for qget to work at runtime.
-
-	if [[ "${OS}" == "windows"* ]] && [[ $(type -t languages_) == function ]]; then
-		for ARCH in ${ARCHS}; do
-			for RELEASE in $(RELEASE= releases_); do
-				is_arch_supported "${ARCH}" || continue
-				. "${TEMPLATES_DIR}/${OS}"
-				languages_
-				for I18N in "${I18NS[@]}"; do
-					_emit_entry "${OS}" "${ARCH}" "${RELEASE}" "${I18N}" "" "${OPERATION}" "${PUBLIC_DIR}" true
-				done
-			done
-		done
-		return 0
-	fi
-
-	if [[ "${OS}" == "macos" ]]; then
-		for ARCH in ${ARCHS}; do
-			for RELEASE in $(RELEASE= releases_); do
-				is_arch_supported "${ARCH}" || continue
-				. "${TEMPLATES_DIR}/${OS}"
-				_emit_entry "${OS}" "${ARCH}" "${RELEASE}" "" "" "${OPERATION}" "${PUBLIC_DIR}" true
-			done
-		done
-		return 0
-	fi
-
-	# ── General case ──────────────────────────────────────────────────
 	for ARCH in ${ARCHS}; do
 		for RELEASE in $(RELEASE= releases_); do
 			is_arch_supported "${ARCH}" || continue
 			. "${TEMPLATES_DIR}/${OS}"
+			# Windows and macOS resolve their links when qget runs.
+			if [[ "${OS}" == windows* ]] && declare -F languages_ >/dev/null; then
+				languages_
+				for I18N in "${I18NS[@]}"; do
+					_emit_entry "${OS}" "${ARCH}" "${RELEASE}" "${I18N}" "" "${OPERATION}" "${PUBLIC_DIR}" true
+				done
+				continue
+			elif [[ "${OS}" == macos ]]; then
+				_emit_entry "${OS}" "${ARCH}" "${RELEASE}" "" "" "${OPERATION}" "${PUBLIC_DIR}" true
+				continue
+			fi
+
 			# Record the declared releases/editions before probing the ISO
 			# URLs. A release whose ISO is temporarily unreachable must still
 			# be offered — the URL is resolved at download time, not here.
@@ -373,6 +355,9 @@ function _iterate_os() {
 			get_entries_ "${OS}" "${ARCH}" "${RELEASE}" "${OPERATION}" "${PUBLIC_DIR}" "${TEMPLATES_DIR}"
 		done
 	done
+	if [[ "${OPERATION}" == test ]]; then
+		_save_test_rows "${OS}" "${ARCHS}"
+	fi
 }
 
 # Verify a checksum file against a GPG signature.
@@ -625,21 +610,82 @@ function zsync_get() {
 	fi
 }
 
-function _write_todo_from_tmp() {
-	{
-		echo "### $(date '+%Y-%m-%d')"
-		printf "| %-12s | %-6s | %-10s | %-16s | %-40s | %-6s |\n" "OS" "Arch" "Release" "Edition" "URL" "Status"
-		printf "|-------------|------|-----------|------------------|----------------------------------------|--------|\n"
-		awk '
-			NF >= 5 && ($NF == "PASS" || $NF == "FAIL") {
-				os=$1; arch=$2; release=$3; check=$NF; url=$(NF-1)
-				edition=(NF >= 6) ? $4 : ""
-				printf "| %-12s | %-6s | %-10s | %-16s | %-40s | %-6s |\n", os, arch, release, edition, url, check
-			}
-		' "${PUBLIC_DIR}"/tmp_* 2>/dev/null | sort -u
-		echo
-	} >>TODO/all
+# Cache the last checks separately from .dat, which metadata-only runs overwrite.
+function _save_test_rows() {
+	local os="${1}" arches="${2}" results="${PUBLIC_DIR}/tmp_${1}.check"
+	# A dynamic arch_ may return nothing when a mirror is unavailable.
+	if [[ -z "${arches}" ]]; then
+		arches=$(dh_metadata_arches "${os}")
+	fi
+	awk -F '	' -v arches="${arches}" '
+		BEGIN { OFS = FS }
+		NF == 5 && ($5 == "PASS" || $5 == "FAIL" || $5 == "SKIP") {
+			seen[$1] = 1
+			print
+		}
+		END {
+			split(arches, declared, /[[:space:]]+/)
+			for (i in declared)
+				if (declared[i] != "" && !(declared[i] in seen))
+					print declared[i], "-", "-", "-", "SKIP"
+			if (arches == "" && !NR) print "-", "-", "-", "-", "SKIP"
+		}
+	' "${PUBLIC_DIR}/tmp_${os}.dat" >"${results}.new" && mv -f -- "${results}.new" "${results}"
 }
+
+function _test_report_rows() {
+	local template os results arches arch
+	for template in "${TEMPLATES_DIR}"/*; do
+		[[ -f "${template}" ]] || continue
+		os="${template##*/}"
+		results="${PUBLIC_DIR}/tmp_${os}.check"
+		if [[ -s "${results}" ]]; then
+			awk -F '	' -v os="${os}" 'NF == 5 { print os "	" $0 }' "${results}" || return 1
+		else
+			arches=$(dh_metadata_arches "${os}")
+			for arch in ${arches:--}; do
+				printf '%s	%s	-	-	-	SKIP\n' "${os}" "${arch}"
+			done
+		fi
+	done
+}
+
+function _write_test_report() (
+	set -o pipefail
+	local output=TODO/all tmp
+	mkdir -p -- "${output%/*}" || return 1
+	tmp=$(mktemp "${output}.XXXXXX") || return 1
+	trap 'rm -f -- "${tmp}"' EXIT
+	_test_report_rows | LC_ALL=C sort -u | awk -F '	' -v date="$(date '+%Y-%m-%d')" '
+		BEGIN {
+			split("OS	Arch	Release	Edition	URL	Status", header, FS)
+			for (i = 1; i <= 6; i++) width[i] = length(header[i])
+		}
+		NF == 6 {
+			row++
+			for (i = 1; i <= 6; i++) {
+				cell = (i >= 2 && i <= 5 && $i == "-") ? "" : $i
+				gsub(/[|]/, "\\|", cell)
+				cells[row, i] = cell
+				if (length(cell) > width[i]) width[i] = length(cell)
+			}
+		}
+		END {
+			print "### " date "\n"
+			for (i = 1; i <= 6; i++) printf "| %-*s ", width[i], header[i]
+			print "|"
+			for (i = 1; i <= 6; i++) {
+				printf "|"
+				for (j = 0; j < width[i] + 2; j++) printf "-"
+			}
+			print "|"
+			for (r = 1; r <= row; r++) {
+				for (i = 1; i <= 6; i++) printf "| %-*s ", width[i], cells[r, i]
+				print "|"
+			}
+		}
+	' >"${tmp}" && mv -f -- "${tmp}" "${output}"
+)
 
 function show_help() {
 	cat <<EOF
@@ -668,29 +714,18 @@ function _run_one() {
 		echo "ERROR: OS \"${os}\" not found!"
 		exit 1
 	fi
-	_iterate_os "${os}"
+	table_clear
+	_iterate_os "${os}" || return
 	write_output "${os}" || true
-	if [ "${OPERATION}" == "test" ]; then
-		# Skip table_write when running as a parallel worker — parent collects via _write_todo_from_tmp
-		[ -z "${_DH_PARALLEL_WORKER}" ] && table_write ./TODO/all
-	fi
 }
 
 function _run_parallel() {
-	rm -f TODO/all
-	touch TODO/all
-	# Only the scratch files are removed here. The generated metadata of a
-	# distro is replaced by write_output() when that distro was generated
-	# successfully, so a distro whose upstream is unreachable keeps the
-	# metadata it had instead of losing it.
-	find "${PUBLIC_DIR}" -maxdepth 1 -name 'tmp_*' -delete 2>/dev/null
-
 	local max_jobs
 	max_jobs="$(nproc 2>/dev/null || echo 4)"
 	[ "$max_jobs" -lt 1 ] && max_jobs=1
 
-	local test_flag=""
-	[ "${OPERATION}" == "test" ] && test_flag="-t"
+	local -a flags=()
+	[ "${OPERATION}" == "test" ] && flags=(-t)
 
 	# Collect templates list
 	local templates=() t
@@ -723,7 +758,7 @@ function _run_parallel() {
 	local -a worker_os=()
 	local -a worker_status_files=()
 
-	local idx=0 done_count=0
+	local idx=0 done_count=0 failed_count=0
 	while [ "${idx}" -lt "${total}" ] || [ "${#worker_pids[@]}" -gt 0 ]; do
 		# Spawn until pool is full or templates exhausted
 		while [ "${idx}" -lt "${total}" ] && [ "${#worker_pids[@]}" -lt "${max_jobs}" ]; do
@@ -733,13 +768,17 @@ function _run_parallel() {
 			status_file="$(mktemp -t "dh-status-${os_name}-XXXXXX")"
 			# setsid puts each worker in its own process group so the trap can
 			# nuke the whole subtree (curl, sub-shells) by killing -PGID.
-			setsid bash -c "
-				start=\$(date +%s)
+			setsid bash -c '
+				status_file=$1; shift
+				start=$(date +%s)
+				rc=0
+				_DH_PARALLEL_WORKER=1 "$@" >/dev/null 2>&1 || rc=$?
 				status=done
-				'${SCRIPT_DIR}/generate' ${test_flag} '${os_name}' >/dev/null 2>&1 || status=FAIL
-				end=\$(date +%s)
-				printf '%s %ds\n' \"\$status\" \"\$((end - start))\" >'${status_file}'
-			" &
+				if ((rc != 0)); then status=FAIL; fi
+				end=$(date +%s)
+				printf "%s %ds\n" "$status" "$((end - start))" >"$status_file" || exit 1
+				exit "$rc"
+			' _ "${status_file}" "${SCRIPT_DIR}/generate" "${flags[@]}" "${os_name}" &
 			worker_pids+=("$!")
 			worker_os+=("${os_name}")
 			worker_status_files+=("${status_file}")
@@ -754,7 +793,9 @@ function _run_parallel() {
 				_alive_o+=("${worker_os[$i]}")
 				_alive_s+=("${worker_status_files[$i]}")
 			else
-				wait "$p" 2>/dev/null
+				if ! wait "$p" 2>/dev/null; then
+				failed_count=$((failed_count + 1))
+			fi
 				done_count=$((done_count + 1))
 				local _line
 				_line="$(cat "${worker_status_files[$i]}" 2>/dev/null)"
@@ -770,22 +811,25 @@ function _run_parallel() {
 	done
 
 	trap - INT TERM
-	[ "${OPERATION}" == "test" ] && _write_todo_from_tmp
-	printf '\033[0m\033[?47l'
+	if ((failed_count > 0)); then
+		printf 'ERROR: %d generator workers failed.\n' "${failed_count}" >&2
+		return 1
+	fi
+	if [[ "${OPERATION}" == test ]]; then
+		_write_test_report
+	fi
 }
 
 function _run_all() {
-	rm -f TODO/all "${PUBLIC_DIR}"/*
-	touch TODO/all
-
-	for OS_PATH in "$TEMPLATES_DIR"/*; do
-		OS=$(basename "${OS_PATH}")
-		_iterate_os "${OS}"
-		write_output "${OS}" || true
+	local template
+	for template in "${TEMPLATES_DIR}"/*; do
+		[[ -f "${template}" ]] || continue
+		_run_one "${template##*/}" || return
 	done
 
-	[ "${OPERATION}" == "test" ] && _write_todo_from_tmp
-	printf '\033[0m\033[?47l'
+	if [[ "${OPERATION}" == test ]]; then
+		_write_test_report
+	fi
 }
 
 # ---------------------------------------------------------------------------
@@ -816,7 +860,10 @@ case "${1}" in
 '-a' | '--all')      _run_all ;;
 '-h' | '--help')     show_help ;;
 '-v' | '--version')  echo "$generateVersion" ;;
-*)                   _run_one "${1}" ;;
+*)                   _run_one "${1}" || exit $?
+	if [[ "${OPERATION}" == test && -z "${_DH_PARALLEL_WORKER:-}" ]]; then
+		_write_test_report
+	fi ;;
 esac
 
 # vim:tabstop=4:shiftwidth=4:noexpandtab
