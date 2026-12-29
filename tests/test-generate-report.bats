@@ -44,6 +44,7 @@ EOF
 		[[ " $* " == *' --head '* ]] || return 2
 		case "${@: -1}" in
 			'https://example.test/a-really-long-download-url/image.iso?mirror=one|two') return 0 ;;
+			https://example.test/transient-one.iso|https://example.test/transient-one-new.iso|https://example.test/transient-two.iso) return 0 ;;
 			https://example.test/failure.iso) return 22 ;;
 			*) return 2 ;;
 		esac
@@ -235,4 +236,64 @@ PY
 
 @test "overlapping checks for the same OS serialize cache and metadata writes" {
 	concurrent_checks cache
+}
+
+@test "a discovery outage keeps the last successful results and report" {
+	cat >templates/transient <<EOF
+releases_() {
+	[[ -f "${PWD}/available" ]] && echo 1.0
+}
+get_() {
+	echo https://example.test/transient-one.iso
+}
+EOF
+	touch available
+	run "$REPO_ROOT/generate" -t transient
+	[ "$status" -eq 0 ]
+	cp public/tmp_transient.check previous-check
+	cp TODO/all previous-report
+	[ -s previous-check ]
+
+	rm available
+	run "$REPO_ROOT/generate" -t transient
+	[ "$status" -ne 0 ]
+	cmp previous-check public/tmp_transient.check
+	cmp previous-report TODO/all
+}
+
+@test "a failed URL lookup preserves that row while refreshing other rows" {
+	cat >templates/transient <<EOF
+releases_() {
+	echo one two
+}
+get_() {
+	case "\${RELEASE}" in
+		one)
+			if [ -f "${PWD}/new-one" ]; then
+				echo https://example.test/transient-one-new.iso
+			else
+				echo https://example.test/transient-one.iso
+			fi
+			;;
+		two)
+			[[ -f "${PWD}/available-two" ]] && echo https://example.test/transient-two.iso
+			;;
+	esac
+}
+EOF
+	touch available-two
+	run "$REPO_ROOT/generate" -t transient
+	[ "$status" -eq 0 ]
+	grep -F $'https://example.test/transient-one.iso	PASS' public/tmp_transient.check
+	grep -F $'https://example.test/transient-two.iso	PASS' public/tmp_transient.check
+
+	touch new-one
+	rm available-two
+	run "$REPO_ROOT/generate" -t transient
+	[ "$status" -eq 0 ]
+	grep -F $'https://example.test/transient-one-new.iso	PASS' public/tmp_transient.check
+	grep -F $'https://example.test/transient-two.iso	PASS' public/tmp_transient.check
+	! grep -F $'transient-one.iso	PASS' public/tmp_transient.check
+	grep -F 'https://example.test/transient-one-new.iso' TODO/all
+	grep -F 'https://example.test/transient-two.iso' TODO/all
 }

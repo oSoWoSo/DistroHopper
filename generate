@@ -621,24 +621,48 @@ function zsync_get() {
 # Cache the last checks separately from .dat, which metadata-only runs overwrite.
 function _save_test_rows() {
 	local os="${1}" arches="${2}" results="${PUBLIC_DIR}/tmp_${1}.check"
+	local dat="${PUBLIC_DIR}/tmp_${1}.dat"
+	# Discovery can fail transiently (e.g. an upstream API outage). Do not
+	# replace the last successful checks with empty placeholders.
+	if ! awk -F '	' 'NF == 5 && $4 != "-" && $4 != "" { found = 1 } END { exit !found }' "${dat}"; then
+		if [ -s "${results}" ] && awk -F '	' 'NF == 5 && $4 != "-" && $4 != "" { found = 1 } END { exit !found }' "${results}"; then
+			printf 'WARNING: %s produced no downloadable URLs; keeping previous results\n' "${os}" >&2
+			return 1
+		fi
+	fi
 	# A dynamic arch_ may return nothing when a mirror is unavailable.
 	if [[ -z "${arches}" ]]; then
 		arches=$(dh_metadata_arches "${os}")
 	fi
-	awk -F '	' -v arches="${arches}" '
-		BEGIN { OFS = FS }
+	awk -F '	' -v arches="${arches}" -v previous="${results}" '
+		BEGIN {
+			OFS = FS
+			if (previous != "") {
+				while ((getline line < previous) > 0) {
+					split(line, old, FS)
+					if (length(old) == 5 && old[4] != "-" && old[4] != "")
+						saved[old[1] FS old[2] FS old[3]] = line
+				}
+				close(previous)
+			}
+		}
 		NF == 5 && ($5 == "PASS" || $5 == "FAIL" || $5 == "SKIP") {
-			seen[$1] = 1
-			print
+			key = $1 FS $2 FS $3
+			seen_arch[$1] = 1
+			if (($4 == "-" || $4 == "") && (key in saved)) {
+				print saved[key]
+			} else {
+				print
+			}
 		}
 		END {
 			split(arches, declared, /[[:space:]]+/)
 			for (i in declared)
-				if (declared[i] != "" && !(declared[i] in seen))
+				if (declared[i] != "" && !(declared[i] in seen_arch))
 					print declared[i], "-", "-", "-", "SKIP"
 			if (arches == "" && !NR) print "-", "-", "-", "-", "SKIP"
 		}
-	' "${PUBLIC_DIR}/tmp_${os}.dat" >"${results}.new" && mv -f -- "${results}.new" "${results}"
+	' "${dat}" >"${results}.new" && mv -f -- "${results}.new" "${results}"
 }
 
 function _test_report_rows() {
