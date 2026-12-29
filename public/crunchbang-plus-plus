@@ -21,15 +21,28 @@ RELEASES="9.0 12.0 11.2 10.1"
 QEMU_ARCH="amd64"
 
 releases_() {
-	#shellcheck disable=SC2046,SC2005
-	web_pipe "https://api.github.com/repos/CBPP/cbpp/releases" | grep 'download_url' | cut -d'-' -f2 | grep '^[0-9]' | sort -gru
+	web_pipe "https://api.github.com/repos/CBPP/cbpp/releases" |
+		jq -r '
+			.[] | select(.draft != true)
+			| select(.tag_name | test("^v[0-9]+(\\.[0-9]+)*$"))
+			| .assets[]?.name
+		' |
+		sed -nE 's/^cbpp-([0-9]+(\.[0-9]+)*)-amd64-[0-9]+\.iso$/\1/p' |
+		sort -Vru
 }
 
 get_() {
-	local HASH=""
-	local ISO=""
-	ISO=$(web_pipe "https://api.github.com/repos/CBPP/cbpp/releases" | grep 'download_url' | grep amd64 | grep "${RELEASE}" | cut -d'"' -f4)
-	echo "${ISO} ${HASH}"
+	local ISO
+	ISO=$(web_pipe "https://api.github.com/repos/CBPP/cbpp/releases" |
+		jq -r --arg rel "${RELEASE}" '
+			.[] | select(.draft != true)
+			| select(.tag_name | test("^v[0-9]+(\\.[0-9]+)*$"))
+			| .assets[]?
+			| select(.name | startswith("cbpp-" + $rel + "-amd64-") and endswith(".iso"))
+			| .browser_download_url
+		' | head -n 1)
+	[ -n "${ISO}" ] || return 1
+	echo "${ISO} "
 }
 
 config_() {
