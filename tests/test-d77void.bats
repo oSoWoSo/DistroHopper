@@ -39,11 +39,22 @@ teardown() {
 		}
 		source "$1/templates/d77void"
 		releases_
-		arch_
 		editions_
 	' _ "$REPO_ROOT"
 	[ "$status" -eq 0 ]
-	[ "$output" = $'latest\namd64\nfluxbox\nhypr-dms\nniri-noctalia' ]
+	[ "$output" = $'latest\nfluxbox\nhypr-dms\nniri-noctalia' ]
+}
+
+@test "d77void metadata includes the default amd64 build when no arch_ hook is declared" {
+	run env PUBLIC_DIR="$BATS_TEST_TMPDIR" bash -c '
+		_DH_SKIP_MAIN=1
+		source "${1}/generate"
+		web_pipe() { cat "$D77_FEED"; }
+		OS=d77void ARCH="" RELEASE= OPERATION=generate
+		_iterate_os d77void
+		awk -F "	" "\$1 == \"amd64\" && \$2 == \"latest\" && \$5 == \"OK\" {found=1} END {exit !found}" "$PUBLIC_DIR/tmp_d77void.dat"
+	' _ "$REPO_ROOT"
+	[ "$status" -eq 0 ]
 }
 
 @test "d77void selects the newest exact edition and its matching checksum" {
