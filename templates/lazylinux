@@ -11,7 +11,6 @@ CREDENTIALS="anon:voidlinux,root:voidlinux"
 GPG="https://sourceforge.net/projects/lazylinux/files/iso/sha256sum.txt.asc"
 RSS="https://sourceforge.net/projects/lazylinux/rss?path=/iso"
 DW=""
-MAGNET="magnet:?xt=urn:btih:QRWQ6SFARQBGXLPE4RUDCMTQFEFZ6BMM&dn=lazylinux-live-x86_64-6.19.10_1-20260326.iso&xl=5728149504&tr.1=udp%3A%2F%2Ffosstorrents.com%3A6969%2Fannounce&tr.2=udp%3A%2F%2Ffosstorrents.com%3A6969%2Fannounce&tr.3=http%3A%2F%2Ffosstorrents.com%3A6969%2Fannounce&tr.4=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr.5=http%3A%2F%2Fthetracker.org%3A80%2Fannounce"
 CHAT="https://matrix.to/#/#lazylinux-support:matrix.org"
 
 function releases_() {
@@ -19,23 +18,24 @@ function releases_() {
 }
 
 function editions_() {
-	web_pipe "${RSS}" \
-		| grep -oP 'lazylinux-live-x86_64-[0-9]{8}-\K[^/]+(?=\.iso)' \
+	web_pipe "${RSS}" --fail \
+		| grep -oP 'lazylinux-\K[^/]+(?=-x86_64-[0-9]{8}\.iso)' \
 		| sort -u
 }
 
 function get_() {
-	local RSS_ISO
-	RSS_ISO=$(web_pipe "${RSS}" \
-		| grep -oP "iso/[^<]*lazylinux-live-x86_64-[0-9]{8}-${EDITION}\\.iso" \
-		| head -1)
+	local RSS_ISO ISO URL HASH
+	RSS_ISO=$(web_pipe "${RSS}" --fail \
+		| grep -oE "iso/lazylinux-${EDITION}-x86_64-[0-9]{8}\.iso" \
+		| sort | tail -n 1)
 	[ -n "${RSS_ISO}" ] || return 1
 
-	local ISO="${RSS_ISO##*/}"
-	local URL="https://sourceforge.net/projects/lazylinux/files/${RSS_ISO%/*}"
-	local HASH
-	HASH=$(web_pipe "${URL}/sha256sum.txt" | grep -F "${ISO}" | awk 'NR==1 {print $1}')
-	echo "${URL}/${ISO} ${HASH}"
+	ISO="${RSS_ISO##*/}"
+	URL="https://downloads.sourceforge.net/project/lazylinux/iso/${ISO}"
+	HASH=$(web_pipe "https://downloads.sourceforge.net/project/lazylinux/iso/sha256sum.txt" --fail \
+		| awk -v iso="${ISO}" 'length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	[ -n "${HASH}" ] || return 1
+	printf '%s %s\n' "${URL}" "${HASH}"
 }
 
 # 🔐 Verify LazyLinux ISO
