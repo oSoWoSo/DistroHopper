@@ -218,7 +218,9 @@ for file in ${VENDORED_FILES}; do
                 echo "3-way merged ${file} (clean)"
                 break
             fi
-        elif [ "${rc}" -eq 1 ]; then
+        elif [ "${rc}" -ge 1 ] && [ "${rc}" -lt 128 ]; then
+            # git merge-file exits with the number of conflicting hunks
+            # (capped at 127); a negative error code surfaces as 128+n.
             mv "${TMP}/${file}.merged" "${file}"
             apply_vendored_mode "${file}"
             CONFLICTED+=("${file}")

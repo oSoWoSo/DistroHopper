@@ -104,3 +104,30 @@ C2" ]
 A1
 A2" ]
 }
+
+@test "multi-hunk conflicts are reported as conflicts, not a merge-file error" {
+        # Upstream rewrites two well-separated regions of quickemu, so
+        # git merge-file exits with the conflict count (2), not 1.
+        (
+                cd "$TEST_DIR/upstream-work"
+                printf 'U1\nB2\nB3\nB4\nB5\nB6\nB7\nB8\nB9\nU10\nB11\nB12\n' > quickemu
+                git add quickemu
+                git commit --quiet -m "upstream multi-hunk change"
+                git push --quiet origin master
+        )
+        # Local copy patches the same two regions on top of the baseline.
+        printf 'B1\nB2\nB3\nB4\nB5\nB6\nB7\nB8\nB9\nB10\nB11\nB12\n' > "$TEST_DIR/app/upstream/baseline/quickemu"
+        printf 'L1\nB2\nB3\nB4\nB5\nB6\nB7\nB8\nB9\nL10\nB11\nB12\n' > "$TEST_DIR/app/quickemu"
+        git -C "$TEST_DIR/app" add -A
+        git -C "$TEST_DIR/app" commit --quiet -m "local quickemu patches"
+
+        run env UPSTREAM_STATE_FILE="$STATE_FILE" bash "$TEST_DIR/app/scripts/sync-upstream.sh"
+        [ "$status" -eq 0 ]
+        [[ "$output" == *"CONFLICT in quickemu"* ]]
+        [[ "$output" != *"merge-file failed"* ]]
+        # Conflict markers are left in the working copy for the PR.
+        grep -q '^<<<<<<<' "$TEST_DIR/app/quickemu"
+        grep -q '^>>>>>>>' "$TEST_DIR/app/quickemu"
+        run grep '^CONFLICTS=1$' "$STATE_FILE"
+        [ "$status" -eq 0 ]
+}
