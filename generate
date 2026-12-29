@@ -279,20 +279,23 @@ STATIC
 }
 
 function is_arch_supported() {
-	local OS="${1}"
-	local CHECK_ARCH="${2}"
-	local SUPPORTED=""
+	local check_arch="${1}" supported arch
 
 	if [[ $(type -t "arch_") == function ]]; then
-		SUPPORTED=$(arch_)
+		supported=$(arch_)
 	else
-		SUPPORTED="amd64"
+		supported="amd64"
 	fi
 
-	[[ " ${SUPPORTED} " == *" ${CHECK_ARCH} "* ]]
+	for arch in ${supported}; do
+		[[ "${arch}" == "${check_arch}" ]] && return 0
+	done
+	return 1
 }
 
 function _iterate_os() {
+	# Some arch_ hooks return a narrower list when given a release.
+	local ARCH="" RELEASE="" EDITION=""
 	OS="${1}"
 	mkdir -p "${PUBLIC_DIR}"
 	# The previous metadata of this distro is kept until the new one was
@@ -327,7 +330,8 @@ function _iterate_os() {
 
 	if [[ "${OS}" == "windows"* ]] && [[ $(type -t languages_) == function ]]; then
 		for ARCH in ${ARCHS}; do
-			for RELEASE in $(releases_); do
+			for RELEASE in $(RELEASE= releases_); do
+				is_arch_supported "${ARCH}" || continue
 				. "${TEMPLATES_DIR}/${OS}"
 				languages_
 				for I18N in "${I18NS[@]}"; do
@@ -340,7 +344,8 @@ function _iterate_os() {
 
 	if [[ "${OS}" == "macos" ]]; then
 		for ARCH in ${ARCHS}; do
-			for RELEASE in $(releases_); do
+			for RELEASE in $(RELEASE= releases_); do
+				is_arch_supported "${ARCH}" || continue
 				. "${TEMPLATES_DIR}/${OS}"
 				_emit_entry "${OS}" "${ARCH}" "${RELEASE}" "" "" "${OPERATION}" "${PUBLIC_DIR}" true
 			done
@@ -348,9 +353,10 @@ function _iterate_os() {
 		return 0
 	fi
 
-	# ── General case ───────────────────────────────────────────────────
+	# ── General case ──────────────────────────────────────────────────
 	for ARCH in ${ARCHS}; do
-		for RELEASE in $(releases_); do
+		for RELEASE in $(RELEASE= releases_); do
+			is_arch_supported "${ARCH}" || continue
 			. "${TEMPLATES_DIR}/${OS}"
 			# Record the declared releases/editions before probing the ISO
 			# URLs. A release whose ISO is temporarily unreachable must still

@@ -23,7 +23,7 @@ function editions_() {
 	esac
 }
 
-function archs_() {
+function arch_() {
 	echo amd64 arm64
 }
 

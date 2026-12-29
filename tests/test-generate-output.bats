@@ -125,3 +125,45 @@ EOF
 	' _ "${REPO_ROOT}" "${TEST_DIR}"
 	[ "${status}" -eq 0 ]
 }
+
+@test "sequential generation discovers architectures without inheriting a release" {
+	cat >"${TEST_DIR}/templates/aa-old" <<'EOF'
+releases_() {
+	echo old
+}
+get_() {
+	echo https://example.test/old.iso
+}
+EOF
+	cat >"${TEST_DIR}/templates/zz-scoped" <<'EOF'
+arch_() {
+	case "$RELEASE" in
+		''|new) printf 'amd64\narm64\n' ;;
+		*) echo amd64 ;;
+	esac
+}
+releases_() {
+	echo old new
+}
+get_() {
+	echo "https://example.test/${RELEASE}-${ARCH}.iso"
+}
+EOF
+	cd "$TEST_DIR"
+	mkdir TODO
+	run env PUBLIC_DIR="$TEST_DIR/public" TEMPLATES_DIR="$TEST_DIR/templates" "$REPO_ROOT/generate" -a
+	[ "$status" -eq 0 ]
+	grep -Fx 'QEMU_ARCH="amd64 arm64"' public/zz-scoped
+	grep -Fx 'RELEASES_arm64="new"' public/zz-scoped
+}
+
+@test "Rhino Linux generates metadata for its ARM64 images too" {
+	ln -s "$REPO_ROOT/templates/rhino-linux" "$TEST_DIR/templates/rhino-linux"
+	# Rhino's only network operation in show mode is fetching the checksum.
+	curl() { return 22; }
+	export -f curl
+	run env PUBLIC_DIR="$TEST_DIR/public" TEMPLATES_DIR="$TEST_DIR/templates" "$REPO_ROOT/generate" rhino-linux
+	[ "$status" -eq 0 ]
+	grep -Fx 'QEMU_ARCH="amd64 arm64"' "$TEST_DIR/public/rhino-linux"
+	grep -F 'Rhino-Linux-2026.1-arm64.iso' "$TEST_DIR/public/tmp_rhino-linux.dat"
+}
