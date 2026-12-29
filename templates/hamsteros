@@ -1,0 +1,55 @@
+# Template file for 'hamsteros'
+OSNAME="hamsteros"
+PRETTY="HamsterOS"
+LOGO=""
+ICON="hamsteros.png"
+CATEGORY="Desktop, Old Computers, Live Medium"
+BASEDOF="Independent"
+HOMEPAGE="https://meanhamster.com/products/hamsteros"
+DESCRIPTION="Retro graphical operating system for 386-class PCs, distributed as bootable floppy images (1.44 MB VGA, 720K and 360K CGA)"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+GUEST="freedos"
+IMAGE_TYPE="none"
+
+function releases_() {
+	echo 77.27
+}
+
+function editions_() {
+	echo vga cga-720k cga-360k
+}
+
+function get_() {
+	local image=""
+	[ "${RELEASE}" == "77.27" ] || return 1
+	case "${EDITION}" in
+		vga) image="hamster.img" ;;
+		cga-720k) image="hamster-cga-720k.img" ;;
+		cga-360k) image="hamster-cga-360k.img" ;;
+		*) return 1 ;;
+	esac
+	# The download endpoint requires accepting the free-use agreement, which
+	# is the same query parameter the site's own download button sends.
+	printf '%s %s\n' "https://meanhamster.com/downloads/hamsteros/file/${image}?agree=hamsteros-free-use-v1" ""
+}
+
+function config_() {
+	local image
+	case "${EDITION}" in
+		cga-720k) image="hamster-cga-720k.img" ;;
+		cga-360k) image="hamster-cga-360k.img" ;;
+		*) image="hamster.img" ;;
+	esac
+	echo 'boot="legacy"' >> "${CONF_FILE}"
+	# 32-bit legacy guest: quickemu then runs it under TCG, since HamsterOS
+	# turns the VGA screen black after mode switch under KVM.
+	echo 'arch="i386"' >> "${CONF_FILE}"
+	echo 'ram="32M"' >> "${CONF_FILE}"
+	echo 'disk_size="1G"' >> "${CONF_FILE}"
+	echo "floppy=\"${VM_PATH}/${image}\"" >> "${CONF_FILE}"
+	# quickemu insists on an iso=/img= boot source even when booting a floppy.
+	echo "img=\"${VM_PATH}/${image}\"" >> "${CONF_FILE}"
+}
