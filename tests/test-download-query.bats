@@ -4,8 +4,8 @@ setup() {
 	cd "${BATS_TEST_DIRNAME}/.."
 	TEST_DIR=$(mktemp -d)
 	source lib.sh
-	# Load the real VM creation function without running qget's CLI entry point.
-	source <(awk '/^function create_vm\(\)/ {copy=1} /^function create_config\(\)/ {copy=0} copy' qget)
+	# Load VM creation and its archive check without running qget's CLI.
+	source <(awk '/^function ensure_7z_available\(\)/ {copy=1} /^function create_config\(\)/ {copy=0} copy' qget)
 	VM_PATH="${TEST_DIR}/vm"
 	DOWNLOAD_LOG="${TEST_DIR}/download"
 	CONFIG_LOG="${TEST_DIR}/config"
