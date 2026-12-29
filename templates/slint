@@ -12,18 +12,32 @@ GPG=""
 RSS=""
 DW=""
 
+function _slint_major() {
+	web_pipe "https://slackware.uk/slint/x86_64/" --fail \
+		| grep -oP 'slint-\K[0-9]+(\.[0-9]+)+(?=/)' \
+		| sort -Vr | head -n 1
+}
+
 function releases_() {
-	echo 15.0-10
+	local major
+	major=$(_slint_major) || return 1
+	[ -n "${major}" ] || return 1
+	web_pipe "https://slackware.uk/slint/x86_64/slint-${major}/iso/" --fail \
+		| grep -oE 'slint64-[0-9]+(\.[0-9]+)+-[0-9]+\.iso' \
+		| grep -F "slint64-${major}-" \
+		| sed -E 's/slint64-(.*)\.iso/\1/' \
+		| sort -Vru | paste -sd ' ' -
 }
 
 function get_() {
-	local HASH=""
-	local MAJ_VER=""
 	local ISO="slint64-${RELEASE}.iso"
-	MAJ_VER="$(echo "${RELEASE}" | cut -d'-' -f 1)"
+	local MAJ_VER="${RELEASE%-*}"
 	local URL="https://slackware.uk/slint/x86_64/slint-${MAJ_VER}/iso"
-	HASH=$(web_pipe "${URL}/${ISO}.sha256" | cut -d' ' -f4)
-	echo "${URL}/${ISO}" "${HASH}"
+	local HASH
+	HASH=$(web_pipe "${URL}/${ISO}.sha256" --fail \
+		| awk -v iso="${ISO}" 'length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	[ -n "${HASH}" ] || return 1
+	printf '%s %s\n' "${URL}/${ISO}" "${HASH}"
 }
 
 function config_() {
