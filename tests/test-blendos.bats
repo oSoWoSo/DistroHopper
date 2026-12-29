@@ -17,7 +17,9 @@ teardown() {
 
 @test "blendOS advertises a rolling amd64 build without obsolete GitHub tags" {
 	[ "$(releases_)" = latest ]
-	[ "$(arch_)" = amd64 ]
+	# A template without an arch_ hook uses the default amd64 build.
+	unset ARCH RELEASE
+	[ "$(get_)" = "${BLENDOS_BUILD_URL}/blendOS.iso?job=build-job ${TEST_SHA}" ]
 }
 
 @test "blendOS resolves the German master ISO and its own SHA256 artifact" {
@@ -59,7 +61,9 @@ teardown() {
 }
 
 @test "generated blendOS metadata passes the real qget check and creates a clean ISO config" {
-	mkdir -p "$TEST_DIR/bin" "$TEST_DIR/public" "$TEST_DIR/TODO"
+	mkdir -p "$TEST_DIR/bin" "$TEST_DIR/public" "$TEST_DIR/home"
+	export HOME="$TEST_DIR/home" XDG_CONFIG_HOME="$TEST_DIR/home/.config"
+	export ISO_DIR='' VMS_DIR="$TEST_DIR" RAMDISK=no RAMDISK_DIR="$TEST_DIR/ramdisk"
 	printf 'test ISO contents\n' > "$TEST_DIR/image.iso"
 	export BLEND_TEST_IMAGE="$TEST_DIR/image.iso"
 	cat > "$TEST_DIR/bin/curl" <<'EOF'
@@ -84,7 +88,9 @@ case "$url" in
 			shift
 		done
 		if [ -n "$out" ] && [ "$out" != /dev/null ]; then
-			cp "$BLEND_TEST_IMAGE" "$out"
+			destination=$(realpath -m -- "$out") || exit 1
+			[[ "$destination" == "${BLEND_TEST_IMAGE%/*}/"* ]] || exit 23
+			cp -- "$BLEND_TEST_IMAGE" "$destination"
 		fi;;
 	*) exit 22;;
 esac
@@ -95,6 +101,7 @@ EOF
 	[ "$status" -eq 0 ]
 	[ -s "$TEST_DIR/public/blendos" ]
 	grep -q '^RELEASES="latest"' "$TEST_DIR/public/blendos"
+	grep -q '^QEMU_ARCH="amd64"$' "$TEST_DIR/public/blendos"
 	run env PATH="$TEST_DIR/bin:$PATH" PUBLIC_DIR="$TEST_DIR/public" \
 		"$REPO_ROOT/qget" --arch amd64 --check blendos
 	[ "$status" -eq 0 ]
