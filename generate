@@ -656,7 +656,8 @@ function _write_test_report() (
 	mkdir -p -- "${output%/*}" || return 1
 	tmp=$(mktemp "${output}.XXXXXX") || return 1
 	trap 'rm -f -- "${tmp}"' EXIT
-	_test_report_rows | LC_ALL=C sort -u | awk -F '	' -v date="$(date '+%Y-%m-%d')" '
+	# Alphabetize the OS key; sort's full-row tie-breaker keeps distinct rows in a fixed order.
+	_test_report_rows | LC_ALL=C sort -t $'	' -k1,1df | uniq | awk -F '	' -v date="$(date '+%Y-%m-%d')" '
 		BEGIN {
 			split("OS	Arch	Release	Edition	URL	Status", header, FS)
 			for (i = 1; i <= 6; i++) width[i] = length(header[i])

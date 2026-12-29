@@ -101,6 +101,19 @@ for row in rows:
 PY
 }
 
+@test "report sorts alphabetically by OS regardless of case, hyphens, or check order" {
+	for os in Zorin-test alpine-tools alpinecraft Alpha alpine; do
+		cp templates/no-releases "templates/$os"
+	done
+	run "$REPO_ROOT/generate" -t Zorin-test
+	[ "$status" -eq 0 ]
+	run "$REPO_ROOT/generate" -t -p
+	[ "$status" -eq 0 ]
+	run awk -F '|' '/^\| / {gsub(/^ +| +$/, "", $2); if (!seen[$2]++) print $2}' TODO/all
+	[ "$status" -eq 0 ]
+	[ "$output" = $'OS\nAlpha\nalpine\nalpinecraft\nalpine-tools\nexample-long-os-name\nfailed\nno-releases\nwindows-fixture\nZorin-test' ]
+}
+
 @test "a single test refreshes only its results and metadata-only generation leaves the report alone" {
 	run "$REPO_ROOT/generate" -t -p
 	[ "$status" -eq 0 ]

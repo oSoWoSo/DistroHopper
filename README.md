@@ -237,7 +237,8 @@ If you are running from the checkout without installing, use `./qget` and
 ./generate --test -p   # check every distro and rebuild TODO/all
 ```
 
-`TODO/all` is an aligned snapshot of the URL checks. A single-distro check
+`TODO/all` is an aligned snapshot of the URL checks, sorted alphabetically by OS.
+A single-distro check
 updates that distro's results and keeps the other cached results. `SKIP` means
 there was no URL to check, or no check results are available yet. Running
 without `--test` refreshes metadata without changing the report.
