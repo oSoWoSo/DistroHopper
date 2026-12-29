@@ -19,9 +19,7 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| biglinux     | amd64  | 2026-10-03 | k618             | https://iso.biglinux.com.br/biglinux_2026-10-03_k618.iso | PASS   |
-| biglinux     | amd64  | 2026-10-03 | k612             | https://iso.biglinux.com.br/biglinux_2026-10-03_k612.iso | PASS   |
-| biglinux     | amd64  | 2026-10-03 | k72              | https://iso.biglinux.com.br/biglinux_2026-10-03_k72.iso | PASS   |
+| biglinux     | amd64  | 2026-12-19 | k73              | https://iso.biglinux.com.br/BigLinux_2026-12-19_k73.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -31,7 +29,7 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| abeiros      | amd64  | latest     |                  | https://sourceforge.net/projects/abeiros/files/20261222/AbeirOS-Plasma-Live-x86_64-musl-6.18.70_1-20261222.iso | PASS   |
+| archcraft    | amd64  | latest     |                  | https://sourceforge.net/projects/archcraft/files/v26.08/archcraft-2026.08.01-x86_64.iso/download | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -41,7 +39,7 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| archcraft    | amd64  | latest     |                  | https://sourceforge.net/projects/archcraft/files/v26.08/archcraft-2026.08.01-x86_64.iso/download | PASS   |
+| abeiros      | amd64  | latest     |                  | https://sourceforge.net/projects/abeiros/files/20261222/AbeirOS-Plasma-Live-x86_64-musl-6.18.70_1-20261222.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -76,27 +74,27 @@
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
+### 2026-12-29
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
 | dietpi       | amd64  | bios       | Bookworm         | https://dietpi.com/downloads/images/DietPi_VM-x86_64-Bookworm_Installer.iso | PASS   |
 | dietpi       | amd64  | bios       | Forky            | https://dietpi.com/downloads/images/DietPi_VM-x86_64-Forky_Installer.iso | PASS   |
 | dietpi       | amd64  | bios       | Trixie           | https://dietpi.com/downloads/images/DietPi_VM-x86_64-Trixie_Installer.iso | PASS   |
 | dietpi       | amd64  | uefi       | Bookworm         | https://dietpi.com/downloads/images/DietPi_VM-UEFI-x86_64-Bookworm_Installer.iso | PASS   |
 | dietpi       | amd64  | uefi       | Forky            | https://dietpi.com/downloads/images/DietPi_VM-UEFI-x86_64-Forky_Installer.iso | PASS   |
+| endeavouros  | amd64  | titan-nova-2026.08.15 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-Nova-2026.08.15.iso | PASS   |
 | dietpi       | amd64  | uefi       | Trixie           | https://dietpi.com/downloads/images/DietPi_VM-UEFI-x86_64-Trixie_Installer.iso | PASS   |
+
+| endeavouros  | amd64  | titan-neo-2026.04.27 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-Neo-2026.04.27.iso | PASS   |
+| endeavouros  | amd64  | titan-2026.03.06 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-2026.03.06.iso | PASS   |
+| endeavouros  | amd64  | mercury-neo-2025.03.19 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Mercury-Neo-2025.03.19.iso | PASS   |
+| endeavouros  | amd64  | mercury-2025.02.08 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Mercury-2025.02.08.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
 | blendos      | amd64  | latest     |                  | https://git.blendos.co/api/v4/projects/32/jobs/artifacts/main/raw/blendOS.iso?job=build-job | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| endeavouros  | amd64  | titan-nova-2026.08.15 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-Nova-2026.08.15.iso | PASS   |
-| endeavouros  | amd64  | titan-neo-2026.04.27 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-Neo-2026.04.27.iso | PASS   |
-| endeavouros  | amd64  | titan-2026.03.06 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Titan-2026.03.06.iso | PASS   |
-| endeavouros  | amd64  | mercury-neo-2025.03.19 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Mercury-Neo-2025.03.19.iso | PASS   |
-| endeavouros  | amd64  | mercury-2025.02.08 |                  | https://mirror.alpix.eu/endeavouros/iso/EndeavourOS_Mercury-2025.02.08.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -107,14 +105,30 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| gentoo-linux | amd64  | latest     | minimal          | https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/install-amd64-minimal-20261227T170109Z.iso | PASS   |
-| gentoo-linux | amd64  | latest     | livegui          | https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/livegui-amd64-20261227T170109Z.iso | PASS   |
+| freedos      | amd64  | 1.3        |                  | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/distributions/1.3/official/FD13-LiveCD.zip | PASS   |
+| freedos      | amd64  | 1.2        |                  | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/distributions/1.2/official/FD12CD.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| freedos      | amd64  | 1.3        |                  | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/distributions/1.3/official/FD13-LiveCD.zip | PASS   |
-| freedos      | amd64  | 1.2        |                  | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/distributions/1.2/official/FD12CD.iso | PASS   |
+| brgv-os      | amd64  | latest     | en_US            | https://sourceforge.net/projects/brgv-os/files/brgv-os/en_US/BRGV-OS_gnome_en_US.UTF-8_Slimbook_EVO_x86_64_23092026_102717.iso | PASS   |
+| brgv-os      | amd64  | latest     | ro_RO            | https://sourceforge.net/projects/brgv-os/files/brgv-os/ro_RO/BRGV-OS_gnome_ro_RO.UTF-8_x86_64_23092026_084031.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| agarimos     | amd64  | latest     | cinnamon         | https://sourceforge.net/projects/agarimos/files/CINNAMON/20261222 | PASS   |
+| agarimos     | amd64  | latest     | gnome            | https://sourceforge.net/projects/agarimos/files/GNOME/20261222 | PASS   |
+| agarimos     | amd64  | latest     | lxqt-xfwm4       | https://sourceforge.net/projects/agarimos/files/LXQT-XFWM4/20261222 | PASS   |
+| agarimos     | amd64  | latest     | mate             | https://sourceforge.net/projects/agarimos/files/MATE/20261222 | PASS   |
+| agarimos     | amd64  | latest     | plasma           | https://sourceforge.net/projects/agarimos/files/PLASMA/20261222 | PASS   |
+| agarimos     | amd64  | latest     | xfce4            | https://sourceforge.net/projects/agarimos/files/XFCE4/20261222 | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| gentoo-linux | amd64  | latest     | minimal          | https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/install-amd64-minimal-20261227T170109Z.iso | PASS   |
+| gentoo-linux | amd64  | latest     | livegui          | https://distfiles.gentoo.org/releases/amd64/autobuilds/20261227T170109Z/livegui-amd64-20261227T170109Z.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -132,23 +146,6 @@
 | devuan-gnu-linux | amd64  | daedalus   | netinstall       | https://files.devuan.org/devuan_daedalus/installer-iso/devuan_daedalus_5.0.1_amd64_netinstall.iso | PASS   |
 | devuan-gnu-linux | amd64  | daedalus   | server           | https://files.devuan.org/devuan_daedalus/installer-iso/devuan_daedalus_5.0.1_amd64_server.iso | PASS   |
 | devuan-gnu-linux | amd64  | jessie     | desktop-live     | https://files.devuan.org/devuan_jessie/desktop-live/devuan_jessie_1.0.0_amd64_desktop-live.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| agarimos     | amd64  | latest     | cinnamon         | https://sourceforge.net/projects/agarimos/files/CINNAMON/20261222 | PASS   |
-| agarimos     | amd64  | latest     | gnome            | https://sourceforge.net/projects/agarimos/files/GNOME/20261222 | PASS   |
-| agarimos     | amd64  | latest     | lxqt-xfwm4       | https://sourceforge.net/projects/agarimos/files/LXQT-XFWM4/20261222 | PASS   |
-| agarimos     | amd64  | latest     | mate             | https://sourceforge.net/projects/agarimos/files/MATE/20261222 | PASS   |
-| agarimos     | amd64  | latest     | plasma           | https://sourceforge.net/projects/agarimos/files/PLASMA/20261222 | PASS   |
-| agarimos     | amd64  | latest     | xfce4            | https://sourceforge.net/projects/agarimos/files/XFCE4/20261222 | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| edubuntu     | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/edubuntu/releases/24.04/release/edubuntu-24.04.5-desktop-amd64.iso | PASS   |
-| edubuntu     | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/edubuntu/releases/26.04/release/edubuntu-26.04.1-desktop-amd64.iso | PASS   |
-| edubuntu     | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/edubuntu/releases/26.10/release/edubuntu-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -178,11 +175,6 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| gobolinux    | amd64  | 017.01     |                  | https://gobolinux.neonsys.org/017.01-ISO/GoboLinux-017.01-x86_64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
 | guix         | amd64  | 1.5.0      |                  | https://ftp.gnu.org/gnu/guix/guix-system-install-1.5.0.x86_64-linux.iso | PASS   |
 | guix         | amd64  | 1.4.0      |                  | https://ftp.gnu.org/gnu/guix/guix-system-install-1.4.0.x86_64-linux.iso | PASS   |
 | guix         | amd64  | 1.3.0      |                  | https://ftp.gnu.org/gnu/guix/guix-system-install-1.3.0.x86_64-linux.iso | PASS   |
@@ -190,19 +182,13 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| brgv-os      | amd64  | latest     | en_US            | https://sourceforge.net/projects/brgv-os/files/brgv-os/en_US/BRGV-OS_gnome_en_US.UTF-8_Slimbook_EVO_x86_64_23092026_102717.iso | PASS   |
-| brgv-os      | amd64  | latest     | ro_RO            | https://sourceforge.net/projects/brgv-os/files/brgv-os/ro_RO/BRGV-OS_gnome_ro_RO.UTF-8_x86_64_23092026_084031.iso | PASS   |
+| gobolinux    | amd64  | 017.01     |                  | https://gobolinux.neonsys.org/017.01-ISO/GoboLinux-017.01-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
 | chimera-linux | amd64  | latest     | base             | https://repo.chimera-linux.org/live/latest/chimera-linux-x86_64-LIVE-20261103-base.iso | PASS   |
 | chimera-linux | amd64  | latest     | gnome            | https://repo.chimera-linux.org/live/latest/chimera-linux-x86_64-LIVE-20261103-gnome.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| horneroos    | amd64  | latest     |                  | https://apvhgc6x8t0o0dzm.public.blob.vercel-storage.com/iso/horneroos-0.3.0-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -227,12 +213,17 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| linuxtv      | amd64  | latest     |                  | https://github.com/guruswarupa/LinuxTV/releases/download/latest/LinuxTV.iso | PASS   |
+| ghostbsd     | amd64  | 26.1-R15.0p2 | mate             | https://download.ghostbsd.org/releases/amd64/26.1-R15.0p2/GhostBSD-26.1-R15.0p2.iso | PASS   |
+| ghostbsd     | amd64  | 26.1-R15.0p2 | xfce             | https://download.ghostbsd.org/releases/amd64/26.1-R15.0p2/GhostBSD-26.1-R15.0p2-XFCE.iso | PASS   |
+| ghostbsd     | amd64  | 25.02-R14.3p2 | mate             | https://download.ghostbsd.org/releases/amd64/25.02-R14.3p2/GhostBSD-25.02-R14.3p2.iso | PASS   |
+| ghostbsd     | amd64  | 25.02-R14.3p2 | xfce             | https://download.ghostbsd.org/releases/amd64/25.02-R14.3p2/GhostBSD-25.02-R14.3p2-XFCE.iso | PASS   |
+| ghostbsd     | amd64  | 25.01-R14.2p1 | mate             | https://download.ghostbsd.org/releases/amd64/25.01-R14.2p1/GhostBSD-25.01-R14.2p1.iso | PASS   |
+| ghostbsd     | amd64  | 25.01-R14.2p1 | xfce             | https://download.ghostbsd.org/releases/amd64/25.01-R14.2p1/GhostBSD-25.01-R14.2p1-XFCE.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| lmde         | amd64  | 7          | cinnamon         | https://pub.linuxmint.io/debian/lmde-7-cinnamon-64bit.iso | PASS   |
+| linuxtv      | amd64  | latest     |                  | https://github.com/guruswarupa/LinuxTV/releases/download/latest/LinuxTV.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -255,44 +246,7 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| macos        | amd64  | sonoma     |                  |                                          | FAIL   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ghostbsd     | amd64  | 26.1-R15.0p2 | mate             | https://download.ghostbsd.org/releases/amd64/26.1-R15.0p2/GhostBSD-26.1-R15.0p2.iso | PASS   |
-| ghostbsd     | amd64  | 26.1-R15.0p2 | xfce             | https://download.ghostbsd.org/releases/amd64/26.1-R15.0p2/GhostBSD-26.1-R15.0p2-XFCE.iso | PASS   |
-| ghostbsd     | amd64  | 25.02-R14.3p2 | mate             | https://download.ghostbsd.org/releases/amd64/25.02-R14.3p2/GhostBSD-25.02-R14.3p2.iso | PASS   |
-| ghostbsd     | amd64  | 25.02-R14.3p2 | xfce             | https://download.ghostbsd.org/releases/amd64/25.02-R14.3p2/GhostBSD-25.02-R14.3p2-XFCE.iso | PASS   |
-| ghostbsd     | amd64  | 25.01-R14.2p1 | mate             | https://download.ghostbsd.org/releases/amd64/25.01-R14.2p1/GhostBSD-25.01-R14.2p1.iso | PASS   |
-| ghostbsd     | amd64  | 25.01-R14.2p1 | xfce             | https://download.ghostbsd.org/releases/amd64/25.01-R14.2p1/GhostBSD-25.01-R14.2p1-XFCE.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| kde-neon     | amd64  | user       | bigscreen        | https://files.kde.org/neon/images/bigscreen/user/current/neon-user-big-20261025-0729.iso | PASS   |
-| kde-neon     | amd64  | user       | desktop          | https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.iso | PASS   |
-| kde-neon     | amd64  | user       | ko               | https://files.kde.org/neon/images/ko/user/current/neon-user-ko-20261025-1123.iso | PASS   |
-| kde-neon     | amd64  | user       | mobile           | https://files.kde.org/neon/images/mobile/user/current/neon-user-mobile-20261025-0728.iso | PASS   |
-| kde-neon     | amd64  | testing    | bigscreen        | https://files.kde.org/neon/images/bigscreen/testing/current/neon-testing-big-20261025-1903.iso | PASS   |
-| kde-neon     | amd64  | testing    | desktop          | https://files.kde.org/neon/images/desktop/testing/current/neon-testing-desk-20261025-0443.iso | PASS   |
-| kde-neon     | amd64  | testing    | ko               | https://files.kde.org/neon/images/ko/testing/current/neon-testing-ko-20261025-1208.iso | PASS   |
-| kde-neon     | amd64  | testing    | mobile           | https://files.kde.org/neon/images/mobile/testing/current/neon-testing-mobile-20261025-1543.iso | PASS   |
-| kde-neon     | amd64  | unstable   | bigscreen        | https://files.kde.org/neon/images/bigscreen/unstable/current/neon-unstable-big-20261024-1320.iso | PASS   |
-| kde-neon     | amd64  | unstable   | desktop          | https://files.kde.org/neon/images/desktop/unstable/current/neon-unstable-desk-20261024-2158.iso | PASS   |
-| kde-neon     | amd64  | unstable   | dev              | https://files.kde.org/neon/images/dev/unstable/current/neon-unstable-dev-20260831-1139.iso | PASS   |
-| kde-neon     | amd64  | unstable   | ko               | https://files.kde.org/neon/images/ko/unstable/current/neon-unstable-ko-20261024-0354.iso | PASS   |
-| kde-neon     | amd64  | unstable   | mobile           | https://files.kde.org/neon/images/mobile/unstable/current/neon-unstable-mobile-20261024-1248.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| haiku        | amd64  | r1beta5    | x86_64           | http://mirror.rit.edu/haiku/r1beta5/haiku-r1beta5-x86_64-anyboot.iso | PASS   |
-| haiku        | amd64  | r1beta5    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta5/haiku-r1beta5-x86_gcc2h-anyboot.iso | PASS   |
-| haiku        | amd64  | r1beta4    | x86_64           | http://mirror.rit.edu/haiku/r1beta4/haiku-r1beta4-x86_64-anyboot.iso | PASS   |
-| haiku        | amd64  | r1beta4    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta4/haiku-r1beta4-x86_gcc2h-anyboot.iso | PASS   |
-| haiku        | amd64  | r1beta3    | x86_64           | http://mirror.rit.edu/haiku/r1beta3/haiku-r1beta3-x86_64-anyboot.iso | PASS   |
-| haiku        | amd64  | r1beta3    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta3/haiku-r1beta3-x86_gcc2h-anyboot.iso | PASS   |
+| lmde         | amd64  | 7          | cinnamon         | https://pub.linuxmint.io/debian/lmde-7-cinnamon-64bit.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -324,7 +278,49 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| mabox        | amd64  | latest     |                  | https://altushost-swe.dl.sourceforge.net/project/mabox-linux/26.11/linux66/mabox-linux-26.11-Istredd-261205-linux66.iso | PASS   |
+| haiku        | amd64  | r1beta5    | x86_64           | http://mirror.rit.edu/haiku/r1beta5/haiku-r1beta5-x86_64-anyboot.iso | PASS   |
+| haiku        | amd64  | r1beta5    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta5/haiku-r1beta5-x86_gcc2h-anyboot.iso | PASS   |
+| haiku        | amd64  | r1beta4    | x86_64           | http://mirror.rit.edu/haiku/r1beta4/haiku-r1beta4-x86_64-anyboot.iso | PASS   |
+| haiku        | amd64  | r1beta4    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta4/haiku-r1beta4-x86_gcc2h-anyboot.iso | PASS   |
+| haiku        | amd64  | r1beta3    | x86_64           | http://mirror.rit.edu/haiku/r1beta3/haiku-r1beta3-x86_64-anyboot.iso | PASS   |
+| haiku        | amd64  | r1beta3    | x86_gcc2h        | http://mirror.rit.edu/haiku/r1beta3/haiku-r1beta3-x86_gcc2h-anyboot.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| kde-neon     | amd64  | user       | bigscreen        | https://files.kde.org/neon/images/bigscreen/user/current/neon-user-big-20261025-0729.iso | PASS   |
+| kde-neon     | amd64  | user       | desktop          | https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.iso | PASS   |
+| kde-neon     | amd64  | user       | ko               | https://files.kde.org/neon/images/ko/user/current/neon-user-ko-20261025-1123.iso | PASS   |
+| kde-neon     | amd64  | user       | mobile           | https://files.kde.org/neon/images/mobile/user/current/neon-user-mobile-20261025-0728.iso | PASS   |
+| kde-neon     | amd64  | testing    | bigscreen        | https://files.kde.org/neon/images/bigscreen/testing/current/neon-testing-big-20261025-1903.iso | PASS   |
+| kde-neon     | amd64  | testing    | desktop          | https://files.kde.org/neon/images/desktop/testing/current/neon-testing-desk-20261025-0443.iso | PASS   |
+| kde-neon     | amd64  | testing    | ko               | https://files.kde.org/neon/images/ko/testing/current/neon-testing-ko-20261025-1208.iso | PASS   |
+| kde-neon     | amd64  | testing    | mobile           | https://files.kde.org/neon/images/mobile/testing/current/neon-testing-mobile-20261025-1543.iso | PASS   |
+| kde-neon     | amd64  | unstable   | bigscreen        | https://files.kde.org/neon/images/bigscreen/unstable/current/neon-unstable-big-20261024-1320.iso | PASS   |
+| kde-neon     | amd64  | unstable   | desktop          | https://files.kde.org/neon/images/desktop/unstable/current/neon-unstable-desk-20261024-2158.iso | PASS   |
+| kde-neon     | amd64  | unstable   | dev              | https://files.kde.org/neon/images/dev/unstable/current/neon-unstable-dev-20260831-1139.iso | PASS   |
+| kde-neon     | amd64  | unstable   | ko               | https://files.kde.org/neon/images/ko/unstable/current/neon-unstable-ko-20261024-0354.iso | PASS   |
+| kde-neon     | amd64  | unstable   | mobile           | https://files.kde.org/neon/images/mobile/unstable/current/neon-unstable-mobile-20261024-1248.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| horneroos    | amd64  | latest     |                  | https://apvhgc6x8t0o0dzm.public.blob.vercel-storage.com/iso/horneroos-0.3.0-x86_64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| macos        | amd64  | sonoma     |                  |                                          | FAIL   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| lazylinux    | amd64  | latest     | xlibre           | https://downloads.sourceforge.net/project/lazylinux/iso/lazylinux-xlibre-x86_64-20261228.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| mabox        | amd64  | latest     |                  | https://altushost-net.dl.sourceforge.net/project/mabox-linux/26.11/linux66/mabox-linux-26.11-Istredd-261205-linux66.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -336,7 +332,9 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| odyssey-linux | amd64  | latest     |                  | https://dl.odysseylinux.org/odyssey-2027-edition-reise-x86_64.iso.torrent | PASS   |
+| edubuntu     | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/edubuntu/releases/24.04/release/edubuntu-24.04.5-desktop-amd64.iso | PASS   |
+| edubuntu     | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/edubuntu/releases/26.04/release/edubuntu-26.04.1-desktop-amd64.iso | PASS   |
+| edubuntu     | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/edubuntu/releases/26.10/release/edubuntu-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -346,36 +344,12 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
+| odyssey-linux | amd64  | latest     |                  | https://dl.odysseylinux.org/odyssey-2027-edition-reise-x86_64.iso.torrent | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
 | omarchy      | amd64  | 4.6.3      |                  | https://iso.omarchy.org/omarchy-4.6.3-x86.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| loc-os       | amd64  | latest     | lxde             | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-LXDE-x86_64.iso | PASS   |
-| loc-os       | amd64  | latest     | xfce             | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-XFCE-x86_64.iso | PASS   |
-| loc-os       | amd64  | latest     | kde              | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-KDE-x86_64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| kubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/16.04/release/kubuntu-16.04.6-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/18.04/release/kubuntu-18.04.5-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/20.04/release/kubuntu-20.04.6-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/22.04/release/kubuntu-22.04.5-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/24.04/release/kubuntu-24.04.5-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/kubuntu-26.04.1-desktop-amd64.iso | PASS   |
-| kubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/kubuntu/releases/26.10/release/kubuntu-26.10-desktop-amd64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| nwg-shell    | amd64  | 2025.07.01 |                  | https://sourceforge.net/projects/nwg-iso/files/nwg-live-2025.07.01-x86_64.iso | PASS   |
-| nwg-shell    | amd64  | 2025.06.08 |                  | https://sourceforge.net/projects/nwg-iso/files/nwg-live-2025.06.08-x86_64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| pantherx-os  | amd64  | latest     |                  | https://temp.pantherx.org/lpd9319cq838pzkzxil1f7yfsw63zpbc-image.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -393,13 +367,27 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| lubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/16.04/release/lubuntu-16.04.6-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/18.04/release/lubuntu-18.04.5-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/20.04/release/lubuntu-20.04.5-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/22.04/release/lubuntu-22.04.5-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/24.04/release/lubuntu-24.04.5-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/26.04/release/lubuntu-26.04.1-desktop-amd64.iso | PASS   |
-| lubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/lubuntu/releases/26.10/release/lubuntu-26.10-desktop-amd64.iso | PASS   |
+| loc-os       | amd64  | latest     | lxde             | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-LXDE-x86_64.iso | PASS   |
+| loc-os       | amd64  | latest     | xfce             | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-XFCE-x86_64.iso | PASS   |
+| loc-os       | amd64  | latest     | kde              | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-KDE-x86_64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| nwg-shell    | amd64  | 2025.07.01 |                  | https://sourceforge.net/projects/nwg-iso/files/nwg-live-2025.07.01-x86_64.iso | PASS   |
+| nwg-shell    | amd64  | 2025.06.08 |                  | https://sourceforge.net/projects/nwg-iso/files/nwg-live-2025.06.08-x86_64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| pantherx-os  | amd64  | latest     |                  | https://temp.pantherx.org/lpd9319cq838pzkzxil1f7yfsw63zpbc-image.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| nateli-linux | amd64  | 0.3        |                  | https://downloads.sourceforge.net/project/nateli/0.3/nateli-0.3-x86_64.iso | PASS   |
+| nateli-linux | amd64  | 0.2.3      |                  | https://downloads.sourceforge.net/project/nateli/0.2.3/nateli-0.2.3-x86_64.iso | PASS   |
+| nateli-linux | amd64  | 0.2        |                  | https://downloads.sourceforge.net/project/nateli/0.2/nateli-0.2-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -415,19 +403,6 @@
 | noid-linux   | amd64  | latest     | kde              | https://sourceforge.net/projects/noid-linux/files/noid-live-weekly-20261225/noid-live-x86_64-20261225-kde-runit.iso | PASS   |
 | noid-linux   | amd64  | latest     | gnome            | https://sourceforge.net/projects/noid-linux/files/noid-live-weekly-20261225/noid-live-x86_64-20261225-gnome-runit.iso | PASS   |
 | noid-linux   | amd64  | latest     | xfce             | https://sourceforge.net/projects/noid-linux/files/noid-live-weekly-20261225/noid-live-x86_64-20261225-xfce-runit.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| opensuse     | amd64  | tumbleweed |                  | https://download.opensuse.org/tumbleweed/iso/openSUSE-Tumbleweed-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | microos    |                  | https://download.opensuse.org/tumbleweed/iso/openSUSE-MicroOS-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.6       |                  | https://download.opensuse.org/distribution/leap/15.6/iso/openSUSE-Leap-15.6-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.5       |                  | https://download.opensuse.org/distribution/leap/15.5/iso/openSUSE-Leap-15.5-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.4       |                  | https://download.opensuse.org/distribution/leap/15.4/iso/openSUSE-Leap-15.4-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.3       |                  | https://download.opensuse.org/distribution/leap/15.3/iso/openSUSE-Leap-15.3-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.2       |                  | https://download.opensuse.org/distribution/leap/15.2/iso/openSUSE-Leap-15.2-DVD-x86_64-Current.iso | PASS   |
-| opensuse     | amd64  | 15.1       |                  | https://download.opensuse.org/distribution/leap/15.1/iso/openSUSE-Leap-15.1-DVD-x86_64.iso | PASS   |
-| opensuse     | amd64  | 15.0       |                  | https://download.opensuse.org/distribution/leap/15.0/iso/openSUSE-Leap-15.0-DVD-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -449,24 +424,42 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| nateli-linux | amd64  | 0.3        |                  | https://downloads.sourceforge.net/project/nateli/0.3/nateli-0.3-x86_64.iso | PASS   |
-| nateli-linux | amd64  | 0.2.3      |                  | https://downloads.sourceforge.net/project/nateli/0.2.3/nateli-0.2.3-x86_64.iso | PASS   |
-| nateli-linux | amd64  | 0.2        |                  | https://downloads.sourceforge.net/project/nateli/0.2/nateli-0.2-x86_64.iso | PASS   |
+| netbsd       | amd64  | 11.1       |                  | https://cdn.netbsd.org/pub/NetBSD/images/11.1/NetBSD-11.1-amd64.iso | PASS   |
+| netbsd       | amd64  | 11.0       |                  | https://cdn.netbsd.org/pub/NetBSD/images/11.0/NetBSD-11.0-amd64.iso | PASS   |
+| netbsd       | amd64  | 10.2       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.2/NetBSD-10.2-amd64.iso | PASS   |
+| netbsd       | amd64  | 10.1       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.1/NetBSD-10.1-amd64.iso | PASS   |
+| netbsd       | amd64  | 10.0       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.0/NetBSD-10.0-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.5        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.5/NetBSD-9.5-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.4        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.4/NetBSD-9.4-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.3        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.3/NetBSD-9.3-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.2        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.2/NetBSD-9.2-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.1        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.1/NetBSD-9.1-amd64.iso | PASS   |
+| netbsd       | amd64  | 9.0        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.0/NetBSD-9.0-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| reactos      | amd64  | latest     |                  | https://sf-eu-introserv-3.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-i386.zip?viasf=1&fid=72e272d45031487d&e=1798599733&st=mImMpKIu03MDFuTk9WnNGw | PASS   |
+| opensuse     | amd64  | tumbleweed |                  | https://download.opensuse.org/tumbleweed/iso/openSUSE-Tumbleweed-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | microos    |                  | https://download.opensuse.org/tumbleweed/iso/openSUSE-MicroOS-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.6       |                  | https://download.opensuse.org/distribution/leap/15.6/iso/openSUSE-Leap-15.6-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.5       |                  | https://download.opensuse.org/distribution/leap/15.5/iso/openSUSE-Leap-15.5-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.4       |                  | https://download.opensuse.org/distribution/leap/15.4/iso/openSUSE-Leap-15.4-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.3       |                  | https://download.opensuse.org/distribution/leap/15.3/iso/openSUSE-Leap-15.3-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.2       |                  | https://download.opensuse.org/distribution/leap/15.2/iso/openSUSE-Leap-15.2-DVD-x86_64-Current.iso | PASS   |
+| opensuse     | amd64  | 15.1       |                  | https://download.opensuse.org/distribution/leap/15.1/iso/openSUSE-Leap-15.1-DVD-x86_64.iso | PASS   |
+| opensuse     | amd64  | 15.0       |                  | https://download.opensuse.org/distribution/leap/15.0/iso/openSUSE-Leap-15.0-DVD-x86_64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| nixos        | amd64  | unstable   | minimal          | https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso | PASS   |
+| nixos        | amd64  | 26.05      | minimal          | https://channels.nixos.org/nixos-26.05/latest-nixos-minimal-x86_64-linux.iso | PASS   |
+| nixos        | amd64  | 25.05      | minimal          | https://channels.nixos.org/nixos-25.05/latest-nixos-minimal-x86_64-linux.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
 | pepvoid      | amd64  | current    | loaded           | https://peppermintos.org/PepVoid/        | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| rebornos     | amd64  | latest     |                  | https://cdn.soulharsh007.dev/RebornOS-ISO/rebornos_iso-2026.01.22-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -481,13 +474,6 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| nixos        | amd64  | unstable   | minimal          | https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso | PASS   |
-| nixos        | amd64  | 26.05      | minimal          | https://channels.nixos.org/nixos-26.05/latest-nixos-minimal-x86_64-linux.iso | PASS   |
-| nixos        | amd64  | 25.05      | minimal          | https://channels.nixos.org/nixos-25.05/latest-nixos-minimal-x86_64-linux.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
 | raspberry-pi-os | arm64  | 2026-12-24 |                  | https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.img.xz | PASS   |
 | raspberry-pi-os | arm64  | 2026-12-22 |                  | https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-22/2026-12-22-raspios-trixie-arm64-lite.img.xz | PASS   |
 | raspberry-pi-os | arm64  | 2026-12-18 |                  | https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-18/2026-12-18-raspios-trixie-arm64-lite.img.xz | PASS   |
@@ -497,51 +483,17 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| slint        | amd64  | 15.0-10    |                  | https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-10.iso | FAIL   |
+| rebornos     | amd64  | latest     |                  | https://cdn.soulharsh007.dev/RebornOS-ISO/rebornos_iso-2026.01.22-x86_64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| slitaz       | amd64  | rolling    |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling.iso | PASS   |
-| slitaz       | amd64  | rolling-core |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core.iso | PASS   |
-| slitaz       | amd64  | rolling-core-5in1 |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core-5in1.iso | PASS   |
-| slitaz       | amd64  | rolling-core64 |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core64.iso | PASS   |
-| slitaz       | amd64  | rolling-loram |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-loram.iso | PASS   |
-| slitaz       | amd64  | rolling-preinit |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-preinit.iso | PASS   |
+| reactos      | amd64  | latest     |                  | https://deac-fra.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-i386.zip?viasf=1&fid=72e272d45031487d&e=1798605026&st=kyp2eETUWrfqjph2SbxQiQ | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| openindiana  | amd64  | 20261030   | gui              | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-gui-20261030.iso | PASS   |
-| openindiana  | amd64  | 20261030   | text             | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-text-20261030.iso | PASS   |
-| openindiana  | amd64  | 20261030   | minimal          | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-minimal-20261030.iso | PASS   |
-| openindiana  | amd64  | 20260430   | gui              | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-gui-20260430.iso | PASS   |
-| openindiana  | amd64  | 20260430   | text             | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-text-20260430.iso | PASS   |
-| openindiana  | amd64  | 20260430   | minimal          | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-minimal-20260430.iso | PASS   |
-| openindiana  | amd64  | 20251026   | gui              | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-gui-20251026.iso | PASS   |
-| openindiana  | amd64  | 20251026   | text             | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-text-20251026.iso | PASS   |
-| openindiana  | amd64  | 20251026   | minimal          | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-minimal-20251026.iso | PASS   |
-| openindiana  | amd64  | 20250606   | gui              | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-gui-20250606.iso | PASS   |
-| openindiana  | amd64  | 20250606   | text             | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-text-20250606.iso | PASS   |
-| openindiana  | amd64  | 20250606   | minimal          | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-minimal-20250606.iso | PASS   |
-| openindiana  | amd64  | 20250402   | gui              | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-gui-20250402.iso | PASS   |
-| openindiana  | amd64  | 20250402   | text             | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-text-20250402.iso | PASS   |
-| openindiana  | amd64  | 20250402   | minimal          | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-minimal-20250402.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| netbsd       | amd64  | 11.1       |                  | https://cdn.netbsd.org/pub/NetBSD/images/11.1/NetBSD-11.1-amd64.iso | PASS   |
-| netbsd       | amd64  | 11.0       |                  | https://cdn.netbsd.org/pub/NetBSD/images/11.0/NetBSD-11.0-amd64.iso | PASS   |
-| netbsd       | amd64  | 10.2       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.2/NetBSD-10.2-amd64.iso | PASS   |
-| netbsd       | amd64  | 10.1       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.1/NetBSD-10.1-amd64.iso | PASS   |
-| netbsd       | amd64  | 10.0       |                  | https://cdn.netbsd.org/pub/NetBSD/images/10.0/NetBSD-10.0-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.5        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.5/NetBSD-9.5-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.4        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.4/NetBSD-9.4-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.3        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.3/NetBSD-9.3-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.2        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.2/NetBSD-9.2-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.1        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.1/NetBSD-9.1-amd64.iso | PASS   |
-| netbsd       | amd64  | 9.0        |                  | https://cdn.netbsd.org/pub/NetBSD/images/9.0/NetBSD-9.0-amd64.iso | PASS   |
+| slint        | amd64  | 15.0-12    |                  | https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-12.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -591,7 +543,31 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| split-linux  | amd64  | latest     |                  | https://dl.splitlinux.org/split-live-x86_64-musl-20261109.iso | PASS   |
+| slitaz       | amd64  | rolling    |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling.iso | PASS   |
+| slitaz       | amd64  | rolling-core |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core.iso | PASS   |
+| slitaz       | amd64  | rolling-core-5in1 |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core-5in1.iso | PASS   |
+| slitaz       | amd64  | rolling-core64 |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-core64.iso | PASS   |
+| slitaz       | amd64  | rolling-loram |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-loram.iso | PASS   |
+| slitaz       | amd64  | rolling-preinit |                  | https://mirror.slitaz.org/iso/rolling/slitaz-rolling-preinit.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| openindiana  | amd64  | 20261030   | gui              | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-gui-20261030.iso | PASS   |
+| openindiana  | amd64  | 20261030   | text             | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-text-20261030.iso | PASS   |
+| openindiana  | amd64  | 20261030   | minimal          | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-minimal-20261030.iso | PASS   |
+| openindiana  | amd64  | 20260430   | gui              | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-gui-20260430.iso | PASS   |
+| openindiana  | amd64  | 20260430   | text             | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-text-20260430.iso | PASS   |
+| openindiana  | amd64  | 20260430   | minimal          | https://dlc.openindiana.org/isos/hipster/20260430/OI-hipster-minimal-20260430.iso | PASS   |
+| openindiana  | amd64  | 20251026   | gui              | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-gui-20251026.iso | PASS   |
+| openindiana  | amd64  | 20251026   | text             | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-text-20251026.iso | PASS   |
+| openindiana  | amd64  | 20251026   | minimal          | https://dlc.openindiana.org/isos/hipster/20251026/OI-hipster-minimal-20251026.iso | PASS   |
+| openindiana  | amd64  | 20250606   | gui              | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-gui-20250606.iso | PASS   |
+| openindiana  | amd64  | 20250606   | text             | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-text-20250606.iso | PASS   |
+| openindiana  | amd64  | 20250606   | minimal          | https://dlc.openindiana.org/isos/hipster/20250606/OI-hipster-minimal-20250606.iso | PASS   |
+| openindiana  | amd64  | 20250402   | gui              | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-gui-20250402.iso | PASS   |
+| openindiana  | amd64  | 20250402   | text             | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-text-20250402.iso | PASS   |
+| openindiana  | amd64  | 20250402   | minimal          | https://dlc.openindiana.org/isos/hipster/20250402/OI-hipster-minimal-20250402.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -602,43 +578,60 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
+| kubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/16.04/release/kubuntu-16.04.6-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/18.04/release/kubuntu-18.04.5-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/20.04/release/kubuntu-20.04.6-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/22.04/release/kubuntu-22.04.5-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/24.04/release/kubuntu-24.04.5-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/kubuntu-26.04.1-desktop-amd64.iso | PASS   |
+| kubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/kubuntu/releases/26.10/release/kubuntu-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| grml         | amd64  | 2026.12    | small            | https://download.grml.org/grml-small-2026.12-amd64.iso | PASS   |
+| grml         | amd64  | 2026.12    | full             | https://download.grml.org/grml-full-2026.12-amd64.iso | PASS   |
+| grml         | amd64  | 2026.09    | small            | https://download.grml.org/grml-small-2026.09-amd64.iso | PASS   |
+| grml         | amd64  | 2026.09    | full             | https://download.grml.org/grml-full-2026.09-amd64.iso | PASS   |
+| grml         | amd64  | testing    | small            | https://daily.grml.org/grml-small-amd64-testing/latest/grml-small-amd64-testing_latest.iso | PASS   |
+| grml         | amd64  | testing    | full             | https://daily.grml.org/grml-full-amd64-testing/latest/grml-full-amd64-testing_latest.iso | PASS   |
+| grml         | amd64  | unstable   | small            | https://daily.grml.org/grml-small-amd64-unstable/latest/grml-small-amd64-unstable_latest.iso | PASS   |
+| grml         | amd64  | unstable   | full             | https://daily.grml.org/grml-full-amd64-unstable/latest/grml-full-amd64-unstable_latest.iso | PASS   |
+| grml         | arm64  | 2026.12    | small            | https://download.grml.org/grml-small-2026.12-arm64.iso | PASS   |
+| grml         | arm64  | 2026.12    | full             | https://download.grml.org/grml-full-2026.12-arm64.iso | PASS   |
+| grml         | arm64  | 2026.09    | small            | https://download.grml.org/grml-small-2026.09-arm64.iso | PASS   |
+| grml         | arm64  | 2026.09    | full             | https://download.grml.org/grml-full-2026.09-arm64.iso | PASS   |
+| grml         | arm64  | testing    | small            | https://daily.grml.org/grml-small-arm64-testing/latest/grml-small-arm64-testing_latest.iso | PASS   |
+| grml         | arm64  | testing    | full             | https://daily.grml.org/grml-full-arm64-testing/latest/grml-full-arm64-testing_latest.iso | PASS   |
+| grml         | arm64  | unstable   | small            | https://daily.grml.org/grml-small-arm64-unstable/latest/grml-small-arm64-unstable_latest.iso | PASS   |
+| grml         | arm64  | unstable   | full             | https://daily.grml.org/grml-full-arm64-unstable/latest/grml-full-arm64-unstable_latest.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
 | systemrescue | amd64  | 13.04      |                  | https://fastly-cdn.system-rescue.org/releases/13.04/systemrescue-13.04-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| tails        | amd64  | stable     |                  | https://download.tails.net/tails/stable/tails-amd64-7.19.1/tails-amd64-7.19.1.iso | PASS   |
+| lubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/16.04/release/lubuntu-16.04.6-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/18.04/release/lubuntu-18.04.5-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/20.04/release/lubuntu-20.04.5-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/22.04/release/lubuntu-22.04.5-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/24.04/release/lubuntu-24.04.5-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/lubuntu/releases/26.04/release/lubuntu-26.04.1-desktop-amd64.iso | PASS   |
+| lubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/lubuntu/releases/26.10/release/lubuntu-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| split-linux  | amd64  | latest     |                  | https://dl.splitlinux.org/split-live-x86_64-musl-20261109.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
 | templeos     | amd64  | V5.03      | standard         | https://www.templeos.org/Downloads/TempleOS.ISO | PASS   |
 | templeos     | amd64  | V5.03      | lite             | https://www.templeos.org/Downloads/TempleOSLite.ISO | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| tuxedo-os    | amd64  | current    |                  | https://os.tuxedocomputers.com/TUXEDO-OS_current.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| solus        | amd64  | 2024-10-14 | Budgie           | https://downloads.getsol.us/isos/2024-10-14/Solus-Budgie-Release-2024-10-14.iso | PASS   |
-| solus        | amd64  | 2024-10-14 | GNOME            | https://downloads.getsol.us/isos/2024-10-14/Solus-GNOME-Release-2024-10-14.iso | PASS   |
-| solus        | amd64  | 2024-10-14 | Plasma           | https://downloads.getsol.us/isos/2024-10-14/Solus-Plasma-Release-2024-10-14.iso | PASS   |
-| solus        | amd64  | 2024-10-14 | XFCE-Beta        | https://downloads.getsol.us/isos/2024-10-14/Solus-XFCE-Beta-Release-2024-10-14.iso | PASS   |
-| solus        | amd64  | 2025-01-26 | Budgie           | https://downloads.getsol.us/isos/2025-01-26/Solus-Budgie-Release-2025-01-26.iso | PASS   |
-| solus        | amd64  | 2025-01-26 | GNOME            | https://downloads.getsol.us/isos/2025-01-26/Solus-GNOME-Release-2025-01-26.iso | PASS   |
-| solus        | amd64  | 2025-01-26 | Plasma           | https://downloads.getsol.us/isos/2025-01-26/Solus-Plasma-Release-2025-01-26.iso | PASS   |
-| solus        | amd64  | 2025-01-26 | XFCE-Beta        | https://downloads.getsol.us/isos/2025-01-26/Solus-XFCE-Beta-Release-2025-01-26.iso | PASS   |
-| solus        | amd64  | 2025-11-29 | Budgie           | https://downloads.getsol.us/isos/2025-11-29/Solus-Budgie-Release-2025-11-29.iso | PASS   |
-| solus        | amd64  | 2025-11-29 | GNOME            | https://downloads.getsol.us/isos/2025-11-29/Solus-GNOME-Release-2025-11-29.iso | PASS   |
-| solus        | amd64  | 2025-11-29 | Plasma           | https://downloads.getsol.us/isos/2025-11-29/Solus-Plasma-Release-2025-11-29.iso | PASS   |
-| solus        | amd64  | 2025-11-29 | Xfce             | https://downloads.getsol.us/isos/2025-11-29/Solus-Xfce-Release-2025-11-29.iso | PASS   |
-| solus        | amd64  | 2026-04-18 | Budgie           | https://downloads.getsol.us/isos/2026-04-18/Solus-Budgie-Release-2026-04-18.iso | PASS   |
-| solus        | amd64  | 2026-04-18 | GNOME            | https://downloads.getsol.us/isos/2026-04-18/Solus-GNOME-Release-2026-04-18.iso | PASS   |
-| solus        | amd64  | 2026-04-18 | Plasma           | https://downloads.getsol.us/isos/2026-04-18/Solus-Plasma-Release-2026-04-18.iso | PASS   |
-| solus        | amd64  | 2026-04-18 | Xfce             | https://downloads.getsol.us/isos/2026-04-18/Solus-Xfce-Release-2026-04-18.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -654,17 +647,47 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| truenas-scale | amd64  | ElectricEel |                  | https://download.sys.truenas.net/TrueNAS-SCALE-ElectricEel/24.10.2.4/TrueNAS-SCALE-24.10.2.4.iso | PASS   |
-| truenas-scale | amd64  | Dragonfish |                  | https://download.sys.truenas.net/TrueNAS-SCALE-Dragonfish/24.04.2.5/TrueNAS-SCALE-24.04.2.5.iso | PASS   |
+| tuxedo-os    | amd64  | current    |                  | https://os.tuxedocomputers.com/TUXEDO-OS_current.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
+| tails        | amd64  | stable     |                  | https://download.tails.net/tails/stable/tails-amd64-7.19.1/tails-amd64-7.19.1.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| solus        | amd64  | 2024-10-14 | Budgie           | https://downloads.getsol.us/isos/2024-10-14/Solus-Budgie-Release-2024-10-14.iso | PASS   |
 | slackware    | amd64  | 15.0       |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-15.0-iso/slackware64-15.0-install-dvd.iso | PASS   |
+| solus        | amd64  | 2024-10-14 | GNOME            | https://downloads.getsol.us/isos/2024-10-14/Solus-GNOME-Release-2024-10-14.iso | PASS   |
 | slackware    | amd64  | 14.2       |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-14.2-iso/slackware64-14.2-install-dvd.iso | PASS   |
+| solus        | amd64  | 2024-10-14 | Plasma           | https://downloads.getsol.us/isos/2024-10-14/Solus-Plasma-Release-2024-10-14.iso | PASS   |
 | slackware    | amd64  | 14.1       |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-14.1-iso/slackware64-14.1-install-dvd.iso | PASS   |
+| solus        | amd64  | 2024-10-14 | XFCE-Beta        | https://downloads.getsol.us/isos/2024-10-14/Solus-XFCE-Beta-Release-2024-10-14.iso | PASS   |
 | slackware    | amd64  | 14.0       |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-14.0-iso/slackware64-14.0-install-dvd.iso | PASS   |
+| solus        | amd64  | 2025-01-26 | Budgie           | https://downloads.getsol.us/isos/2025-01-26/Solus-Budgie-Release-2025-01-26.iso | PASS   |
 | slackware    | amd64  | 13.37      |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-13.37-iso/slackware64-13.37-install-dvd.iso | PASS   |
+| solus        | amd64  | 2025-01-26 | GNOME            | https://downloads.getsol.us/isos/2025-01-26/Solus-GNOME-Release-2025-01-26.iso | PASS   |
+
+| solus        | amd64  | 2025-01-26 | Plasma           | https://downloads.getsol.us/isos/2025-01-26/Solus-Plasma-Release-2025-01-26.iso | PASS   |
+| solus        | amd64  | 2025-01-26 | XFCE-Beta        | https://downloads.getsol.us/isos/2025-01-26/Solus-XFCE-Beta-Release-2025-01-26.iso | PASS   |
+| solus        | amd64  | 2025-11-29 | Budgie           | https://downloads.getsol.us/isos/2025-11-29/Solus-Budgie-Release-2025-11-29.iso | PASS   |
+| solus        | amd64  | 2025-11-29 | GNOME            | https://downloads.getsol.us/isos/2025-11-29/Solus-GNOME-Release-2025-11-29.iso | PASS   |
+| solus        | amd64  | 2025-11-29 | Plasma           | https://downloads.getsol.us/isos/2025-11-29/Solus-Plasma-Release-2025-11-29.iso | PASS   |
+| solus        | amd64  | 2025-11-29 | Xfce             | https://downloads.getsol.us/isos/2025-11-29/Solus-Xfce-Release-2025-11-29.iso | PASS   |
+| solus        | amd64  | 2026-04-18 | Budgie           | https://downloads.getsol.us/isos/2026-04-18/Solus-Budgie-Release-2026-04-18.iso | PASS   |
+| solus        | amd64  | 2026-04-18 | GNOME            | https://downloads.getsol.us/isos/2026-04-18/Solus-GNOME-Release-2026-04-18.iso | PASS   |
+| solus        | amd64  | 2026-04-18 | Plasma           | https://downloads.getsol.us/isos/2026-04-18/Solus-Plasma-Release-2026-04-18.iso | PASS   |
+| solus        | amd64  | 2026-04-18 | Xfce             | https://downloads.getsol.us/isos/2026-04-18/Solus-Xfce-Release-2026-04-18.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| truenas-scale | amd64  | ElectricEel |                  | https://download.sys.truenas.net/TrueNAS-SCALE-ElectricEel/24.10.2.4/TrueNAS-SCALE-24.10.2.4.iso | PASS   |
+| truenas-scale | amd64  | Dragonfish |                  | https://download.sys.truenas.net/TrueNAS-SCALE-Dragonfish/24.04.2.5/TrueNAS-SCALE-24.04.2.5.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -673,23 +696,6 @@
 | siduction    | amd64  | Big_Crime  | nox              | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/nox/siduction-2026.1.0-Big_Crime-nox-amd64-202610181341.iso | PASS   |
 | siduction    | amd64  | Big_Crime  | xfce             | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/xfce/siduction-2026.1.0-Big_Crime-xfce-amd64-202610191422.iso | PASS   |
 | siduction    | amd64  | Big_Crime  | xorg             | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/xorg/siduction-2026.1.0-Big_Crime-xorg-amd64-202610181325.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-cinnamon | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/24.04/release/ubuntucinnamon-24.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-cinnamon | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/26.04/release/ubuntucinnamon-26.04.1-desktop-amd64.iso | PASS   |
-| ubuntu-cinnamon | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/26.10/release/ubuntucinnamon-26.10-desktop-amd64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-budgie | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/18.04/release/ubuntu-budgie-18.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-budgie | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/20.04/release/ubuntu-budgie-20.04.6-desktop-amd64.iso | PASS   |
-| ubuntu-budgie | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/22.04/release/ubuntu-budgie-22.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-budgie | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/24.04/release/ubuntu-budgie-24.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-budgie | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/26.04/release/ubuntu-budgie-26.04.1-desktop-amd64.iso | PASS   |
-| ubuntu-budgie | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/26.10/release/ubuntu-budgie-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -752,103 +758,6 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-kylin | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/16.04/release/ubuntukylin-16.04.7-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/18.04/release/ubuntukylin-18.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/20.04/release/ubuntukylin-20.04.6-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/22.04/release/ubuntukylin-22.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/24.04/release/ubuntukylin-24.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/26.04/release/ubuntukylin-26.04.1-desktop-amd64.iso | PASS   |
-| ubuntu-kylin | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/26.10/release/ubuntukylin-26.10-desktop-amd64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-mate  | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/16.04/release/ubuntu-mate-16.04.6-desktop-amd64.iso | PASS   |
-| ubuntu-mate  | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/18.04/release/ubuntu-mate-18.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-mate  | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/20.04/release/ubuntu-mate-20.04.6-desktop-amd64.iso | PASS   |
-| ubuntu-mate  | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/22.04/release/ubuntu-mate-22.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-mate  | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/24.04/release/ubuntu-mate-24.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-mate  | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/26.10/release/ubuntu-mate-26.10-desktop-amd64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| grml         | amd64  | 2026.12    | small            | https://download.grml.org/grml-small-2026.12-amd64.iso | PASS   |
-| grml         | amd64  | 2026.12    | full             | https://download.grml.org/grml-full-2026.12-amd64.iso | PASS   |
-| grml         | amd64  | 2026.09    | small            | https://download.grml.org/grml-small-2026.09-amd64.iso | PASS   |
-| grml         | amd64  | 2026.09    | full             | https://download.grml.org/grml-full-2026.09-amd64.iso | PASS   |
-| grml         | amd64  | testing    | small            | https://daily.grml.org/grml-small-amd64-testing/latest/grml-small-amd64-testing_latest.iso | PASS   |
-| grml         | amd64  | testing    | full             | https://daily.grml.org/grml-full-amd64-testing/latest/grml-full-amd64-testing_latest.iso | PASS   |
-| grml         | amd64  | unstable   | small            | https://daily.grml.org/grml-small-amd64-unstable/latest/grml-small-amd64-unstable_latest.iso | PASS   |
-| grml         | amd64  | unstable   | full             | https://daily.grml.org/grml-full-amd64-unstable/latest/grml-full-amd64-unstable_latest.iso | PASS   |
-| grml         | arm64  | 2026.12    | small            | https://download.grml.org/grml-small-2026.12-arm64.iso | PASS   |
-| grml         | arm64  | 2026.12    | full             | https://download.grml.org/grml-full-2026.12-arm64.iso | PASS   |
-| grml         | arm64  | 2026.09    | small            | https://download.grml.org/grml-small-2026.09-arm64.iso | PASS   |
-| grml         | arm64  | 2026.09    | full             | https://download.grml.org/grml-full-2026.09-arm64.iso | PASS   |
-| grml         | arm64  | testing    | small            | https://daily.grml.org/grml-small-arm64-testing/latest/grml-small-arm64-testing_latest.iso | PASS   |
-| grml         | arm64  | testing    | full             | https://daily.grml.org/grml-full-arm64-testing/latest/grml-full-arm64-testing_latest.iso | PASS   |
-| grml         | arm64  | unstable   | small            | https://daily.grml.org/grml-small-arm64-unstable/latest/grml-small-arm64-unstable_latest.iso | PASS   |
-| grml         | arm64  | unstable   | full             | https://daily.grml.org/grml-full-arm64-unstable/latest/grml-full-arm64-unstable_latest.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| porteus      | amd64  | 5.1        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-CINNAMON-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-KDE-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-LXDE-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-LXQT-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-MATE-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-OPENBOX-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.1        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-XFCE-v5.1-alpha4-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-CINNAMON-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-KDE-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-LXDE-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-LXQT-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-MATE-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-OPENBOX-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.01       | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-XFCE-v5.01-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-CINNAMON-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-KDE-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-LXDE-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-LXQT-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-MATE-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-OPENBOX-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 5.0        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-XFCE-v5.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-CINNAMON-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-KDE-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-LXDE-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-LXQT-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-MATE-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-OPENBOX-v4.0-x86_64.iso | PASS   |
-| porteus      | amd64  | 4.0        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-XFCE-v4.0-x86_64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-unity | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/24.04/release/ubuntu-unity-24.04.5-desktop-amd64.iso | PASS   |
-| ubuntu-unity | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/26.04/release/ubuntu-unity-26.04-desktop-amd64.iso | PASS   |
-| ubuntu-unity | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/26.10/release/ubuntu-unity-26.10-desktop-amd64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| spirallinux  | amd64  | latest     | Plasma           | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Plasma_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | XFCE             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_XFCE_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | Mate             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Mate_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | LXQt             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_LXQt_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | Gnome            | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Gnome_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | Budgie           | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Budgie_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | Cinnamon         | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Cinnamon_12.231005_x86-64.iso | PASS   |
-| spirallinux  | amd64  | latest     | Builder          | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Builder_12.231005_x86-64.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| vyrm-linux   | amd64  | latest     |                  | https://sourceforge.net/projects/vyrm-linux/files/vyrm-linux-sonicde-xlibre-x86_64-20261225.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
 | redox-os     | amd64  | livedisk   | demo             | https://static.redox-os.org/img/x86_64/redox_demo_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
 | redox-os     | amd64  | livedisk   | desktop          | https://static.redox-os.org/img/x86_64/redox_desktop_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
 | redox-os     | amd64  | livedisk   | server           | https://static.redox-os.org/img/x86_64/redox_server_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
@@ -877,12 +786,43 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| windows      | amd64  | 10         | Ukrainian        |                                          | FAIL   |
+| manjaro      | amd64  | xfce       | full             | https://sourceforge.net/projects/manjarolinux/files/xfce/27.0/manjaro-xfce-27.0-261123-linux618.iso/download | PASS   |
+| manjaro      | amd64  | xfce       | minimal          | https://sourceforge.net/projects/manjarolinux/files/xfce/27.0/manjaro-xfce-27.0-minimal-261123-linux618.iso/download | PASS   |
+| manjaro      | amd64  | gnome      | full             | https://sourceforge.net/projects/manjarolinux/files/gnome/27.0/manjaro-gnome-27.0-261123-linux73.iso/download | PASS   |
+| manjaro      | amd64  | gnome      | minimal          | https://sourceforge.net/projects/manjarolinux/files/gnome/27.0/manjaro-gnome-27.0-minimal-261123-linux73.iso/download | PASS   |
+| manjaro      | amd64  | plasma     | full             | https://sourceforge.net/projects/manjarolinux/files/kde/27.0/manjaro-kde-27.0-261123-linux618.iso/download | PASS   |
+| manjaro      | amd64  | plasma     | minimal          | https://sourceforge.net/projects/manjarolinux/files/kde/27.0/manjaro-kde-27.0-minimal-261123-linux618.iso/download | PASS   |
+| manjaro      | amd64  | cinnamon   | full             | https://github.com/manjaro/community-editions/releases/download/202612241430/manjaro-cinnamon-27.2-testing-261224-linux618.iso.zip | PASS   |
+| manjaro      | amd64  | cinnamon   | minimal          | https://github.com/manjaro/community-editions/releases/download/202612241430/manjaro-cinnamon-27.2-testing-minimal-261224-linux618.iso.zip | PASS   |
+| manjaro      | amd64  | i3         | full             | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-261101-linux618.iso.zip | PASS   |
+| manjaro      | amd64  | i3         | minimal          | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-minimal-261101-linux618.iso.zip | PASS   |
+| manjaro      | amd64  | sway       | full             | https://manjaro-sway.download/iso/latest/manjaro-sway.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| windows-server | amd64  | 2016       | Spanish          |                                          | FAIL   |
+| t4n-os       | amd64  | latest     | base             | https://downloads.sourceforge.net/project/t4n-os/BASE/t4n_os-live-x86_64-20261226-base.iso | PASS   |
+| t4n-os       | amd64  | latest     | cosmic           | https://downloads.sourceforge.net/project/t4n-os/COSMIC/t4n_os-live-x86_64-20261226-cosmic.iso | PASS   |
+| t4n-os       | amd64  | latest     | xfce             | https://downloads.sourceforge.net/project/t4n-os/XFCE/t4n_os-live-x86_64-20261226-xfce.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| ubuntu-cinnamon | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/24.04/release/ubuntucinnamon-24.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-cinnamon | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/26.04/release/ubuntucinnamon-26.04.1-desktop-amd64.iso | PASS   |
+| ubuntu-cinnamon | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntucinnamon/releases/26.10/release/ubuntucinnamon-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| spirallinux  | amd64  | latest     | Plasma           | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Plasma_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | XFCE             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_XFCE_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | Mate             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Mate_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | LXQt             | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_LXQt_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | Gnome            | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Gnome_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | Budgie           | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Budgie_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | Cinnamon         | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Cinnamon_12.231005_x86-64.iso | PASS   |
+| spirallinux  | amd64  | latest     | Builder          | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Builder_12.231005_x86-64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -893,17 +833,6 @@
 | sparkylinux  | amd64  | 8.5        | lxqt             | https://sourceforge.net/projects/sparkylinux/files/lxqt/sparkylinux-8.5-x86_64-lxqt.iso | PASS   |
 | sparkylinux  | amd64  | 8.5        | kde              | https://sourceforge.net/projects/sparkylinux/files/kde/sparkylinux-8.5-x86_64-kde.iso | PASS   |
 | sparkylinux  | amd64  | 8.5        | xfce             | https://sourceforge.net/projects/sparkylinux/files/xfce/sparkylinux-8.5-x86_64-xfce.iso | PASS   |
-
-### 2026-12-29
-| OS           | Arch   | Release    | Edition          | URL                                      | Status |
-|-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu-studio | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/16.04/release/ubuntustudio-16.04.5-dvd-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/18.04/release/ubuntustudio-18.04-dvd-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/20.04/release/ubuntustudio-20.04.5-dvd-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/22.04/release/ubuntustudio-22.04.5-dvd-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/24.04/release/ubuntustudio-24.04.5-dvd-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/26.04/release/ubuntustudio-26.04.1-desktop-amd64.iso | PASS   |
-| ubuntu-studio | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/26.10/release/ubuntustudio-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -922,29 +851,44 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| zimaos       | amd64  | 1.8.1      |                  | https://github.com/IceWhaleTech/ZimaOS/releases/download/1.8.1/zimaos-x86_64-1.8.1_installer.iso | PASS   |
+| ubuntu-unity | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/24.04/release/ubuntu-unity-24.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-unity | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/26.04/release/ubuntu-unity-26.04-desktop-amd64.iso | PASS   |
+| ubuntu-unity | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-unity/releases/26.10/release/ubuntu-unity-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| vyrm-linux   | amd64  | latest     |                  | https://sourceforge.net/projects/vyrm-linux/files/vyrm-linux-sonicde-xlibre-x86_64-20261225.iso | PASS   |
+
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| ubuntu-budgie | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/18.04/release/ubuntu-budgie-18.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-budgie | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/20.04/release/ubuntu-budgie-20.04.6-desktop-amd64.iso | PASS   |
+| ubuntu-budgie | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/22.04/release/ubuntu-budgie-22.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-budgie | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/24.04/release/ubuntu-budgie-24.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-budgie | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/26.04/release/ubuntu-budgie-26.04.1-desktop-amd64.iso | PASS   |
+| ubuntu-budgie | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-budgie/releases/26.10/release/ubuntu-budgie-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
+| windows-server | amd64  | 2016       | Spanish          |                                          | FAIL   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| ubuntu       | amd64  | 14.04      |                  | https://releases.ubuntu.com/14.04/ubuntu-14.04.6-desktop-amd64.iso | PASS   |
+| windows      | amd64  | 10         | Ukrainian        |                                          | FAIL   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
 | whonix       | amd64  | 18.2.4.1   | CLI              | https://download.whonix.org/libvirt/18.2.4.1/Whonix-CLI-18.2.4.1.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 16.04      |                  | https://releases.ubuntu.com/16.04/ubuntu-16.04.7-desktop-amd64.iso | PASS   |
 | whonix       | amd64  | 18.2.4.1   | LXQt             | https://download.whonix.org/libvirt/18.2.4.1/Whonix-LXQt-18.2.4.1.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 18.04      |                  | https://releases.ubuntu.com/18.04/ubuntu-18.04.6-desktop-amd64.iso | PASS   |
 | whonix       | amd64  | 18.2.4.2   | CLI              | https://download.whonix.org/libvirt/18.2.4.2/Whonix-CLI-18.2.4.2.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 20.04      |                  | https://releases.ubuntu.com/20.04/ubuntu-20.04.6-desktop-amd64.iso | PASS   |
 | whonix       | amd64  | 18.2.4.2   | LXQt             | https://download.whonix.org/libvirt/18.2.4.2/Whonix-LXQt-18.2.4.2.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 22.04      |                  | https://releases.ubuntu.com/22.04/ubuntu-22.04.5-desktop-amd64.iso | PASS   |
 | whonix       | amd64  | 18.2.4.3   | CLI              | https://download.whonix.org/libvirt/18.2.4.3/Whonix-CLI-18.2.4.3.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 24.04      |                  | https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso | PASS   |
 | whonix       | amd64  | 18.2.4.3   | LXQt             | https://download.whonix.org/libvirt/18.2.4.3/Whonix-LXQt-18.2.4.3.Intel_AMD64.qcow2.libvirt.xz | PASS   |
-| ubuntu       | amd64  | 26.04      |                  | https://releases.ubuntu.com/26.04/ubuntu-26.04.1-desktop-amd64.iso | PASS   |
-
-| ubuntu       | amd64  | 26.10      |                  | https://releases.ubuntu.com/26.10/ubuntu-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -965,28 +909,40 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| xubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/16.04/release/xubuntu-16.04.6-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/18.04/release/xubuntu-18.04.5-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/20.04/release/xubuntu-20.04.6-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/22.04/release/xubuntu-22.04.5-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/24.04/release/xubuntu-24.04.5-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/26.04/release/xubuntu-26.04.1-desktop-amd64.iso | PASS   |
-| xubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/xubuntu/releases/26.10/release/xubuntu-26.10-desktop-amd64.iso | PASS   |
+| zimaos       | amd64  | 1.8.1      |                  | https://github.com/IceWhaleTech/ZimaOS/releases/download/1.8.1/zimaos-x86_64-1.8.1_installer.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| manjaro      | amd64  | xfce       | full             | https://sourceforge.net/projects/manjarolinux/files/xfce/27.0/manjaro-xfce-27.0-261123-linux618.iso/download | PASS   |
-| manjaro      | amd64  | xfce       | minimal          | https://sourceforge.net/projects/manjarolinux/files/xfce/27.0/manjaro-xfce-27.0-minimal-261123-linux618.iso/download | PASS   |
-| manjaro      | amd64  | gnome      | full             | https://sourceforge.net/projects/manjarolinux/files/gnome/27.0/manjaro-gnome-27.0-261123-linux73.iso/download | PASS   |
-| manjaro      | amd64  | gnome      | minimal          | https://sourceforge.net/projects/manjarolinux/files/gnome/27.0/manjaro-gnome-27.0-minimal-261123-linux73.iso/download | PASS   |
-| manjaro      | amd64  | plasma     | full             | https://sourceforge.net/projects/manjarolinux/files/kde/27.0/manjaro-kde-27.0-261123-linux618.iso/download | PASS   |
-| manjaro      | amd64  | plasma     | minimal          | https://sourceforge.net/projects/manjarolinux/files/kde/27.0/manjaro-kde-27.0-minimal-261123-linux618.iso/download | PASS   |
-| manjaro      | amd64  | cinnamon   | full             | https://github.com/manjaro/community-editions/releases/download/202612241430/manjaro-cinnamon-27.2-testing-261224-linux618.iso.zip | PASS   |
-| manjaro      | amd64  | cinnamon   | minimal          | https://github.com/manjaro/community-editions/releases/download/202612241430/manjaro-cinnamon-27.2-testing-minimal-261224-linux618.iso.zip | PASS   |
-| manjaro      | amd64  | i3         | full             | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-261101-linux618.iso.zip | PASS   |
-| manjaro      | amd64  | i3         | minimal          | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-minimal-261101-linux618.iso.zip | PASS   |
-| manjaro      | amd64  | sway       | full             | https://manjaro-sway.download/iso/latest/manjaro-sway.iso | PASS   |
+| ubuntu       | amd64  | 14.04      |                  | https://releases.ubuntu.com/14.04/ubuntu-14.04.6-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 16.04      |                  | https://releases.ubuntu.com/16.04/ubuntu-16.04.7-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 18.04      |                  | https://releases.ubuntu.com/18.04/ubuntu-18.04.6-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 20.04      |                  | https://releases.ubuntu.com/20.04/ubuntu-20.04.6-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 22.04      |                  | https://releases.ubuntu.com/22.04/ubuntu-22.04.5-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 24.04      |                  | https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 26.04      |                  | https://releases.ubuntu.com/26.04/ubuntu-26.04.1-desktop-amd64.iso | PASS   |
+| ubuntu       | amd64  | 26.10      |                  | https://releases.ubuntu.com/26.10/ubuntu-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| ubuntu-mate  | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/16.04/release/ubuntu-mate-16.04.6-desktop-amd64.iso | PASS   |
+| ubuntu-mate  | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/18.04/release/ubuntu-mate-18.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-mate  | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/20.04/release/ubuntu-mate-20.04.6-desktop-amd64.iso | PASS   |
+| ubuntu-mate  | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/22.04/release/ubuntu-mate-22.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-mate  | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/24.04/release/ubuntu-mate-24.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-mate  | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntu-mate/releases/26.10/release/ubuntu-mate-26.10-desktop-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| ubuntu-kylin | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/16.04/release/ubuntukylin-16.04.7-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/18.04/release/ubuntukylin-18.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/20.04/release/ubuntukylin-20.04.6-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/22.04/release/ubuntukylin-22.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/24.04/release/ubuntukylin-24.04.5-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/26.04/release/ubuntukylin-26.04.1-desktop-amd64.iso | PASS   |
+| ubuntu-kylin | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntukylin/releases/26.10/release/ubuntukylin-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -1099,14 +1055,13 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| zorin-os     | amd64  | 18         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/18/Zorin-OS-18.2-Core-64-bit.iso | PASS   |
-| zorin-os     | amd64  | 18         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/18/Zorin-OS-18.2-Education-64-bit.iso | PASS   |
-| zorin-os     | amd64  | 17         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Core-64-bit-r2.iso | PASS   |
-| zorin-os     | amd64  | 17         | lite64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Lite-64-bit-r2.iso | PASS   |
-| zorin-os     | amd64  | 17         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Education-64-bit-r2.iso | PASS   |
-| zorin-os     | amd64  | 16         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Core-64-bit.iso | PASS   |
-| zorin-os     | amd64  | 16         | lite64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Lite-64-bit.iso | PASS   |
-| zorin-os     | amd64  | 16         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Education-64-bit.iso | PASS   |
+| ubuntu-studio | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/16.04/release/ubuntustudio-16.04.5-dvd-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/18.04/release/ubuntustudio-18.04-dvd-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/20.04/release/ubuntustudio-20.04.5-dvd-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/22.04/release/ubuntustudio-22.04.5-dvd-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/24.04/release/ubuntustudio-24.04.5-dvd-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/26.04/release/ubuntustudio-26.04.1-desktop-amd64.iso | PASS   |
+| ubuntu-studio | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/ubuntustudio/releases/26.10/release/ubuntustudio-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -1123,6 +1078,28 @@
 | rhino-linux  | amd64  | 2023.3     | unicorn          | https://sourceforge.net/projects/rhino-linux-builder/files/2023.3/Rhino-Linux-2023.3-amd64.iso | PASS   |
 | rhino-linux  | amd64  | 2023.2     | unicorn          | https://sourceforge.net/projects/rhino-linux-builder/files/2023.2/Rhino-Linux-2023.2-amd64.iso | PASS   |
 | rhino-linux  | amd64  | 2023.1     | unicorn          | https://sourceforge.net/projects/rhino-linux-builder/files/2023.1/Rhino-Linux-2023.1-amd64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| voidstation  | amd64  | 2026.12.1  |                  | https://sourceforge.net/projects/voidstation/files/2026.12.1/voidstation-2026.12.1-20261206.iso/download | PASS   |
+| voidstation  | amd64  | 2026.12    |                  | https://sourceforge.net/projects/voidstation/files/2026.12/voidstation-2026.12-20261204.iso/download | PASS   |
+| voidstation  | amd64  | 2026.11    |                  | https://sourceforge.net/projects/voidstation/files/2026.11/voidstation-2026.11-20261108.iso/download | PASS   |
+| voidstation  | amd64  | 0.15.0     |                  | https://sourceforge.net/projects/voidstation/files/0.15.0/voidstation-0.15.0-20261011.iso/download | PASS   |
+| voidstation  | amd64  | 0.14.0     |                  | https://sourceforge.net/projects/voidstation/files/0.14.0/voidstation-0.14.0-20261004.iso/download | PASS   |
+| voidstation  | i686   | 2026.10+testing |                  | https://sourceforge.net/projects/voidstation/files/32-Bit/voidstation-2026.10%2Btesting.20261022-i686-20261022.iso/download | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
+| zorin-os     | amd64  | 18         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/18/Zorin-OS-18.2-Core-64-bit.iso | PASS   |
+| zorin-os     | amd64  | 18         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/18/Zorin-OS-18.2-Education-64-bit.iso | PASS   |
+| zorin-os     | amd64  | 17         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Core-64-bit-r2.iso | PASS   |
+| zorin-os     | amd64  | 17         | lite64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Lite-64-bit-r2.iso | PASS   |
+| zorin-os     | amd64  | 17         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/17/Zorin-OS-17.3-Education-64-bit-r2.iso | PASS   |
+| zorin-os     | amd64  | 16         | core64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Core-64-bit.iso | PASS   |
+| zorin-os     | amd64  | 16         | lite64           | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Lite-64-bit.iso | PASS   |
+| zorin-os     | amd64  | 16         | education64      | https://plug-mirror.rcac.purdue.edu/zorin-iso/16/Zorin-OS-16.3-Education-64-bit.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -1151,12 +1128,13 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
-| voidstation  | amd64  | 2026.12.1  |                  | https://sourceforge.net/projects/voidstation/files/2026.12.1/voidstation-2026.12.1-20261206.iso/download | PASS   |
-| voidstation  | amd64  | 2026.12    |                  | https://sourceforge.net/projects/voidstation/files/2026.12/voidstation-2026.12-20261204.iso/download | PASS   |
-| voidstation  | amd64  | 2026.11    |                  | https://sourceforge.net/projects/voidstation/files/2026.11/voidstation-2026.11-20261108.iso/download | PASS   |
-| voidstation  | amd64  | 0.15.0     |                  | https://sourceforge.net/projects/voidstation/files/0.15.0/voidstation-0.15.0-20261011.iso/download | PASS   |
-| voidstation  | amd64  | 0.14.0     |                  | https://sourceforge.net/projects/voidstation/files/0.14.0/voidstation-0.14.0-20261004.iso/download | PASS   |
-| voidstation  | i686   | 2026.10+testing |                  | https://sourceforge.net/projects/voidstation/files/32-Bit/voidstation-2026.10%2Btesting.20261022-i686-20261022.iso/download | PASS   |
+| xubuntu      | amd64  | 16.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/16.04/release/xubuntu-16.04.6-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 18.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/18.04/release/xubuntu-18.04.5-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 20.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/20.04/release/xubuntu-20.04.6-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 22.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/22.04/release/xubuntu-22.04.5-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 24.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/24.04/release/xubuntu-24.04.5-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 26.04      |                  | https://cdimage.ubuntu.com/xubuntu/releases/26.04/release/xubuntu-26.04.1-desktop-amd64.iso | PASS   |
+| xubuntu      | amd64  | 26.10      |                  | https://cdimage.ubuntu.com/xubuntu/releases/26.10/release/xubuntu-26.10-desktop-amd64.iso | PASS   |
 
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
@@ -1225,6 +1203,38 @@
 ### 2026-12-29
 | OS           | Arch   | Release    | Edition          | URL                                      | Status |
 |-------------|------|-----------|------------------|----------------------------------------|--------|
+| porteus      | amd64  | 5.1        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-CINNAMON-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-KDE-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-LXDE-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-LXQT-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-MATE-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-OPENBOX-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.1        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.1/Porteus-XFCE-v5.1-alpha4-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-CINNAMON-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-KDE-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-LXDE-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-LXQT-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-MATE-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-OPENBOX-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.01       | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.01/Porteus-XFCE-v5.01-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-CINNAMON-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-KDE-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-LXDE-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-LXQT-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-MATE-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-OPENBOX-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 5.0        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v5.0/Porteus-XFCE-v5.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | cinnamon         | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-CINNAMON-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | kde              | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-KDE-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | lxde             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-LXDE-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | lxqt             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-LXQT-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | mate             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-MATE-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | openbox          | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-OPENBOX-v4.0-x86_64.iso | PASS   |
+| porteus      | amd64  | 4.0        | xfce             | https://ftp.nluug.nl/os/Linux/distr/porteus/x86_64/Porteus-v4.0/Porteus-XFCE-v4.0-x86_64.iso | PASS   |
+
+### 2026-12-29
+| OS           | Arch   | Release    | Edition          | URL                                      | Status |
+|-------------|------|-----------|------------------|----------------------------------------|--------|
 | amd64        | Big_Crime | kde        |                  | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/kde/siduction-2026.1.0-Big_Crime-kde-amd64-202610181233.iso | PASS   |
 | amd64        | Big_Crime | nox        |                  | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/nox/siduction-2026.1.0-Big_Crime-nox-amd64-202610181341.iso | PASS   |
 | amd64        | Big_Crime | xfce       |                  | https://mirror.math.princeton.edu/pub/siduction/iso/Big_Crime/xfce/siduction-2026.1.0-Big_Crime-xfce-amd64-202610191422.iso | PASS   |
@@ -1265,11 +1275,13 @@
 | amd64        | i3     | full       |                  | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-261101-linux618.iso.zip | PASS   |
 | amd64        | i3     | minimal    |                  | https://github.com/manjaro/community-editions/releases/download/202611011340/manjaro-i3-26.1.2-minimal-261101-linux618.iso.zip | PASS   |
 | amd64        | jessie | desktop-live |                  | https://files.devuan.org/devuan_jessie/desktop-live/devuan_jessie_1.0.0_amd64_desktop-live.iso | PASS   |
+| amd64        | latest | base       |                  | https://downloads.sourceforge.net/project/t4n-os/BASE/t4n_os-live-x86_64-20261226-base.iso | PASS   |
 | amd64        | latest | base       |                  | https://repo.chimera-linux.org/live/latest/chimera-linux-x86_64-LIVE-20261103-base.iso | PASS   |
 | amd64        | latest | Budgie     |                  | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Budgie_12.231005_x86-64.iso | PASS   |
 | amd64        | latest | Builder    |                  | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Builder_12.231005_x86-64.iso | PASS   |
 | amd64        | latest | cinnamon   |                  | https://sourceforge.net/projects/agarimos/files/CINNAMON/20261222 | PASS   |
 | amd64        | latest | Cinnamon   |                  | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Cinnamon_12.231005_x86-64.iso | PASS   |
+| amd64        | latest | cosmic     |                  | https://downloads.sourceforge.net/project/t4n-os/COSMIC/t4n_os-live-x86_64-20261226-cosmic.iso | PASS   |
 | amd64        | latest | debian     |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-2026/slax-2026.13-64bit-5.iso | PASS   |
 | amd64        | latest | desktop    |                  | https://iso.cachyos.org/desktop/261123/cachyos-desktop-linux-261123.iso | PASS   |
 | amd64        | latest | en_US      |                  | http://builds.kolibrios.org/en_US/latest-iso.7z | PASS   |
@@ -1281,15 +1293,15 @@
 | amd64        | latest | gnome      |                  | https://sourceforge.net/projects/noid-linux/files/noid-live-weekly-20261225/noid-live-x86_64-20261225-gnome-runit.iso | PASS   |
 | amd64        | latest | Gnome      |                  | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_Gnome_12.231005_x86-64.iso | PASS   |
 | amd64        | latest | handheld   |                  | https://iso.cachyos.org/handheld/260628/cachyos-handheld-linux-260628.iso | PASS   |
-| amd64        | latest | -          |                  | https://altushost-swe.dl.sourceforge.net/project/mabox-linux/26.11/linux66/mabox-linux-26.11-Istredd-261205-linux66.iso | PASS   |
+| amd64        | latest | -          |                  | https://altushost-net.dl.sourceforge.net/project/mabox-linux/26.11/linux66/mabox-linux-26.11-Istredd-261205-linux66.iso | PASS   |
 | amd64        | latest | -          |                  | https://apvhgc6x8t0o0dzm.public.blob.vercel-storage.com/iso/horneroos-0.3.0-x86_64.iso | PASS   |
 | amd64        | latest | -          |                  | https://cdn.soulharsh007.dev/RebornOS-ISO/rebornos_iso-2026.01.22-x86_64.iso | PASS   |
+| amd64        | latest | -          |                  | https://deac-fra.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-i386.zip?viasf=1&fid=72e272d45031487d&e=1798605026&st=kyp2eETUWrfqjph2SbxQiQ | PASS   |
 | amd64        | latest | -          |                  | https://dl.odysseylinux.org/odyssey-2027-edition-reise-x86_64.iso.torrent | PASS   |
 | amd64        | latest | -          |                  | https://dl.splitlinux.org/split-live-x86_64-musl-20261109.iso | PASS   |
 | amd64        | latest | -          |                  | https://git.blendos.co/api/v4/projects/32/jobs/artifacts/main/raw/blendOS.iso?job=build-job | PASS   |
 | amd64        | latest | -          |                  | https://github.com/guruswarupa/LinuxTV/releases/download/latest/LinuxTV.iso | PASS   |
 | amd64        | latest | -          |                  | https://mirror.rackspace.com/archlinux/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso | PASS   |
-| amd64        | latest | -          |                  | https://sf-eu-introserv-3.dl.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-i386.zip?viasf=1&fid=72e272d45031487d&e=1798599733&st=mImMpKIu03MDFuTk9WnNGw | PASS   |
 | amd64        | latest | -          |                  | https://sourceforge.net/projects/abeiros/files/20261222/AbeirOS-Plasma-Live-x86_64-musl-6.18.70_1-20261222.iso | PASS   |
 | amd64        | latest | -          |                  | https://sourceforge.net/projects/afagos/files/20261222/AfagOS-Plasma-Live-x86_64-6.18.70_1-20261222.iso | PASS   |
 | amd64        | latest | -          |                  | https://sourceforge.net/projects/archcraft/files/v26.08/archcraft-2026.08.01-x86_64.iso/download | PASS   |
@@ -1324,10 +1336,12 @@
 | amd64        | latest | slackware  |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-15.x/slax-64bit-slackware-15.0.4.iso | PASS   |
 | amd64        | latest | umbriel-noctalia |                  | https://sourceforge.net/projects/d77void/files/ISO-x86_64/d77void-live-x86_64-20261219-umbriel-noctalia.iso/download | PASS   |
 | amd64        | latest | wasp       |                  | https://sourceforge.net/projects/d77void/files/ISO-x86_64/d77void-live-x86_64-20261219-wasp.iso/download | PASS   |
+| amd64        | latest | xfce       |                  | https://downloads.sourceforge.net/project/t4n-os/XFCE/t4n_os-live-x86_64-20261226-xfce.iso | PASS   |
 | amd64        | latest | xfce       |                  | https://sourceforge.net/projects/loc-os/files/Loc-OS%2023/Loc-OS-23-XFCE-x86_64.iso | PASS   |
 | amd64        | latest | xfce       |                  | https://sourceforge.net/projects/noid-linux/files/noid-live-weekly-20261225/noid-live-x86_64-20261225-xfce-runit.iso | PASS   |
 | amd64        | latest | XFCE       |                  | https://sourceforge.net/projects/spirallinux/files/12.231005/SpiralLinux_XFCE_12.231005_x86-64.iso | PASS   |
 | amd64        | latest | xfce4      |                  | https://sourceforge.net/projects/agarimos/files/XFCE4/20261222 | PASS   |
+| amd64        | latest | xlibre     |                  | https://downloads.sourceforge.net/project/lazylinux/iso/lazylinux-xlibre-x86_64-20261228.iso | PASS   |
 | amd64        | livedisk | demo       |                  | https://static.redox-os.org/img/x86_64/redox_demo_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
 | amd64        | livedisk | desktop    |                  | https://static.redox-os.org/img/x86_64/redox_desktop_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
 | amd64        | livedisk | server     |                  | https://static.redox-os.org/img/x86_64/redox_server_x86_64_2026-12-25_631_livedisk.iso.zst | PASS   |
@@ -1616,7 +1630,7 @@
 | amd64        | 15.0   | -          |                  | https://mirrors.slackware.com/slackware/slackware-iso/slackware64-15.0-iso/slackware64-15.0-install-dvd.iso | PASS   |
 | amd64        | 15.0.0 | slackware  |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-15.x/slax-64bit-15.0.0.iso | PASS   |
 | amd64        | 15.0.1 | slackware  |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-15.x/slax-64bit-15.0.1.iso | PASS   |
-| amd64        | 15.0-10 | -          |                  | https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-10.iso | FAIL   |
+| amd64        | 15.0-12 | -          |                  | https://slackware.uk/slint/x86_64/slint-15.0/iso/slint64-15.0-12.iso | PASS   |
 | amd64        | 15.0.3 | slackware  |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-15.x/slax-64bit-slackware-15.0.3.iso | PASS   |
 | amd64        | 15.0.4 | slackware  |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-15.x/slax-64bit-slackware-15.0.4.iso | PASS   |
 | amd64        | 15.1   | -          |                  | https://download.opensuse.org/distribution/leap/15.1/iso/openSUSE-Leap-15.1-DVD-x86_64.iso | PASS   |
@@ -1749,9 +1763,6 @@
 | amd64        | 2026.09 | small      |                  | https://download.grml.org/grml-small-2026.09-amd64.iso | PASS   |
 | amd64        | 2026.1 | lomiri     |                  | https://sourceforge.net/projects/rhino-linux-builder/files/2026.1/Rhino-Linux-2026.1-amd64-lomiri.iso | PASS   |
 | amd64        | 2026.1 | unicorn    |                  | https://sourceforge.net/projects/rhino-linux-builder/files/2026.1/Rhino-Linux-2026.1-amd64.iso | PASS   |
-| amd64        | 2026-10-03 | k612       |                  | https://iso.biglinux.com.br/biglinux_2026-10-03_k612.iso | PASS   |
-| amd64        | 2026-10-03 | k618       |                  | https://iso.biglinux.com.br/biglinux_2026-10-03_k618.iso | PASS   |
-| amd64        | 2026-10-03 | k72        |                  | https://iso.biglinux.com.br/biglinux_2026-10-03_k72.iso | PASS   |
 | amd64        | 20261030 | gui        |                  | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-gui-20261030.iso | PASS   |
 | amd64        | 20261030 | minimal    |                  | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-minimal-20261030.iso | PASS   |
 | amd64        | 20261030 | text       |                  | https://dlc.openindiana.org/isos/hipster/20261030/OI-hipster-text-20261030.iso | PASS   |
@@ -1801,6 +1812,7 @@
 | amd64        | 2026.12 | small      |                  | https://download.grml.org/grml-small-2026.12-amd64.iso | PASS   |
 | amd64        | 2026.12 | xfce       |                  | https://ftp.fau.de/pclinuxos/iso/pclinuxos64-XFCE-2026.12.iso | PASS   |
 | amd64        | 2026.12.1 | -          |                  | https://sourceforge.net/projects/voidstation/files/2026.12.1/voidstation-2026.12.1-20261206.iso/download | PASS   |
+| amd64        | 2026-12-19 | k73        |                  | https://iso.biglinux.com.br/BigLinux_2026-12-19_k73.iso | PASS   |
 | amd64        | 2026.13 | debian     |                  | https://ftp.fi.muni.cz/pub/linux/slax/Slax-2026/slax-2026.13-64bit-5.iso | PASS   |
 | amd64        | 20.9   | -          |                  | https://cdimage.deepin.com/releases/20.9/deepin-desktop-community-20.9-amd64.iso | PASS   |
 | amd64        | 22.04  | -          |                  | https://cdimage.ubuntu.com/kubuntu/releases/22.04/release/kubuntu-22.04.5-desktop-amd64.iso | PASS   |
