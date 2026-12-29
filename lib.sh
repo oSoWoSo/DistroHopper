@@ -198,14 +198,34 @@ error_not_supported_image() {
 # ---------------------------------------------------------------------------
 # Web functions
 # ---------------------------------------------------------------------------
+# GitHub API requests are rate-limited to 60 requests/hour without a token.
+# Use the authenticated gh CLI when available and fall back to curl otherwise.
+function github_api_available() {
+	command -v gh >/dev/null 2>&1 || return 1
+	[ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ] || gh auth token >/dev/null 2>&1
+}
+
+function github_api_get() {
+	local endpoint="${1#https://api.github.com/}"
+	gh api --method GET "${endpoint}"
+}
+
 # Usage: web_pipe URL [additional curl options...]
 function web_pipe() {
 	local url="${1}"
 	shift
+	if [[ "${url}" == https://api.github.com/* ]] && github_api_available; then
+		github_api_get "${url}"
+		return
+	fi
 	curl --disable --silent --location "$@" "${url}"
 }
 
 function web_pipe_json() {
+	if [[ "${1}" == https://api.github.com/* ]] && github_api_available; then
+		github_api_get "${1}"
+		return
+	fi
 	curl --disable --silent --location --header "Accept: application/json" "${1}"
 }
 
@@ -934,7 +954,7 @@ export -f dh_releases dh_editions
 export -f error_specify_os error_specify_release error_not_supported_release \
 	error_not_supported_lang error_not_supported_argument \
 	error_unable_to_create_dir error_not_supported_image \
-	web_pipe web_pipe_json web_get web_redirect web_check \
+	github_api_available github_api_get web_pipe web_pipe_json web_get web_redirect web_check \
 	cleanup is_valid_language handle_missing validate_release \
 	test_result test_all check_hash zsync_get make_vm_config os_support \
 	qget_list_os qget_show qget_download qget_or_quickget

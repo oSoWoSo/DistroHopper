@@ -446,7 +446,11 @@ function web_pipe() {
 		printf '%s' "${body}"
 		return 0
 	fi
-	body=$(curl --disable --silent --location "$@" "${URL}") || return $?
+	if [[ "${URL}" == https://api.github.com/* ]] && github_api_available; then
+		body=$(github_api_get "${URL}") || return $?
+	else
+		body=$(curl --disable --silent --location "$@" "${URL}") || return $?
+	fi
 	printf '%s' "${body}" | _web_cache_put_body "${key}"
 	printf '%s' "${body}"
 }
@@ -460,7 +464,11 @@ function web_pipe_json() {
 		printf '%s' "${body}"
 		return 0
 	fi
-	body=$(curl --disable --silent --location --header "Accept: application/json" "${URL}") || return $?
+	if [[ "${URL}" == https://api.github.com/* ]] && github_api_available; then
+		body=$(github_api_get "${URL}") || return $?
+	else
+		body=$(curl --disable --silent --location --header "Accept: application/json" "${URL}") || return $?
+	fi
 	printf '%s' "${body}" | _web_cache_put_body "${key}"
 	printf '%s' "${body}"
 }
