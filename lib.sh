@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Locale translation support (replaces deprecated $"..." syntax).
 # Load language strings (vote-style i18n).
 _DH_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,7 +9,6 @@ elif [ -f "${_DH_SCRIPT_DIR}/../lang/en.cfg" ]; then
     source "${_DH_SCRIPT_DIR}/../lang/en.cfg"
 fi
 
-#!/usr/bin/env bash
 #
 # lib.sh — shared functions for web-create and web-deploy
 #
