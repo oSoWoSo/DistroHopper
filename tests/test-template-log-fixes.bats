@@ -220,27 +220,37 @@ setup() {
 	[[ "${lines[1]##* }" =~ ^[[:xdigit:]]{64}$ ]]
 }
 
-@test "Manjaro keeps community metadata parsing for full and minimal images" {
+@test "Manjaro discovers full and minimal community split archives and their SHA256" {
 	run bash -c '
 		web_pipe() {
 			case "$1" in
-				*file-info.json)
-					printf "%s\n" "{\"community\":{\"cinnamon\":{\"image\":\"https://example.com/cinnamon.iso\",\"minimal\":{\"image\":\"https://example.com/cinnamon-minimal.iso\"}}}}";;
-				*.sha512)
-					printf "%064d  image.iso\n" 0;;
+				"https://api.github.com/repos/manjaro/community-editions/releases?per_page=20")
+					cat <<JSON
+[
+  {"tag_name":"newer-i3","assets":[{"name":"manjaro-i3-test.iso.zip"}]},
+  {"tag_name":"cinnamon-test","assets":[
+    {"name":"manjaro-cinnamon-test.iso.z01"},
+    {"name":"manjaro-cinnamon-test.iso.zip"},
+    {"name":"manjaro-cinnamon-minimal-test.iso.zip"}
+  ]}
+]
+JSON
+					;;
+				https://github.com/manjaro/community-editions/releases/download/cinnamon-test/manjaro-cinnamon-test.iso.sha256)
+					printf "%064d  manjaro-cinnamon-test.iso\n" 1;;
+				https://github.com/manjaro/community-editions/releases/download/cinnamon-test/manjaro-cinnamon-minimal-test.iso.sha256)
+					printf "%064d  manjaro-cinnamon-minimal-test.iso\n" 2;;
+				*) return 1;;
 			esac
 		}
 		. "$1/templates/manjaro"
-		RELEASE=cinnamon EDITION=full
-		get_
-		EDITION=minimal
-		get_
+		RELEASE=cinnamon EDITION=full get_ || exit 1
+		RELEASE=cinnamon EDITION=minimal get_
 	' _ "${REPO_ROOT}"
 	[ "${status}" -eq 0 ]
-	[[ "${lines[0]}" == "https://example.com/cinnamon.iso "* ]]
-	[[ "${lines[1]}" == "https://example.com/cinnamon-minimal.iso "* ]]
-	[[ "${lines[0]##* }" =~ ^[[:xdigit:]]{64}$ ]]
-	[[ "${lines[1]##* }" =~ ^[[:xdigit:]]{64}$ ]]
+	[ "${output}" = "$(printf '%s %064d\n%s %064d\n' \
+		'https://github.com/manjaro/community-editions/releases/download/cinnamon-test/manjaro-cinnamon-test.iso.zip' 1 \
+		'https://github.com/manjaro/community-editions/releases/download/cinnamon-test/manjaro-cinnamon-minimal-test.iso.zip' 2)" ]
 }
 
 @test "Manjaro Sway uses its current ISO and checksum index" {
