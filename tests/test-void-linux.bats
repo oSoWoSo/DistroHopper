@@ -21,10 +21,15 @@ teardown() {
 			make_vm_config "${VM_PATH}.iso"
 			bash -n "${VM_PATH}.conf"
 			if [ "$ARCH" = i686 ]; then
-				grep -Fxq '\''arch="i686"'\'' "${VM_PATH}.conf"
+				! grep -q "^arch=" "${VM_PATH}.conf"
 				grep -Fxq '\''boot="legacy"'\'' "${VM_PATH}.conf"
 			else
 				! grep -q "^boot=" "${VM_PATH}.conf"
+				if [ "$ARCH" = arm64 ]; then
+					grep -Fxq '\''arch="aarch64"'\'' "${VM_PATH}.conf"
+				else
+					! grep -q "^arch=" "${VM_PATH}.conf"
+				fi
 			fi
 		done
 	' _ "$REPO_ROOT" "$TEST_DIR"

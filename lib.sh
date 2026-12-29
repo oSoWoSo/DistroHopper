@@ -583,10 +583,8 @@ function make_vm_config() {
 		if [ -n "${ISO_DIR:-}" ] && [[ "${IMAGE_FILE}" == *.iso || "${IMAGE_FILE}" == *.ISO ]]; then
 			mkdir -p "${ISO_DIR}"
 		fi
-		local ARCH_LINE=""
-		if [ -n "${ARCH:-}" ] && [ "${ARCH}" != "amd64" ]; then
-			ARCH_LINE="arch=\"$(_qarch_to_upstream "${ARCH}")\""
-		fi
+		local ARCH_LINE
+		ARCH_LINE="$(qemu_arch_line "${ARCH:-}")"
 		local IMAGE_LINE=""
 		[ -n "${IMAGE_TYPE}" ] && IMAGE_LINE="${IMAGE_TYPE}=\"${IMAGE_PATH}\""
 		cat <<EOF >"${CONF_FILE}"
@@ -1255,6 +1253,18 @@ _qarch_to_upstream() {
 	esac
 }
 export -f _qarch_to_upstream
+
+# Return the quickemu arch= line for a guest architecture, or nothing when the
+# default qemu-system-x86_64 binary handles it natively. 32-bit x86 guests
+# boot under qemu-system-x86_64 with KVM, so an arch line would only make
+# quickemu switch to qemu-system-i386 and fall back to TCG.
+qemu_arch_line() {
+	case "${1:-}" in
+		"" | amd64 | i386 | i586 | i686 | x86) return 0 ;;
+	esac
+	printf 'arch="%s"' "$(_qarch_to_upstream "${1}")"
+}
+export -f qemu_arch_line
 
 # Inverse of _qarch_to_upstream: normalise upstream/quickemu-style architecture
 # names (x86_64, aarch64, ppc64le) to the dh-style names used by templates

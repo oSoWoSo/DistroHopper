@@ -532,10 +532,8 @@ function create_bedrock_from_vm() {
 	fi
 	DISK_PATH="$(realpath "${VM_PATH}/disk.qcow2")"
 	printf -v DISK_QUOTED '%q' "${DISK_PATH}"
-	local ARCH_LINE=""
-	if [ -n "${ARCH:-}" ] && [ "${ARCH}" != "amd64" ]; then
-		ARCH_LINE="arch=\"$(_qarch_to_upstream "${ARCH}")\""
-	fi
+	local ARCH_LINE
+	ARCH_LINE="$(qemu_arch_line "${ARCH:-}")"
 	CONF_FILE="${VM_PATH}.conf"
 	cat > "${CONF_FILE}" <<EOF
 #!${QUICKEMU} --vm
