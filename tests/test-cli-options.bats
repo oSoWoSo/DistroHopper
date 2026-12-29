@@ -39,12 +39,16 @@ teardown() {
 	rm -rf "${TEST_DIR}"
 }
 
+plain_field() {
+	awk -v label="$1:" 'index($0, label) == 1 {sub(/^[^:]+:[[:blank:]]*/, ""); print}' <<< "$output"
+}
+
 @test "show selects editions for the requested architecture and release" {
 	run "${REPO_ROOT}/qget" --show --plain --arch ppc64le --release 43 fedora-linux
 	[ "${status}" -eq 0 ]
-	[[ "${output}" == *"Archs:       amd64 arm64 ppc64el s390x"* ]]
-	[[ "${output}" == *"Releases:    45 44 43"* ]]
-	[[ "${output}" == *"Editions:    KDE Server Workstation"* ]]
+	[ "$(plain_field Archs)" = 'amd64 arm64 ppc64el s390x' ]
+	[ "$(plain_field Releases)" = '45 44 43' ]
+	[ "$(plain_field Editions)" = 'KDE Server Workstation' ]
 	[[ "${output}" == *$'EditionsList:\nKDE\nServer\nWorkstation'* ]]
 }
 
@@ -71,7 +75,7 @@ EOF
 		run env DH_USE_TEMPLATES=yes TEMPLATES_DIR="${TEST_DIR}/templates" \
 			"${REPO_ROOT}/qget" "${args[@]}" --release latest scoped
 		[ "$status" -eq 0 ]
-		[[ "$output" == *"Releases:    latest"* ]]
+		[ "$(plain_field Releases)" = latest ]
 		[[ "$output" == *$'EditionsList:\ndesktop'* ]]
 		[ ! -e "$DISCOVERY_LOG" ]
 	done
@@ -93,16 +97,16 @@ EOF
 	run env DH_USE_TEMPLATES=yes TEMPLATES_DIR="${TEST_DIR}/templates" \
 		"${REPO_ROOT}/qget" --show --plain multiline
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Archs:       amd64 arm64"* ]]
-	[[ "$output" == *"Releases:    new old"* ]]
-	[[ "$output" == *"Editions:    desktop server"* ]]
+	[ "$(plain_field Archs)" = 'amd64 arm64' ]
+	[ "$(plain_field Releases)" = 'new old' ]
+	[ "$(plain_field Editions)" = 'desktop server' ]
 	[[ "$output" == *$'EditionsList:\ndesktop\nserver'* ]]
 	# Architecture-specific discovery must use the same single-line format.
 	run env DH_USE_TEMPLATES=yes TEMPLATES_DIR="${TEST_DIR}/templates" \
 		"${REPO_ROOT}/qget" --show --plain --arch arm64 multiline
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Archs:       amd64 arm64"* ]]
-	[[ "$output" == *"Releases:    new old"* ]]
+	[ "$(plain_field Archs)" = 'amd64 arm64' ]
+	[ "$(plain_field Releases)" = 'new old' ]
 }
 
 @test "show rejects missing architecture and release values promptly" {
