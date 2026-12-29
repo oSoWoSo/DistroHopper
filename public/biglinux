@@ -17,29 +17,28 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="2026-10-03"
-EDITIONS="k612 k618 k72"
-EDITIONS_LIST="k612
-k618
-k72"
+RELEASES="2026-12-19"
+EDITIONS="k73"
+EDITIONS_LIST="k73"
 QEMU_ARCH="amd64"
 
 releases_() {
 	#shellcheck disable=SC2046,SC2005
-	web_pipe "https://iso.biglinux.com.br" | grep -Eo 'biglinux_[0-9]{4}(-[0-9]{2}){2}_k[0-9]{2,3}.iso' | cut -d'_' -f2 | sort -ru | head -n 1
+	web_pipe "https://iso.biglinux.com.br" | grep -Eio 'biglinux_[0-9]{4}(-[0-9]{2}){2}_k[0-9]{2,3}\.iso' | cut -d'_' -f2 | sort -ru | head -n 1
 }
 
 editions_() {
 	#shellcheck disable=SC2046,SC2005
-	web_pipe "https://iso.biglinux.com.br" | grep -Eo "biglinux_$(releases_)_k[0-9]{2,3}.iso" | cut -d'_' -f3 | cut -d'.' -f1 | sort -Vru
+	web_pipe "https://iso.biglinux.com.br" | grep -Eio "biglinux_$(releases_)_k[0-9]{2,3}\.iso" | cut -d'_' -f3 | cut -d'.' -f1 | sort -Vru
 }
 
 get_() {
-	local HASH=""
-	local ISO="biglinux_${RELEASE}_${EDITION}.iso"
+	local ISO HASH=""
+	ISO=$(web_pipe "https://iso.biglinux.com.br" | grep -Eio "biglinux_${RELEASE}_${EDITION}\.iso" | head -n 1)
+	[ -n "${ISO}" ] || return 1
 	local URL="https://iso.biglinux.com.br"
-	HASH=$(web_pipe "${URL}/${ISO}.md5" | grep -Eo '[[:alnum:]]{32}')
-	echo "${URL}/${ISO} ${HASH}"
+	HASH=$(web_pipe "${URL}/${ISO}.md5" | grep -Eo '[[:xdigit:]]{32}' | head -n 1)
+	printf '%s %s\n' "${URL}/${ISO}" "${HASH}"
 }
 
 config_() {
