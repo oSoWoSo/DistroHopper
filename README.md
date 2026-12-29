@@ -238,10 +238,11 @@ If you are running from the checkout without installing, use `./qget` and
 ```
 
 `TODO/all` is an aligned snapshot of the URL checks, sorted alphabetically by OS.
-A single-distro check
-updates that distro's results and keeps the other cached results. `SKIP` means
-there was no URL to check, or no check results are available yet. Running
-without `--test` refreshes metadata without changing the report.
+A single-distro check updates that distro's results and keeps the other cached
+results. Checks for different OSes can run concurrently; updates for the same
+OS and publication of the report are serialized with `flock` (util-linux).
+`SKIP` means there was no URL to check or no check results are available yet.
+Running without `--test` refreshes metadata without changing the report.
 
 Or unattended:
 

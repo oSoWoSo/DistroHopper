@@ -156,3 +156,83 @@ EOF
 	cmp previous-report TODO/all
 	cmp previous-check public/tmp_failed.check
 }
+
+concurrent_checks() {
+	cat >templates/windows-fixture <<'EOF'
+releases_() {
+	echo "$FIXTURE_RELEASE"
+}
+languages_() {
+	I18NS=(English)
+}
+EOF
+	cp templates/windows-fixture templates/windows-other
+	# Pause only the first writer, immediately before its real atomic rename.
+	mv() {
+		if [[ "${@: -1}" == "$PAUSE_MOVE_TO" ]]; then
+			touch first-ready
+			IFS= read -r -t 10 || return 1
+		fi
+		command mv "$@"
+	}
+	export -f mv
+	python3 - "$REPO_ROOT/generate" "$1" <<'PY'
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+generate, scope = sys.argv[1:]
+public = Path(os.environ['PUBLIC_DIR'])
+first_os = 'windows-fixture'
+second_os = 'windows-other' if scope == 'report' else first_os
+pause_at = 'TODO/all' if scope == 'report' else str(public / f'tmp_{first_os}.check')
+
+def start(os_name, release, pause=''):
+    return subprocess.Popen([generate, '-t', os_name], stdin=subprocess.PIPE, text=True,
+                            env=dict(os.environ, FIXTURE_RELEASE=release, PAUSE_MOVE_TO=pause))
+
+def wait_for(path):
+    end = time.monotonic() + 5
+    while not path.exists():
+        assert time.monotonic() < end, f'timed out waiting for {path}'
+        time.sleep(0.02)
+
+first = start(first_os, 'first-release', pause_at)
+second = None
+try:
+    wait_for(Path('first-ready'))
+    second = start(second_os, 'second-release')
+    if scope == 'report':
+        # Different OSes may finish checking while report publication is locked.
+        wait_for(public / f'tmp_{second_os}.check')
+    try:
+        second.wait(timeout=1)
+    except subprocess.TimeoutExpired:
+        pass
+    else:
+        raise AssertionError(f'overlapping {scope} writer exited before the first unlocked')
+finally:
+    first.communicate('\n', timeout=10)
+    if second is not None:
+        second.communicate(timeout=10)
+
+assert first.returncode == second.returncode == 0
+report = Path('TODO/all').read_text()
+assert 'second-release' in report
+if scope == 'report':
+    assert 'first-release' in report
+else:
+    assert 'first-release' not in report
+    assert 'second-release' in (public / f'tmp_{first_os}.check').read_text()
+PY
+}
+
+@test "overlapping checks for different OSes serialize report publication" {
+	concurrent_checks report
+}
+
+@test "overlapping checks for the same OS serialize cache and metadata writes" {
+	concurrent_checks cache
+}

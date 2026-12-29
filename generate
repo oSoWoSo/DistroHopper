@@ -652,8 +652,11 @@ function _test_report_rows() {
 
 function _write_test_report() (
 	set -o pipefail
-	local output=TODO/all tmp
+	local output=TODO/all tmp lock_fd
 	mkdir -p -- "${output%/*}" || return 1
+	# Lock a separate inode before reading any cache, through the final rename.
+	exec {lock_fd}>>"${output%/*}/.all.lock" || return 1
+	flock -x "${lock_fd}" || return 1
 	tmp=$(mktemp "${output}.XXXXXX") || return 1
 	trap 'rm -f -- "${tmp}"' EXIT
 	# Alphabetize the OS key; sort's full-row tie-breaker keeps distinct rows in a fixed order.
@@ -709,16 +712,21 @@ EOF
 	echo ${SUPPORTED}
 }
 
-function _run_one() {
-	local os="${1}"
+function _run_one() (
+	local os="${1}" lock_fd
 	if [ ! -f "${TEMPLATES_DIR}/${os}" ]; then
 		echo "ERROR: OS \"${os}\" not found!"
-		exit 1
+		return 1
 	fi
+	# Protect the scratch files as well as the cache and public metadata.
+	# Different OSes still run concurrently, including in --parallel mode.
+	mkdir -p -- "${PUBLIC_DIR}" || return 1
+	exec {lock_fd}>>"${PUBLIC_DIR}/tmp_${os}.lock" || return 1
+	flock -x "${lock_fd}" || return 1
 	table_clear
 	_iterate_os "${os}" || return
 	write_output "${os}" || true
-}
+)
 
 function _run_parallel() {
 	local max_jobs
