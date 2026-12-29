@@ -97,28 +97,31 @@ setup() {
 	run bash -c '
 		web_pipe() {
 			case "$1" in
-				*t4n-os/rss*)
+				"https://sourceforge.net/projects/t4n-os/rss?path=/")
 					printf "%s\n" \
-						"<title>/T4n-OS_BASE/t4n_os-live-x86_64-20261023-base.iso</title>" \
-						"<title>/T4n-OS_XFCE/t4n_os-live-x86_64-20261023-xfce.iso</title>";;
-				*t4nos-base-sha256sums/download)
-					printf "%064d  t4n_os-live-x86_64-20261023-base.iso\n" 0;;
-				*t4nos-xfce-sha256sums/download)
-					printf "%064d  t4n_os-live-x86_64-20261023-xfce.iso\n" 0;;
+						"<link>https://sourceforge.net/projects/t4n-os/files/BASE/t4n_os-live-x86_64-20261023-base.iso/download</link>" \
+						"<link>https://sourceforge.net/projects/t4n-os/files/COSMIC/t4n_os-live-x86_64-20261023-cosmic.iso/download</link>" \
+						"<link>https://sourceforge.net/projects/t4n-os/files/XFCE/t4n_os-live-x86_64-20261023-xfce.iso/download</link>";;
+				https://downloads.sourceforge.net/project/t4n-os/BASE/sha256sum.txt)
+					printf "%064d  other.iso\n%064d  t4n_os-live-x86_64-20261023-base.iso\n" 0 1;;
+				https://downloads.sourceforge.net/project/t4n-os/COSMIC/sha256sum.txt)
+					printf "%064d *t4n_os-live-x86_64-20261023-cosmic.iso\n" 2;;
+				https://downloads.sourceforge.net/project/t4n-os/XFCE/sha256sum.txt)
+					printf "%064d  t4n_os-live-x86_64-20261023-xfce.iso\n" 3;;
+				*) return 1;;
 			esac
 		}
 		. "$1/templates/t4n-os"
-		printf "%s\n" "$(editions_)"
-		EDITION=base get_
-		EDITION=xfce get_
+		editions_ || exit 1
+		for edition in base cosmic xfce; do
+			EDITION="$edition" get_ || exit 1
+		done
 	' _ "${REPO_ROOT}"
 	[ "${status}" -eq 0 ]
-	[ "${lines[0]}" = "base" ]
-	[ "${lines[1]}" = "xfce" ]
-	[[ "${lines[2]}" == "https://sourceforge.net/projects/t4n-os/files/T4n-OS_BASE/t4n_os-live-x86_64-20261023-base.iso/download "* ]]
-	[[ "${lines[3]}" == "https://sourceforge.net/projects/t4n-os/files/T4n-OS_XFCE/t4n_os-live-x86_64-20261023-xfce.iso/download "* ]]
-	[[ "${lines[2]##* }" =~ ^[[:xdigit:]]{64}$ ]]
-	[[ "${lines[3]##* }" =~ ^[[:xdigit:]]{64}$ ]]
+	[ "${output}" = "$(printf 'base\ncosmic\nxfce\n%s %064d\n%s %064d\n%s %064d\n' \
+		'https://downloads.sourceforge.net/project/t4n-os/BASE/t4n_os-live-x86_64-20261023-base.iso' 1 \
+		'https://downloads.sourceforge.net/project/t4n-os/COSMIC/t4n_os-live-x86_64-20261023-cosmic.iso' 2 \
+		'https://downloads.sourceforge.net/project/t4n-os/XFCE/t4n_os-live-x86_64-20261023-xfce.iso' 3)" ]
 }
 
 @test "NixOS omits unavailable editions and never emits an error as a checksum" {
