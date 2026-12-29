@@ -17,11 +17,13 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="2026.12 2026.09 unstable testing"
+RELEASES="2026.12 2026.09 2026.04 2025.12 2025.08 unstable testing"
 EDITIONS="full small"
 EDITIONS_LIST="full
 small"
 QEMU_ARCH="amd64 arm64"
+
+RELEASES_amd64="2026.12 2026.09 unstable testing"
 
 arch_() {
 	echo amd64 arm64

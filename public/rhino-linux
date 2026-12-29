@@ -21,7 +21,7 @@ RELEASES="2026.1 2025.4 2025.3 2025.2 2025.1 2024.2 2024.1 2023.4 2023.3 2023.2 
 EDITIONS="lomiri unicorn"
 EDITIONS_LIST="lomiri
 unicorn"
-QEMU_ARCH="amd64"
+QEMU_ARCH="amd64 arm64"
 
 _release_editions_() {
 	case "${1:-}" in
@@ -31,11 +31,22 @@ _release_editions_() {
 		"amd64|2025.4")	 echo "unicorn" ;;
 		"amd64|2024.2")	 echo "unicorn" ;;
 		"amd64|2024.1")	 echo "unicorn" ;;
+		"arm64|2024.2")	 echo "unicorn" ;;
+		"arm64|2024.1")	 echo "unicorn" ;;
 		"amd64|2026.1")	 echo "lomiri unicorn" ;;
+		"arm64|2025.4")	 echo "unicorn" ;;
+		"arm64|2025.2")	 echo "unicorn" ;;
+		"arm64|2025.3")	 echo "unicorn" ;;
+		"arm64|2025.1")	 echo "unicorn" ;;
+		"arm64|2026.1")	 echo "lomiri unicorn" ;;
 		"amd64|2023.4")	 echo "unicorn" ;;
 		"amd64|2023.1")	 echo "unicorn" ;;
 		"amd64|2023.2")	 echo "unicorn" ;;
 		"amd64|2023.3")	 echo "unicorn" ;;
+		"arm64|2023.1")	 echo "unicorn" ;;
+		"arm64|2023.2")	 echo "unicorn" ;;
+		"arm64|2023.3")	 echo "unicorn" ;;
+		"arm64|2023.4")	 echo "unicorn" ;;
 		*) return 1 ;;
 	esac
 }
@@ -51,7 +62,7 @@ editions_() {
 	esac
 }
 
-archs_() {
+arch_() {
 	echo amd64 arm64
 }
 

@@ -1,0 +1,75 @@
+# Template file for 'lcos'
+OSNAME="lcos"
+PRETTY="LCOS"
+LOGO=""
+ICON="lcos.png"
+ICON_ONLINE=""
+CATEGORY="Desktop, Live Medium"
+BASEDOF="Devuan"
+DESCRIPTION="The Lunduke Computer Operating System, a Devuan-based Linux distribution without systemd"
+HOMEPAGE="https://github.com/BryanLunduke/LCOS"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+LCOS_RELEASES_URL="https://api.github.com/repos/BryanLunduke/LCOS/releases"
+
+RELEASES="1.1-Beta-1 1.0.2 1.0.1 1.0.0 0.9.7 0.9.6 0.9.5 0.9.4 0.9.3 0.9.2 0.9.1 0.9 0.8 0.7.1 0.7 0.6 0.5 0.4 0.3 0.2 0.1"
+QEMU_ARCH="amd64"
+
+_lcos_release_page() {
+	web_pipe "${LCOS_RELEASES_URL}?per_page=100&page=${1}" --fail
+}
+
+releases_() {
+	local page=1 data count versions="" page_versions
+	while true; do
+		data=$(_lcos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		page_versions=$(jq -r '
+			.[] | select(.draft != true)
+			| select(any((.assets // [])[]; (.name | ascii_downcase | endswith(".iso"))))
+			| .tag_name
+		' <<<"${data}") || return 1
+		if [ -n "${page_versions}" ]; then
+			[ -n "${versions}" ] && versions+=$'\n'
+			versions+="${page_versions}"
+		fi
+		[ "${count}" -lt 100 ] && break
+		((page++))
+	done
+	[ -n "${versions}" ] || return 0
+	printf '%s\n' "${versions}" | paste -sd ' ' -
+}
+
+get_() {
+	local page=1 data count match line
+	while true; do
+		data=$(_lcos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		match=$(jq -c --arg tag "${RELEASE}" '
+			([.[] | select(.tag_name == $tag)][0]) // null
+		' <<<"${data}") || return 1
+		if [ "${match}" != "null" ]; then
+			line=$(jq -er '
+				([.assets[] | select(.name | ascii_downcase | endswith(".iso"))]
+					| select(length == 1) | .[0])
+				| select((.digest // "") | test("^sha256:[0-9a-fA-F]{64}$"))
+				| "\(.browser_download_url) \(.digest[7:] | ascii_downcase)"
+			' <<<"${match}") || return 1
+			printf '%s\n' "${line}"
+			return 0
+		fi
+		[ "${count}" -lt 100 ] && return 1
+		((page++))
+	done
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
