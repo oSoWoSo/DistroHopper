@@ -519,7 +519,11 @@ _read_supported_vars() {
 		# without executing any template code or upstream requests.
 		_read_pub_vars <(awk -v name="$name" '
 			{ sub(/^[[:space:]]+/, "") }
-			/^OSNAME=/ { selected = ($0 == "OSNAME=\"" name "\"") }
+			/^OSNAME=/ {
+				value = substr($0, length("OSNAME=") + 1)
+				gsub(/^"|"$/, "", value)
+				selected = (value == name)
+			}
 			/^;;/ { selected = 0 }
 			selected { print }
 		' "$file")

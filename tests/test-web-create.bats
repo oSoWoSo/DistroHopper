@@ -68,6 +68,24 @@ teardown() {
 	[[ "$output" == *'data-osname="kubuntu"'* ]]
 }
 
+@test "catalog fallback reads unquoted template metadata" {
+	cat > "${TEST_DIR}/templates/legacy" <<'EOF'
+OSNAME=legacy
+PRETTY=Legacy Linux
+ICON=""
+ICON_ONLINE=""
+CATEGORY=Beginner
+BASEDOF=Debian
+DESCRIPTION="Legacy fixture"
+HOMEPAGE="https://example.com"
+EOF
+	run env PUBLIC_DIR="${TEST_DIR}/public" TEMPLATES_DIR="${TEST_DIR}/templates" \
+		bash -c 'source "$1"; _generate_distro_cards' _ "${REPO_ROOT}/web-create"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *'data-osname="legacy"'* ]]
+	[[ "$output" == *'data-osname="sample"'* ]]
+}
+
 @test "local icon URLs change when icon contents change" {
 	mkdir -p "${TEST_DIR}/icons" "${TEST_DIR}/website"
 	printf '<svg/>' > "${TEST_DIR}/icons/sample.svg"
