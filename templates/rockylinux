@@ -1,0 +1,83 @@
+# Template file for 'rockylinux'
+OSNAME="rockylinux"
+PRETTY="Rocky Linux"
+LOGO=" "
+ICON="rocky.svg"
+CATEGORY="Desktop, Server"
+BASEDOF="RHEL"
+HOMEPAGE="https://rockylinux.org"
+DESCRIPTION="Open-source enterprise operating system designed to be 100% bug-for-bug compatible with Red Hat Enterprise Linux"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	local arch listing release root="https://download.rockylinux.org/pub/rocky"
+	local found=""
+	arch="${ARCH:-amd64}"
+	listing=$(web_pipe "${root}/" 2>/dev/null) || return 1
+	for release in $(printf '%s\n' "${listing}" | grep -oE 'href="[0-9]+\.[0-9]+/"' | cut -d'"' -f2 | tr -d '/' | sort -Vru); do
+		if printf '%s\n' "$(web_pipe "${root}/${release}/isos/$(_qarch_to_upstream "${arch}")/" 2>/dev/null)" | grep -qE 'href="Rocky-[^"]+\.iso"'; then
+			found+="${found:+ }${release}"
+		fi
+	done
+	printf '%s\n' "${found}"
+}
+
+function editions_() {
+	local release="${RELEASE:-}" edition found="" arch qarch
+	arch="${ARCH:-amd64}"
+	qarch=$(_qarch_to_upstream "${arch}")
+	if [ -z "${release}" ]; then
+		release=$(RELEASE= releases_ | awk '{print $1}')
+	fi
+	[ -n "${release}" ] || return 1
+	for edition in boot dvd minimal; do
+		if _rocky_resolve "${release}" "${edition}" "${qarch}" >/dev/null 2>&1; then
+			found+="${found:+ }${edition}"
+		fi
+	done
+	echo "${found}"
+}
+
+function _rocky_resolve() {
+	local release="$1" edition="$2" qarch="$3"
+	local base="https://download.rockylinux.org/pub/rocky/${release}/isos/${qarch}"
+	local listing filename="" candidates hash checksums suffix
+	case "${edition}" in
+		boot | minimal) suffix="${edition}" ;;
+		dvd) suffix='dvd1?' ;;
+		*) return 1 ;;
+	esac
+	listing=$(web_pipe "${base}/" 2>/dev/null) || return 1
+	candidates=$(printf '%s\n' "${listing}" | grep -oE 'href="Rocky-[^"]+\.iso"' | cut -d'"' -f2)
+	# Prefer the plain release filename, then the newest rebuilt ISO.
+	filename=$(printf '%s\n' "${candidates}" | grep -E "^Rocky-${release}-${qarch}-${suffix}\.iso$" | head -n 1)
+	if [ -z "${filename}" ]; then
+		filename=$(printf '%s\n' "${candidates}" | grep -E "^Rocky-${release}-[0-9]+(\.[0-9]+)*-${qarch}-${suffix}\.iso$" | sort -Vr | head -n 1)
+	fi
+	[ -n "${filename}" ] || return 1
+	checksums=$(web_pipe "${base}/CHECKSUM" 2>/dev/null) || checksums=""
+	hash=$(printf '%s\n' "${checksums}" | awk -v iso="${filename}" '$1 == "SHA256" && $2 == "(" iso ")" && $3 == "=" && length($4) == 64 && $4 ~ /^[0-9a-fA-F]+$/ { print $4; exit }')
+	if [ -z "${hash}" ]; then
+		checksums=$(web_pipe "${base}/SHA256SUMS" 2>/dev/null) || checksums=""
+		hash=$(printf '%s\n' "${checksums}" | awk -v iso="${filename}" 'length($1) == 64 && $1 ~ /^[0-9a-fA-F]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	fi
+	[ -n "${hash}" ] || return 1
+	printf '%s/%s %s\n' "${base}" "${filename}" "${hash}"
+}
+
+function get_() {
+	local resolved
+	resolved=$(_rocky_resolve "${RELEASE}" "${EDITION}" "$(_qarch_to_upstream "${ARCH:-amd64}")") || return 1
+	echo "${resolved}"
+}
+
+function arch_() {
+	echo amd64 arm64 ppc64el riscv64 s390x
+}
+
+function config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
