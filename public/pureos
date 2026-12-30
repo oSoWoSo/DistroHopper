@@ -23,46 +23,38 @@ EDITIONS_LIST="gnome
 plasma"
 QEMU_ARCH="amd64"
 
+_pureos_images_() {
+	local url
+	local name_pattern='^pureos-([0-9]+([.][0-9]+)*)-([a-z0-9-]+)-live-[0-9]+_amd64\.iso$'
+	while IFS= read -r url; do
+		if [[ ${url##*/} =~ $name_pattern ]]; then
+			printf '%s %s %s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[3]}" "$url"
+		fi
+	done < <(web_pipe 'https://www.pureos.net/download/' --fail |
+		grep -oE "https://storage\\.puri\\.sm/pureos/images/[^\"'<>[:space:]]+\\.iso[\"'<>[:space:]]" |
+		sed 's/.$//')
+}
+
 releases_() {
-	local url iso_ver
-	url=$(web_pipe "https://www.pureos.net/download/" \
-		| grep -oP 'pureos-\K[0-9]+(?=-gnome-live-)' \
-		| head -1)
-	[ -n "$url" ] && echo "$url"
+	_pureos_images_ | cut -d ' ' -f1 | LC_ALL=C sort -Vr | uniq | paste -sd ' ' -
 }
 
 editions_() {
-	# Editions are listed as separate download links on the page.
-	web_pipe "https://www.pureos.net/download/" \
-		| grep -oP 'pureos-[0-9]+-\K[^-]+(?=-live-)' \
-		| sort -u
+	_pureos_images_ | awk -v release="${RELEASE:-}" 'release == "" || "v" $1 == "v" release {print $2}' |
+		LC_ALL=C sort -u | paste -sd ' ' -
 }
 
 get_() {
-	local iso_url codename ver_date version edition build_date
-	iso_url=$(web_pipe "https://www.pureos.net/download/" \
-		| grep -oP 'href="\Khttps://storage[^"]*\.iso[^"]*' \
-		| head -1)
-	[ -z "$iso_url" ] && return
-
-	# Parse URL components: .../images/{CODENAME}/{YYYY.MM}/{EDITION}/pureos-{VERSION}-{EDITION}-live-{YYYYMMDD}_amd64.iso
-	# cut -d'/' fields: 1=https: 2='' 3=host 4=pureos 5=images 6=codename 7=ver_date 8=edition 9=filename
-	codename=$(echo "$iso_url" | cut -d'/' -f6)
-	ver_date=$(echo "$iso_url"   | cut -d'/' -f7)
-	edition=$(echo "$iso_url"    | cut -d'/' -f8)
-	version=$(echo "$iso_url"    | grep -oP 'pureos-\K[0-9]+(?=-)')
-	build_date=$(echo "$iso_url" | grep -oP 'live-\K[0-9]+(?=_amd64)')
-
-	# Reconstruct the URL using the requested RELEASE version and EDITION.
-	# EDITION is set by get_entries_ loop; RELEASE is the PureOS major version.
-	local iso_name="pureos-${version}-${EDITION}-live-${build_date}_amd64.iso"
-	local url="https://storage.puri.sm/pureos/images/${codename}/${ver_date}/${EDITION}/${iso_name}"
-	local hash_url="https://storage.puri.sm/pureos/images/${codename}/${ver_date}/${EDITION}/${iso_name%.iso}.checksums_sha256.txt"
-	local hash
-	hash=$(web_pipe "$hash_url" 2>/dev/null \
-		| grep -m1 "\.iso$" | awk '{print $1}')
-
-	[ -n "$url" ] && echo "${url} ${hash}"
+	local url hash
+	url=$(_pureos_images_ | awk -v release="$RELEASE" -v edition="${EDITION,,}" \
+		'"v" $1 == "v" release && $2 == edition && !found++ {print $3}')
+	[[ -n "$url" ]] || return 1
+	hash=$(web_pipe "${url%.iso}.checksums_sha256.txt" --fail |
+		awk -v iso="${url##*/}" 'NF == 2 && length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ {
+			sub(/^\*?(\.\/)?/, "", $2); if ($2 == iso) {print $1; exit}
+		}')
+	[[ -n "$hash" ]] || return 1
+	printf '%s %s\n' "$url" "$hash"
 }
 
 releases_() {
