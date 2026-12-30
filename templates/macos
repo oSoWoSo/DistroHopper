@@ -11,22 +11,68 @@ CREDENTIALS="-"
 GPG=""
 RSS=""
 DW=""
-RELEASES="mojave catalina big-sur monterey ventura sonoma"
 GUEST="macos"
 IMAGE_TYPE="img"
 
 function releases_() {
-    echo mojave catalina big-sur monterey ventura sonoma
+    echo mojave catalina big-sur monterey ventura sonoma sequoia tahoe
 }
 
 function generate_id() {
     local macRecoveryID=""
     local TYPE="${1}"
+    local i
     local valid_chars=("0" "1" "2" "3" "4" "5" "6" "7" "8" "9" "A" "B" "C" "D" "E" "F")
     for ((i=0; i<TYPE; i++)); do
         macRecoveryID+="${valid_chars[$((RANDOM % 16))]}"
     done
     echo "${macRecoveryID}"
+}
+
+function _macos_install_boot_file_() {
+    (
+        local url="$1" hash="$2" file="${1##*/}" tmp actual
+        tmp=$(mktemp -d "${VM_PATH}/${file}.XXXXXX") || exit 1
+        trap 'rm -rf -- "$tmp"' EXIT
+        web_get "$url" "$tmp" || exit 1
+        actual=$(sha256sum -- "$tmp/$file") || exit 1
+        if [[ ${actual%% *} != "$hash" ]]; then
+            printf 'ERROR! %s SHA-256 mismatch.\n' "$file" >&2
+            exit 1
+        fi
+        mv -n -- "$tmp/$file" "${VM_PATH}/$file"
+    )
+}
+
+function _macos_asset_() {
+    local url="$1" token="$2" status
+    shift 2
+    # Do not let a redirect carry the asset cookie to another host.
+    status=$(curl --disable --fail --show-error --progress-bar --connect-timeout 20 \
+        --user-agent 'InternetRecovery/1.0' --header @- \
+        --write-out '%{http_code}' "$@" -- "$url" <<< "Cookie: AssetToken=${token}") || return 1
+    [[ $status == 200 ]]
+}
+
+function _macos_response_field_() {
+    awk -v key="$1" '{sub(/\r$/, "")} $1 == key {n++; if (NF == 2) value=$2}
+        END {if (n == 1) print value}'
+}
+
+function _macos_fetch_recovery_() {
+    (
+        local dest="$1" verifier="$2" tmp
+        if [ -d "$dest/RecoveryImage.dmg" ] || [ -d "$dest/RecoveryImage.chunklist" ]; then
+            printf 'ERROR! Recovery download destination contains a directory in place of a recovery file.\n' >&2
+            exit 1
+        fi
+        tmp=$(mktemp -d "${dest}/Recovery.XXXXXX") || exit 1
+        trap 'rm -rf -- "$tmp"' EXIT
+        _macos_asset_ "$downloadLink" "$downloadSession" --output "$tmp/RecoveryImage.dmg" &&
+            _macos_asset_ "$chunkListLink" "$chunkListSession" --output "$tmp/RecoveryImage.chunklist" &&
+            "$verifier" "$tmp" || { printf 'ERROR! Recovery download or verification failed.\n' >&2; exit 1; }
+        mv -- "$tmp/RecoveryImage.dmg" "$tmp/RecoveryImage.chunklist" "$dest/"
+    )
 }
 
 function get_() {
@@ -37,11 +83,13 @@ function get_() {
     local chunkListLink=""
     local chunkListSession=""
     local BOARD_ID=""
-    local CWD=""
     local CHECK=""
-    local CHUNKCHECK=""
     local MLB="00000000000000000"
     local OS_TYPE="default"
+    # Match the OpenCore release in the bundled Quickget.
+    local opencore='https://github.com/quickemu-project/quickemu-opencore/releases/download/v0.2.0/OpenCore.qcow2'
+    local opencore_hash='df9c05b70e617866050f0f698040613eaaa82a7b79951eafd89f44d1757abfc7'
+    local firmware='https://github.com/kholia/OSX-KVM/raw/da4b23b5e92c5b939568700034367e8b7649fe90'
 
     case ${RELEASE} in
         lion|10.7)
@@ -71,79 +119,118 @@ function get_() {
         catalina|10.15)
             BOARD_ID="Mac-00BE6ED71E35EB86";;
         big-sur|11)
-            BOARD_ID="Mac-42FD25EABCABB274";;
+            BOARD_ID="Mac-2BD1B31983FE1663";;
         monterey|12)
-            BOARD_ID="Mac-E43C1C25D4880AD6";;
+            BOARD_ID="Mac-B809C3757DA9BB8D"
+            OS_TYPE="latest";;
         ventura|13)
-            BOARD_ID="Mac-BE088AF8C5EB4FA2";;
+            BOARD_ID="Mac-4B682C642B45593E"
+            OS_TYPE="latest";;
         sonoma|14)
-            BOARD_ID="Mac-53FDB3D8DB8CA971";;
-        *) echo "ERROR! Unknown release: ${RELEASE}"
-           releases_macos
-           exit 1;;
+            BOARD_ID="Mac-827FAC58A8FDFA22";;
+        sequoia|15)
+            BOARD_ID="Mac-7BA5B2D9E42DDD94";;
+        tahoe|26)
+            BOARD_ID="Mac-CFF7D910A743CAAF"
+            OS_TYPE="latest";;
+        *) printf 'ERROR! Unknown release: %s\n' "$RELEASE" >&2
+           return 1;;
     esac
 
-    CWD="$(dirname "${0}")"
-    if [ -x "${CWD}/chunkcheck" ]; then
-        CHUNKCHECK="${CWD}/chunkcheck"
-    elif [ -x "$(command -v chunkcheck)" ]; then
-        CHUNKCHECK="$(command -v chunkcheck)"
+    if [[ ! ${OPERATION:-} =~ ^(show|test|download)$ ]] && [ -d "${VM_PATH}/RecoveryImage.img" ]; then
+        printf 'ERROR! RecoveryImage.img is a directory in %s.\n' "$VM_PATH" >&2
+        return 1
     fi
-
-    appleSession=$(curl --disable -v -H "Host: osrecovery.apple.com" \
-                           -H "Connection: close" \
-                           -A "InternetRecovery/1.0" https://osrecovery.apple.com/ 2>&1 | tr ';' '\n' | awk -F'session=|;' '{print $2}' | grep 1)
-    info=$(curl --disable -s -X POST -H "Host: osrecovery.apple.com" \
-                           -H "Connection: close" \
-                           -A "InternetRecovery/1.0" \
-                           -b "session=\"${appleSession}\"" \
-                           -H "Content-Type: text/plain" \
-                           -d $'cid='"$(generate_id 16)"$'\nsn='${MLB}$'\nbid='${BOARD_ID}$'\nk='"$(generate_id 64)"$'\nfg='"$(generate_id 64)"$'\nos='${OS_TYPE} \
-                           https://osrecovery.apple.com/InstallationPayload/RecoveryImage | tr ' ' '\n')
-    downloadLink=$(echo "$info" | grep 'oscdn' | grep 'dmg')
-    downloadSession=$(echo "$info" | grep 'expires' | grep 'dmg')
-    chunkListLink=$(echo "$info" | grep 'oscdn' | grep 'chunklist')
-    chunkListSession=$(echo "$info" | grep 'expires' | grep 'chunklist')
-
-    if [ "${OPERATION}" == "show" ]; then
-        test_result "${OS}" "${ARCH:-amd64}" "${RELEASE}" "" "${downloadLink}" | tee -a "public/tmp_${OS}"
-        exit 0
-    elif [ "${OPERATION}" == "test" ]; then
-        CHECK=$(web_check "${downloadLink}" --header "Host: oscdn.apple.com" --header "Connection: close" --header "User-Agent: InternetRecovery/1.0" --header "Cookie: AssetToken=${downloadSession}" && echo "PASS" || echo "FAIL")
-        test_result "${OS}" "${ARCH:-amd64}" "${RELEASE}" "" "${downloadLink}" "${CHECK}" | tee -a "public/tmp_${OS}"
-        exit 0
-    elif [ "${OPERATION}" == "download" ]; then
-        echo "Downloading macOS (${RELEASE^}) RecoveryImage"
-        echo " - URL: ${downloadLink}"
-        web_get "${downloadLink}" "${VM_PATH}" RecoveryImage.dmg --header "Host: oscdn.apple.com" --header "Connection: close" --header "User-Agent: InternetRecovery/1.0" --header "Cookie: AssetToken=${downloadSession}" || return $?
-        web_get "${chunkListLink}" "${VM_PATH}" RecoveryImage.chunklist --header "Host: oscdn.apple.com" --header "Connection: close" --header "User-Agent: InternetRecovery/1.0" --header "Cookie: AssetToken=${chunkListSession}" || return $?
-        VM_PATH="$(pwd)"
-    else
-        if [ ! -e "${VM_PATH}/RecoveryImage.chunklist" ]; then
-            echo "Downloading macOS (${RELEASE^}) RecoveryImage"
-            echo " - URL: ${downloadLink}"
-            web_get "${downloadLink}" "${VM_PATH}" RecoveryImage.dmg --header "Host: oscdn.apple.com" --header "Connection: close" --header "User-Agent: InternetRecovery/1.0" --header "Cookie: AssetToken=${downloadSession}" || return $?
-            web_get "${chunkListLink}" "${VM_PATH}" RecoveryImage.chunklist --header "Host: oscdn.apple.com" --header "Connection: close" --header "User-Agent: InternetRecovery/1.0" --header "Cookie: AssetToken=${chunkListSession}" || return $?
-            if ! "${CHUNKCHECK}" "${VM_PATH}" 2> /dev/null; then
-                echo " - WARNING! Verification failed, continuing anyway"
-            else
-                echo " - Verification passed"
-            fi
-
-            if [ -e "${VM_PATH}/RecoveryImage.dmg" ] && [ ! -e "${VM_PATH}/RecoveryImage.img" ]; then
-                echo " - Converting RecoveryImage.dmg"
-                ${QEMU_IMG} convert "${VM_PATH}/RecoveryImage.dmg" -O raw "${VM_PATH}/RecoveryImage.img" 2>/dev/null
-            fi
-            rm "${VM_PATH}/RecoveryImage.dmg" "${VM_PATH}/RecoveryImage.chunklist"
-            echo " - RecoveryImage.img is ready."
-        fi
-        echo "Downloading OpenCore & UEFI firmware"
-        web_get "https://github.com/kholia/OSX-KVM/raw/master/OpenCore/OpenCore.qcow2" "${VM_PATH}" || return $?
-        web_get "https://github.com/kholia/OSX-KVM/raw/master/OVMF_CODE.fd" "${VM_PATH}" || return $?
-        if [ ! -e "${VM_PATH}/OVMF_VARS-1920x1080.fd" ]; then
-            web_get "https://github.com/kholia/OSX-KVM/raw/master/OVMF_VARS-1920x1080.fd" "${VM_PATH}" || return $?
+    if [[ ${OPERATION:-} =~ ^(show|test|download)$ ]] || [ ! -s "${VM_PATH}/RecoveryImage.img" ]; then
+        appleSession=$(curl --disable --fail --silent --show-error --max-time 30 \
+            --dump-header - --output /dev/null -A 'InternetRecovery/1.0' https://osrecovery.apple.com/ |
+            sed -nE 's/^[Ss]et-[Cc]ookie: *session=([^;[:space:]]+).*/\1/p')
+        [ -n "$appleSession" ] || return 1
+        info=$(curl --disable --fail --silent --show-error --max-time 30 \
+            -A 'InternetRecovery/1.0' --header @- -H 'Content-Type: text/plain' \
+            -d $'cid='"$(generate_id 16)"$'\nsn='"${MLB}"$'\nbid='"${BOARD_ID}"$'\nk='"$(generate_id 64)"$'\nfg='"$(generate_id 64)"$'\nos='"${OS_TYPE}" \
+            https://osrecovery.apple.com/InstallationPayload/RecoveryImage <<< "Cookie: session=${appleSession}") || return 1
+        downloadLink=$(_macos_response_field_ AU: <<< "$info")
+        downloadSession=$(_macos_response_field_ AT: <<< "$info")
+        chunkListLink=$(_macos_response_field_ CU: <<< "$info")
+        chunkListSession=$(_macos_response_field_ CT: <<< "$info")
+        # Honor Apple's asset URLs: the recovery CDN can advertise HTTP-only links.
+        local recovery_url='^https?://oscdn\.apple\.com/[^[:space:]]+$'
+        if [[ ! $downloadLink =~ $recovery_url || ! $chunkListLink =~ $recovery_url ||
+              -z $downloadSession || -z $chunkListSession ||
+              $downloadSession == *[[:cntrl:]]* || $chunkListSession == *[[:cntrl:]]* ]]; then
+            printf 'ERROR! No usable macOS recovery image for %s.\n' "$RELEASE" >&2
+            return 1
         fi
     fi
+
+    case ${OPERATION:-} in
+        show)
+            test_result "$OS" "$RELEASE" '' "$downloadLink"
+            return ;;
+        test)
+            CHECK=FAIL
+            if _macos_asset_ "$downloadLink" "$downloadSession" --silent --head --output /dev/null --max-time 30 &&
+               _macos_asset_ "$chunkListLink" "$chunkListSession" --silent --head --output /dev/null --max-time 30 &&
+               web_check "$opencore" && web_check "$firmware/OVMF_CODE.fd" && web_check "$firmware/OVMF_VARS-1920x1080.fd"; then
+                CHECK=PASS
+            fi
+            test_result "$OS" "$RELEASE" '' "$downloadLink" "$CHECK"
+            return ;;
+    esac
+
+    local chunkcheck
+    if [ "${OPERATION:-}" == download ] || [ ! -s "${VM_PATH}/RecoveryImage.img" ]; then
+        chunkcheck="${SCRIPT_DIR:-$(dirname -- "$0")}/chunkcheck"
+        if [ ! -x "$chunkcheck" ]; then
+            chunkcheck=$(command -v chunkcheck) || { printf 'ERROR! chunkcheck is required.\n' >&2; return 1; }
+        fi
+    fi
+    if [ "${OPERATION:-}" == download ]; then
+        _macos_fetch_recovery_ "$PWD" "$chunkcheck"
+        return
+    fi
+
+    mkdir -p -- "$VM_PATH" || return 1
+    if [ ! -s "${VM_PATH}/RecoveryImage.img" ]; then
+        local qemu_img tmp
+        qemu_img=$(command -v qemu-img) || { printf 'ERROR! qemu-img is required.\n' >&2; return 1; }
+        if [ ! -s "${VM_PATH}/RecoveryImage.dmg" ] || [ ! -s "${VM_PATH}/RecoveryImage.chunklist" ] ||
+           ! "$chunkcheck" "$VM_PATH" 2>/dev/null; then
+            printf 'Downloading macOS (%s) recovery image\n' "${RELEASE^}"
+            _macos_fetch_recovery_ "$VM_PATH" "$chunkcheck" || return 1
+        fi
+        tmp=$(mktemp "${VM_PATH}/RecoveryImage.XXXXXX") || return 1
+        if ! "$qemu_img" convert "${VM_PATH}/RecoveryImage.dmg" -O raw "$tmp" || [ ! -s "$tmp" ] ||
+           ! mv -- "$tmp" "${VM_PATH}/RecoveryImage.img"; then
+            rm -f -- "$tmp"
+            printf 'ERROR! Recovery image conversion failed.\n' >&2
+            return 1
+        fi
+        rm -- "${VM_PATH}/RecoveryImage.dmg" "${VM_PATH}/RecoveryImage.chunklist"
+    fi
+
+    if [ ! -e "${VM_PATH}/OpenCore.qcow2" ] && [ ! -L "${VM_PATH}/OpenCore.qcow2" ] &&
+       [ ! -e "${VM_PATH}/ESP.qcow2" ] && [ ! -L "${VM_PATH}/ESP.qcow2" ]; then
+        _macos_install_boot_file_ "$opencore" "$opencore_hash" || return 1
+    fi
+    local boot_file="${VM_PATH}/OpenCore.qcow2"
+    [ -e "$boot_file" ] || boot_file="${VM_PATH}/ESP.qcow2"
+    if [ ! -f "$boot_file" ] || [ ! -s "$boot_file" ]; then
+        printf 'ERROR! No usable macOS bootloader in %s.\n' "$VM_PATH" >&2
+        return 1
+    fi
+    local file hash
+    while read -r hash file; do
+        if [ ! -e "${VM_PATH}/$file" ] && [ ! -L "${VM_PATH}/$file" ]; then
+            _macos_install_boot_file_ "$firmware/$file" "$hash" || return 1
+        fi
+        if [ ! -f "${VM_PATH}/$file" ] || [ ! -s "${VM_PATH}/$file" ]; then
+            printf 'ERROR! Move unusable firmware aside: %s/%s\n' "$VM_PATH" "$file" >&2
+            return 1
+        fi
+    done <<< '52a625db5a45329bf8005232db33e94781787d92ae8d088f2f73332dd4ded3a9 OVMF_CODE.fd
+6ed987af3a3c155be71665f510eae3e007eda9b8b94afd59d45e91c4a11565cc OVMF_VARS-1920x1080.fd'
     make_vm_config RecoveryImage.img
 }
 
@@ -154,9 +241,4 @@ function config_() {
     if [ "${RELEASE}" == "monterey" ]; then
         echo "cpu_cores=2" >> "${CONF_FILE}"
     fi
-}
-
-function get_entries_() {
-    local OS="$1" ARCH="$2" RELEASE="$3" OPERATION="$4" PUBLIC_DIR="$5" TEMPLATES_DIR="$6"
-    (get_) | tee -a "${PUBLIC_DIR}/tmp_${OS}"
 }
