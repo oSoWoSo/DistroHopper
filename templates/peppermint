@@ -1,0 +1,46 @@
+# Template file for 'peppermint'
+OSNAME="peppermint"
+PRETTY="PeppermintOS"
+LOGO=""
+ICON="peppermint.svg"
+CATEGORY="Beginner"
+BASEDOF="Devuan"
+HOMEPAGE="https://peppermintos.com"
+DESCRIPTION="Provides a user with the opportunity to build the system that best fits their needs. While at the same time providing a functioning OS with minimum hassle out of the box"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	echo latest
+}
+
+function editions_() {
+	local feed result=""
+	feed=$(web_pipe "https://sourceforge.net/projects/peppermintos/rss?path=/isos") || return 1
+	[ -n "${feed}" ] || return 0
+	printf '%s\n' "${feed}" | grep -qE '/isos/XFCE/peppermint_debian-[^/<]+\.iso' && result+=" debian-xfce"
+	printf '%s\n' "${feed}" | grep -qE '/isos/XFCE/peppermint_devuan-[^/<]+\.iso' && result+=" devuan-xfce"
+	[ -z "${result}" ] || echo "${result# }"
+	return 0
+}
+
+function get_() {
+	local page iso hash
+	page=$(web_pipe "https://sourceforge.net/projects/peppermintos/rss?path=/isos") || return 1
+	[ -n "${page}" ] || return 1
+	case "${EDITION:-}" in
+		debian-xfce) iso=$(printf '%s\n' "${page}" | grep -oE '/isos/XFCE/peppermint_debian-[^/<]+\.iso' | head -n 1) ;;
+		devuan-xfce) iso=$(printf '%s\n' "${page}" | grep -oE '/isos/XFCE/peppermint_devuan-[^/<]+\.iso' | head -n 1) ;;
+		*) return 1 ;;
+	esac
+	[ -n "${iso}" ] || return 1
+	hash=$(web_pipe "https://downloads.sourceforge.net/project/peppermintos${iso}.sha512") || return 1
+	[ -n "${hash}" ] || return 1
+	hash=$(printf '%s\n' "${hash}" | awk -v iso="${iso##*/}" '
+		length($1) == 128 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) {print $1; exit}
+	')
+	[[ "${hash}" =~ ^[0-9a-fA-F]{128}$ ]] || return 1
+	echo "https://downloads.sourceforge.net/project/peppermintos${iso} ${hash}"
+}
