@@ -102,6 +102,40 @@ for row in rows:
 PY
 }
 
+@test "parallel progress keeps the example columns across counter digit boundaries" {
+	for i in {001..106}; do
+		cp templates/no-releases "templates/fixture-$i"
+	done
+	run "$REPO_ROOT/generate" -t -p
+	[ "$status" -eq 0 ]
+	printf '%s\n' "$output" | awk '
+		/^\[/ {
+			if (substr($0, 1, 10) != sprintf("[%3d/110] ", ++count) ||
+			    substr($0, 37) !~ /^done [0-9]+s$/) {
+				print "Misaligned progress: " $0
+				exit 1
+			}
+		}
+		END { if (count != 110) exit 1 }
+	'
+}
+
+@test "parallel progress aligns statuses after the longest template name" {
+	cp templates/no-releases templates/an-extra-long-template-name
+	run "$REPO_ROOT/generate" -t -p
+	[ "$status" -eq 0 ]
+	printf '%s\n' "$output" | awk '
+		/^\[/ {
+			count++
+			if (substr($0, 35) !~ /^done [0-9]+s$/) {
+				print "Misaligned progress: " $0
+				exit 1
+			}
+		}
+		END { if (count != 5) exit 1 }
+	'
+}
+
 @test "report sorts alphabetically by OS regardless of case, hyphens, or check order" {
 	for os in Zorin-test alpine-tools alpinecraft Alpha alpine; do
 		cp templates/no-releases "templates/$os"

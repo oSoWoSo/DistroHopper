@@ -2,7 +2,7 @@
 OSNAME="netboot"
 PRETTY="netboot.xyz"
 LOGO=""
-ICON="netboot.svg"
+ICON="netboot-xyz.svg"
 ICON_ONLINE=""
 CATEGORY="advanced"
 BASEDOF="iPXE"

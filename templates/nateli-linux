@@ -1,8 +1,7 @@
-#!/usr/bin/env bash
 # Template file for 'nateli-linux'
 OSNAME="nateli-linux"
 PRETTY="Nateli Linux"
-ICON="nateli-linux.png"
+ICON="nateli-linux.svg"
 CATEGORY="Desktop, Live Medium"
 BASEDOF="Void"
 HOMEPAGE="https://github.com/ddddaaaattttoooo/nateli"

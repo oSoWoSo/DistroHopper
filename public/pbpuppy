@@ -17,7 +17,7 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="261203 261202 261101 261003"
+RELEASES="261203 261202 261101"
 EDITIONS="BookwormPup64-ghtest ResolutePup64 S15Pup64 TrixiePup64Retro TrixiePup64Wayland VoidPup64"
 EDITIONS_LIST="BookwormPup64-ghtest
 ResolutePup64
@@ -30,7 +30,6 @@ QEMU_ARCH="amd64"
 _release_editions_() {
 	case "${1:-}" in
 		"amd64|261101")	 echo "BookwormPup64-ghtest ResolutePup64 S15Pup64 TrixiePup64Retro TrixiePup64Wayland VoidPup64" ;;
-		"amd64|261003")	 echo "BookwormPup64-ghtest ResolutePup64 S15Pup64 TrixiePup64Retro TrixiePup64Wayland VoidPup64" ;;
 		"amd64|261202")	 echo "ResolutePup64 S15Pup64 VoidPup64" ;;
 		"amd64|261203")	 echo "BookwormPup64-ghtest TrixiePup64Retro TrixiePup64Wayland" ;;
 		*) return 1 ;;

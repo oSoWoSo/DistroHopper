@@ -1,6 +1,6 @@
 # Template file for 'devuan-gnu-linux'
-OSNAME="devuan-gnu-linux"
-PRETTY="Devuan GNU+Linux"
+OSNAME="devuan"
+PRETTY="Devuan"
 LOGO=""
 ICON="devuan-gnu-linux.svg"
 ICON_ONLINE=""

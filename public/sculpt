@@ -2,7 +2,7 @@
 OSNAME="sculpt"
 PRETTY="Sculpt OS"
 LOGO=""
-ICON="sculpt.png"
+ICON="sculpt.svg"
 ICON_ONLINE=""
 CATEGORY="advanced"
 BASEDOF="Independent"

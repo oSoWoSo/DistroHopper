@@ -769,12 +769,17 @@ function _run_parallel() {
 	[ "${OPERATION}" == "test" ] && flags=(-t)
 
 	# Collect templates list
-	local templates=() t
+	local templates=() t os_width=25
 	for t in "$TEMPLATES_DIR"/*; do
 		[ -f "$t" ] || continue
-		templates+=("$(basename "$t")")
+		t="${t##*/}"
+		templates+=("$t")
+		if (( ${#t} > os_width )); then
+			os_width=${#t}
+		fi
 	done
 	local total="${#templates[@]}"
+	local count_width="${#total}"
 
 	# All worker PIDs — refreshed on every spawn/reap; used by the trap.
 	local -a worker_pids=()
@@ -841,7 +846,8 @@ function _run_parallel() {
 				local _line
 				_line="$(cat "${worker_status_files[$i]}" 2>/dev/null)"
 				rm -f "${worker_status_files[$i]}"
-				printf '[%d/%d] %-25s %s\n' "${done_count}" "${total}" "${worker_os[$i]}" "${_line:-?}"
+				printf '[%*d/%d] %-*s %s\n' "${count_width}" "${done_count}" "${total}" \
+					"${os_width}" "${worker_os[$i]}" "${_line:-?}"
 			fi
 		done
 		worker_pids=("${_alive_p[@]}")

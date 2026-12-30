@@ -29,19 +29,12 @@ full-runit
 full-sysv
 net-runit
 net-sysv"
-QEMU_ARCH="amd64 i386"
+QEMU_ARCH="amd64"
 
 _release_editions_() {
 	case "${1:-}" in
-		"i386|23.2")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
-		"i386|23.1")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
 		"amd64|23.2")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
 		"amd64|23.1")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
-		"i386|23")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
-		"i386|22")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
-		"i386|21")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-sysv" ;;
-		"i386|26")	 echo "core full" ;;
-		"i386|26.1")	 echo "core full" ;;
 		"amd64|26.1")	 echo "core full" ;;
 		"amd64|26")	 echo "core full" ;;
 		"amd64|23")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;

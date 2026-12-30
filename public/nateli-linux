@@ -2,7 +2,7 @@
 OSNAME="nateli-linux"
 PRETTY="Nateli Linux"
 LOGO=""
-ICON="nateli-linux.png"
+ICON="nateli-linux.svg"
 ICON_ONLINE=""
 CATEGORY="Desktop, Live Medium"
 BASEDOF="Void"

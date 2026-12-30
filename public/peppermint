@@ -2,7 +2,7 @@
 OSNAME="peppermint"
 PRETTY="PeppermintOS"
 LOGO=""
-ICON="peppermintos.svg"
+ICON="peppermint.svg"
 ICON_ONLINE=""
 CATEGORY="Beginner"
 BASEDOF="Devuan"
