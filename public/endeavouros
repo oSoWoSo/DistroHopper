@@ -17,7 +17,7 @@ MAGNET_PREFERRED=""
 TORRENT=""
 CHAT=""
 
-RELEASES="titan-2026.03.06 titan-nova-2026.08.15 titan-neo-2026.04.27 mercury-2025.02.08 mercury-neo-2025.03.19"
+RELEASES="triton-2026.12.28 titan-2026.03.06 titan-nova-2026.08.15 titan-neo-2026.04.27 mercury-neo-2025.03.19"
 QEMU_ARCH="amd64"
 
 releases_() {

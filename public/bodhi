@@ -18,11 +18,11 @@ TORRENT=""
 CHAT=""
 
 RELEASES="7.0.0"
-EDITIONS="apppack hwe s76 standard"
+EDITIONS="apppack hwe standard s76"
 EDITIONS_LIST="apppack
 hwe
-s76
-standard"
+standard
+s76"
 QEMU_ARCH="amd64"
 
 releases_() {

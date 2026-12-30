@@ -22,9 +22,9 @@ DW_DESKTOP="Hyprland, i3, Openbox, Qtile"
 DW_URL="https://distrowatch.com/gabee"
 
 RELEASES="latest"
-EDITIONS="Qtile i3-gaps"
-EDITIONS_LIST="Qtile
-i3-gaps"
+EDITIONS="i3-gaps Qtile"
+EDITIONS_LIST="i3-gaps
+Qtile"
 QEMU_ARCH="amd64"
 
 releases_() {
