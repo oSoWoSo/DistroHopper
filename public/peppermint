@@ -1,0 +1,79 @@
+# Template file for 'peppermint'
+OSNAME="peppermint"
+PRETTY="PeppermintOS"
+LOGO=""
+ICON="peppermintos.svg"
+ICON_ONLINE=""
+CATEGORY="Beginner"
+BASEDOF="Devuan"
+DESCRIPTION="Provides a user with the opportunity to build the system that best fits their needs. While at the same time providing a functioning OS with minimum hassle out of the box"
+HOMEPAGE="https://peppermintos.com"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="latest"
+EDITIONS="debian-xfce devuan-xfce"
+EDITIONS_LIST="debian-xfce
+devuan-xfce"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo latest
+}
+
+editions_() {
+	local feed result=""
+	feed=$(web_pipe "https://sourceforge.net/projects/peppermintos/rss?path=/isos") || return 1
+	[ -n "${feed}" ] || return 0
+	printf '%s\n' "${feed}" | grep -qE '/isos/XFCE/peppermint_debian-[^/<]+\.iso' && result+=" debian-xfce"
+	printf '%s\n' "${feed}" | grep -qE '/isos/XFCE/peppermint_devuan-[^/<]+\.iso' && result+=" devuan-xfce"
+	[ -z "${result}" ] || echo "${result# }"
+	return 0
+}
+
+get_() {
+	local page iso hash
+	page=$(web_pipe "https://sourceforge.net/projects/peppermintos/rss?path=/isos") || return 1
+	[ -n "${page}" ] || return 1
+	case "${EDITION:-}" in
+		debian-xfce) iso=$(printf '%s\n' "${page}" | grep -oE '/isos/XFCE/peppermint_debian-[^/<]+\.iso' | head -n 1) ;;
+		devuan-xfce) iso=$(printf '%s\n' "${page}" | grep -oE '/isos/XFCE/peppermint_devuan-[^/<]+\.iso' | head -n 1) ;;
+		*) return 1 ;;
+	esac
+	[ -n "${iso}" ] || return 1
+	hash=$(web_pipe "https://downloads.sourceforge.net/project/peppermintos${iso}.sha512") || return 1
+	[ -n "${hash}" ] || return 1
+	hash=$(printf '%s\n' "${hash}" | awk -v iso="${iso##*/}" '
+		length($1) == 128 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) {print $1; exit}
+	')
+	[[ "${hash}" =~ ^[0-9a-fA-F]{128}$ ]] || return 1
+	echo "https://downloads.sourceforge.net/project/peppermintos${iso} ${hash}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
