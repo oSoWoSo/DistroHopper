@@ -1,0 +1,42 @@
+# Template file for 'bunsenlabs'
+OSNAME="bunsenlabs"
+PRETTY="Bunsenlabs"
+LOGO=""
+ICON="bunsenlabs.svg"
+ICON_ONLINE=""
+CATEGORY="Lightweight"
+BASEDOF="Debian"
+DESCRIPTION="Light-weight and easily customizable Openbox desktop. The project is a community continuation of CrunchBang Linux"
+HOMEPAGE="https://www.bunsenlabs.org"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="boron"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo boron
+}
+
+get_() {
+	local HASH=""
+	local ISO="boron-1-240123-amd64.hybrid.iso"
+	local URL="https://ddl.bunsenlabs.org/ddl"
+	HASH=$(web_pipe "${URL}/release.sha256.txt" | head -n 1 | cut -d' ' -f1)
+	echo "${URL}/${ISO} ${HASH}"
+}
+
+config_() {
+	echo "disk_size=\"64G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
