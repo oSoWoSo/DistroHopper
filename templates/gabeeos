@@ -16,15 +16,17 @@ function releases_() {
 	echo latest
 }
 
-function _gabeeos_images_() (
-	local feed url
-	feed=$(web_pipe 'https://sourceforge.net/projects/gabeeoslinux/rss?path=/Distro/' --fail) || exit 1
-	while IFS= read -r url; do
-		if [[ $url =~ ^https://sourceforge\.net/projects/gabeeoslinux/files/Distro/([^/]+)/([^/]+\.iso)/download$ ]]; then
-			printf '%s/%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
-		fi
-	done < <(grep -oE '<link>[^<]+</link>' <<< "$feed" | cut -d '>' -f2 | cut -d '<' -f1)
-)
+function _gabeeos_images_() {
+	(
+		local feed url
+		feed=$(web_pipe 'https://sourceforge.net/projects/gabeeoslinux/rss?path=/Distro/' --fail) || exit 1
+		while IFS= read -r url; do
+			if [[ $url =~ ^https://sourceforge\.net/projects/gabeeoslinux/files/Distro/([^/]+)/([^/]+\.iso)/download$ ]]; then
+				printf '%s/%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+			fi
+		done < <(grep -oE '<link>[^<]+</link>' <<< "$feed" | cut -d '>' -f2 | cut -d '<' -f1)
+	)
+}
 
 function editions_() {
 	local images
