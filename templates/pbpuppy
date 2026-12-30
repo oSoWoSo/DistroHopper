@@ -1,0 +1,83 @@
+# Template file for 'pbpuppy'
+OSNAME=pbpuppy
+PRETTY="PeaBee's Puppy Linux"
+LOGO=""
+ICON=""
+ICON_ONLINE="https://distrowatch.com/images/yvzhuwbpy/pbpuppy.png"
+CATEGORY="Lightweight"
+BASEDOF="Void,Ubuntu,Debian,Slackware"
+DESCRIPTION="Puppy Linux releases from Github. Brought to you by: peabee"
+HOMEPAGE="https://sourceforge.net/projects/pb-gh-releases"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+function _pbpuppy_paths_() {
+	printf '%s\n' "${1}" | grep 'title><!\[CDATA' | cut -d'[' -f3 | cut -d']' -f1
+}
+
+function _pbpuppy_dirs_() {
+	local root
+	root=$(web_pipe "https://sourceforge.net/projects/pb-gh-releases/rss?path=/") || return 1
+	_pbpuppy_paths_ "${root}" |
+		grep -oE '^/[A-Za-z0-9._-]+_release/' |
+		sed 's#^/##; s#/$##' |
+		grep '64' | sort -u
+}
+
+function releases_() {
+	local dirs dir feed
+	dirs=$(_pbpuppy_dirs_) || return 1
+	[ -n "${dirs}" ] || return 1
+	for dir in ${dirs}; do
+		feed=$(web_pipe "https://sourceforge.net/projects/pb-gh-releases/rss?path=/${dir}") || return 1
+		_pbpuppy_paths_ "${feed}" | grep -oE '[0-9]{6}\.iso$' | sed 's/\.iso$//'
+	done | sort -Vru | paste -sd ' ' -
+}
+
+function editions_() {
+	local release="${RELEASE:-}" dirs dir feed result=""
+	[ -n "${release}" ] || return 1
+	dirs=$(_pbpuppy_dirs_) || return 1
+	for dir in ${dirs}; do
+		feed=$(web_pipe "https://sourceforge.net/projects/pb-gh-releases/rss?path=/${dir}") || return 1
+		if _pbpuppy_paths_ "${feed}" | grep -qE -- "-${release}\.iso$"; then
+			result+=" ${dir%_release}"
+		fi
+	done
+	[ -n "${result}" ] || return 1
+	echo "${result# }"
+}
+
+function get_() {
+	local edition="${EDITION:-}" release="${RELEASE:-}" dirs dir feed entry="" path iso hash manifest hash_from_rss url
+	[ -n "${edition}" ] && [ -n "${release}" ] || return 1
+	dirs=$(_pbpuppy_dirs_) || return 1
+	printf '%s\n' "${dirs}" | grep -Fxq "${edition}_release" || return 1
+	dir="${edition}_release"
+	feed=$(web_pipe "https://sourceforge.net/projects/pb-gh-releases/rss?path=/${dir}") || return 1
+	while IFS= read -r path; do
+		case "${path}" in
+			"/${dir}/"*-"${release}.iso") entry="${path}"; break ;;
+		esac
+	done <<< "$(_pbpuppy_paths_ "${feed}" | grep -E '\.iso$')"
+	[ -n "${entry}" ] || return 1
+	iso="${entry##*/}"
+	url="https://downloads.sourceforge.net/project/pb-gh-releases${entry}"
+	manifest=$(web_pipe "https://downloads.sourceforge.net/project/pb-gh-releases${entry%/*}/SHA512checksums.txt") || manifest=""
+	hash=$(printf '%s\n' "${manifest}" | awk -v iso="${iso}" '
+		length($1) == 128 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso || $2 == "./" iso) {print $1; exit}
+	')
+	if [[ ! "${hash}" =~ ^[0-9a-fA-F]{128}$ ]]; then
+		hash_from_rss=$(printf '%s\n' "${feed}" | awk -v want="${entry}" '
+			/<item>/ {path = ""; md5 = ""}
+			/<title><!\[CDATA\[/ {s = $0; sub(/^.*<!\[CDATA\[/, "", s); sub(/\]\].*$/, "", s); path = s}
+			/<media:hash algo="md5">/ {s = $0; sub(/^.*<media:hash algo="md5">/, "", s); sub(/<.*$/, "", s); md5 = s}
+			/<\/item>/ {if (path == want) {print md5; exit}}
+		')
+		[[ "${hash_from_rss}" =~ ^[0-9a-fA-F]{32}$ ]] || return 1
+		hash="${hash_from_rss}"
+	fi
+	echo "${url} ${hash}"
+}
