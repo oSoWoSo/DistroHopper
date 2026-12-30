@@ -1,0 +1,67 @@
+# Template file for 'popos'
+OSNAME="popos"
+PRETTY="Pop!_OS"
+LOGO=" "
+ICON="popos.svg"
+ICON_ONLINE=""
+CATEGORY="Beginner"
+BASEDOF="Ubuntu"
+DESCRIPTION="Operating system for STEM and creative professionals who use their computer as a tool to discover and create"
+HOMEPAGE="https://pop.system76.com"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="24.04 22.04 20.04"
+EDITIONS="intel nvidia"
+EDITIONS_LIST="intel
+nvidia"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo 24.04 22.04 20.04
+}
+
+editions_() {
+	echo intel nvidia
+}
+
+get_() {
+	local HASH=""
+	local ISO=""
+	local URL=""
+	URL=$(web_pipe "https://api.pop-os.org/builds/${RELEASE}/${EDITION}" | jq -r .url)
+	HASH=$(web_pipe "https://api.pop-os.org/builds/${RELEASE}/${EDITION}" | jq -r .sha_sum)
+	echo "${URL} ${HASH}"
+}
+
+config_() {
+  echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
