@@ -1,0 +1,109 @@
+# Template file for 'trisquel'
+OSNAME="trisquel"
+PRETTY="Trisquel"
+LOGO=" "
+ICON="trisquel.png"
+ICON_ONLINE="https://distrowatch.com/images/yvzhuwbpy/trisquel.png"
+CATEGORY="Beginner"
+BASEDOF="Ubuntu"
+DESCRIPTION="Fully free operating system for home users, small enterprises and educational centers"
+HOMEPAGE="https://trisquel.info"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="12.0 11.0.1"
+EDITIONS="kde lxde mate sugar"
+EDITIONS_LIST="kde
+lxde
+mate
+sugar"
+QEMU_ARCH="amd64"
+
+_trisquel_prefix() {
+	case "$1" in
+		mate) echo trisquel ;;
+		lxde) echo trisquel-mini ;;
+		kde) echo triskel ;;
+		sugar) echo trisquel-sugar ;;
+		*) return 1 ;;
+	esac
+}
+
+_trisquel_listing() {
+	web_pipe "https://mirror.fsf.org/trisquel-images/" 2>/dev/null
+}
+
+releases_() {
+	local listing version found=""
+	listing=$(_trisquel_listing) || return 1
+	for version in $(printf '%s\n' "${listing}" | grep -oE 'href="(trisquel|trisquel-mini|trisquel-sugar|triskel)_[0-9]+(\.[0-9]+)*_amd64\.iso"' | cut -d'"' -f2 | sed -E 's/^(trisquel|trisquel-mini|trisquel-sugar|triskel)_//; s/_amd64\.iso$//' | sort -Vru); do
+		found+="${found:+ }${version}"
+	done
+	echo "${found}"
+}
+
+editions_() {
+	local listing release="${RELEASE:-}" edition found="" iso
+	listing=$(_trisquel_listing) || return 1
+	if [ -z "${release}" ]; then
+		release=$(RELEASE= releases_ | awk '{print $1}')
+	fi
+	[ -n "${release}" ] || return 1
+	for edition in mate lxde kde sugar; do
+		iso="$(_trisquel_prefix "${edition}")_${release}_amd64.iso"
+		if printf '%s\n' "${listing}" | grep -Fq "href=\"${iso}\"" && _trisquel_resolve "${release}" "${edition}" >/dev/null 2>&1; then
+			found+="${found:+ }${edition}"
+		fi
+	done
+	echo "${found}"
+}
+
+_trisquel_resolve() {
+	local listing release="$1" edition="$2" prefix iso base hash
+	prefix=$(_trisquel_prefix "${edition}") || return 1
+	iso="${prefix}_${release}_amd64.iso"
+	base="https://mirror.fsf.org/trisquel-images"
+	listing=$(_trisquel_listing) || return 1
+	printf '%s\n' "${listing}" | grep -Fq "href=\"${iso}\"" || return 1
+	hash=$(web_pipe "${base}/${iso}.sha256" 2>/dev/null | awk -v iso="${iso}" 'length($1) == 64 && $1 ~ /^[0-9a-fA-F]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	[ -n "${hash}" ] || return 1
+	printf '%s/%s %s\n' "${base}" "${iso}" "${hash}"
+}
+
+get_() {
+	local resolved
+	resolved=$(_trisquel_resolve "${RELEASE}" "${EDITION}") || return 1
+	echo "${resolved}"
+}
+
+config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
