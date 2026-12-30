@@ -1,0 +1,88 @@
+# Template file for 'cereus'
+OSNAME="cereus"
+PRETTY="Cereus Linux"
+LOGO=""
+ICON="cereus.svg"
+ICON_ONLINE=""
+CATEGORY="Beginner"
+BASEDOF="Void"
+DESCRIPTION="Void-based distribution focused on give an user-friendly experience."
+HOMEPAGE="https://sourceforge.net/projects/cereus-linux"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="latest"
+EDITIONS="base lxqt musl-base musl-lxqt musl-xfce xfce"
+EDITIONS_LIST="base
+lxqt
+musl-base
+musl-lxqt
+musl-xfce
+xfce"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo latest
+}
+
+editions_() {
+	echo base lxqt musl-base musl-lxqt musl-xfce xfce
+}
+
+get_() {
+	local requested_edition="${1:-${EDITION:-}}"
+	local feed entry dir iso manifest hash url
+	feed=$(web_pipe "https://sourceforge.net/projects/cereus-linux/rss?path=/isos/beta") || return 1
+	[ -n "${feed}" ] || return 1
+	entry=$(printf '%s\n' "${feed}" |
+		grep -oE '/isos/beta/[0-9.]+/[^/]+/cereus-[^/<]+\.iso' |
+		grep -E -- "-x86_64-${requested_edition}-[0-9][^/]*\.iso$" |
+		sort -Vr | head -n 1)
+	[ -n "${entry}" ] || return 1
+	dir="${entry%/*}"
+	iso="${entry##*/}"
+	url="https://downloads.sourceforge.net/project/cereus-linux${entry}"
+	case "${requested_edition}" in
+		base|musl-base) manifest_name=SHA256SUM ;;
+		*) manifest_name=SHA256 ;;
+	esac
+	manifest=$(web_pipe "https://downloads.sourceforge.net/project/cereus-linux${dir}/${manifest_name}") || return 1
+	[ -n "${manifest}" ] || return 1
+	hash=$(printf '%s\n' "${manifest}" | awk -v iso="${iso}" '
+		length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ((("v" $2) == ("v" iso)) || $2 == ("*" iso)) {print $1; exit}
+	')
+	[[ "${hash}" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+	echo "${url} ${hash}"
+}
+
+config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
