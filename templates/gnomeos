@@ -1,0 +1,47 @@
+# Template file for 'gnomeos'
+OSNAME="gnomeos"
+PRETTY="GNOME OS"
+LOGO=" "
+ICON="gnomeos.svg"
+CATEGORY="advanced"
+BASEDOF="-"
+HOMEPAGE="https://os.gnome.org"
+DESCRIPTION="Alpha nightly bleeding edge distro of GNOME"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	local page versions=()
+	page=$(web_pipe "https://os.gnome.org/") || return 1
+	mapfile -t versions < <(grep -oE 'download/stable/[0-9]+' <<<"${page}" \
+		| cut -d/ -f3 | sort -nru)
+	if [ "${#versions[@]}" -gt 0 ]; then
+		printf 'nightly'
+		printf ' %s' "${versions[@]}"
+		printf '\n'
+	else
+		printf 'nightly\n'
+	fi
+}
+
+function get_() {
+	local HASH="" ISO="" URL=""
+	case "${RELEASE:-}" in
+		nightly)
+			URL="https://os.gnome.org/download/latest/gnome_os_nightly_x86_64.iso" ;;
+		''|*[!0-9]*)
+			return 1 ;;
+		*)
+			URL="https://os.gnome.org/download/stable/${RELEASE}/gnome_os_x86_64.iso" ;;
+	esac
+	# Process the URL redirections; required for GNOME
+	ISO=$(web_redirect "${URL}") || return 1
+	[ -n "${ISO}" ] || return 1
+	if [ -n "${HASH}" ]; then
+		printf '%s %s\n' "${ISO}" "${HASH}"
+	else
+		printf '%s\n' "${ISO}"
+	fi
+}
