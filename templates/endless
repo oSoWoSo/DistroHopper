@@ -1,0 +1,71 @@
+# Template file for 'endless'
+OSNAME="endless"
+PRETTY="Endless OS"
+LOGO=""
+ICON="endless.svg"
+CATEGORY="Beginner"
+BASEDOF="Debian"
+HOMEPAGE="https://www.endlessos.org/os"
+DESCRIPTION="Completely Free, User-Friendly Operating System Packed with Educational Tools, Games, and More"
+CREDENTIALS="***"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	local version
+	version=$(web_pipe "https://images-dl.endlessm.com/releases-eos-3.json" 2>/dev/null) || return 1
+	printf '%s\n' "${version}" | jq -r '
+		[.images[] | select(.arch == "amd64" and .platform == "amd64")
+		 | select(any(.personality_images[]; (.iso.file? // null) != null))
+		 | .version] as $versions
+		| ($versions | map(split(".")[0] | tonumber) | max) as $major
+		| ($versions | map(select((split(".")[0] | tonumber) == $major)) | unique) | .[]
+	' | sort -Vr | head -n 5 | paste -sd ' ' -
+}
+
+function editions_() {
+	local manifest="${_ENDLESS_MANIFEST:-}" release="${RELEASE:-}" editions
+	if [ -z "${manifest}" ]; then
+		manifest=$(web_pipe "https://images-dl.endlessm.com/releases-eos-3.json" 2>/dev/null) || return 1
+	fi
+	if [ -z "${release}" ]; then
+		release=$(RELEASE= releases_ | awk '{print $1}')
+	fi
+	[ -n "${release}" ] || return 1
+	editions=$(printf '%s\n' "${manifest}" | jq -r --arg release "${release}" '
+		.images[] | select(.version == $release and .arch == "amd64" and .platform == "amd64")
+		| .personality_images | to_entries[]
+		| select((.value.iso.file? // null) != null) | .key
+	' | sort -u | paste -sd ' ' -)
+	echo "${editions}"
+}
+
+function _endless_resolve() {
+	local manifest release="$1" edition="$2" url image checksum hash
+	manifest=$(web_pipe "https://images-dl.endlessm.com/releases-eos-3.json" 2>/dev/null) || return 1
+	image=$(printf '%s\n' "${manifest}" | jq -er --arg release "${release}" --arg edition "${edition}" '
+		.images[] | select(.version == $release and .arch == "amd64" and .platform == "amd64")
+		| .personality_images[$edition].iso
+		| select(.file != null and .checksum != null)
+		| [.file, .checksum] | @tsv
+	') || return 1
+	checksum=$(printf '%s\n' "${image}" | cut -f2)
+	image=$(printf '%s\n' "${image}" | cut -f1)
+	[[ "${image}" =~ ^release/[^/]+/eos-amd64-amd64/[A-Za-z0-9_]+/eos-[^/]+\.iso$ ]] || return 1
+	[[ "${checksum}" == "${image}.sha256" ]] || return 1
+	url="https://images-dl.endlessm.com/${image}"
+	hash=$(web_pipe "https://images-dl.endlessm.com/${checksum}" 2>/dev/null | awk -v iso="${image##*/}" 'length($1) == 64 && $1 ~ /^[0-9a-fA-F]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	[ -n "${hash}" ] || return 1
+	printf '%s %s\n' "${url}" "${hash}"
+}
+
+function get_() {
+	local resolved
+	resolved=$(_endless_resolve "${RELEASE}" "${EDITION}") || return 1
+	echo "${resolved}"
+}
+
+function config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
