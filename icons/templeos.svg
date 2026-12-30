@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>TempleOS</title>
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="#0000aa"/>
+  <path fill="#ffff55" d="M32 9 10 24v4h44v-4z"/>
+  <path fill="#fff" d="M15 31h7v16h-7zm13.5 0h7v16h-7zM42 31h7v16h-7zM10 50h44v6H10z"/>
+</svg>

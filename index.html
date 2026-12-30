@@ -491,7 +491,16 @@ quickemu --vm ubuntu-22.04.conf</code></pre>
 <pre class="shell"><code>./generate --all       # every distro, in order
 ./generate --parallel  # every distro, in parallel
 ./generate &lt;os&gt;        # just one distro
-./generate --test &lt;os&gt; # check the image URLs for one distro</code></pre>
+./generate --test &lt;os&gt; # check the image URLs for one distro
+./generate --test -p   # check every distro and rebuild TODO/all</code></pre>
+<p><code>TODO/all</code> is an aligned snapshot of the URL checks,
+sorted alphabetically by OS. A single-distro check updates that distro's
+results and keeps the other cached results. Checks for different OSes
+can run concurrently; updates for the same OS and publication of the
+report are serialized with <code>flock</code> (util-linux).
+<code>SKIP</code> means there was no URL to check or no check results
+are available yet. Running without <code>--test</code> refreshes
+metadata without changing the report.</p>
 <p>Or unattended:</p>
 <pre class="shell"><code>dh-refresh                # refresh every distro now
 dh-refresh alpine debian  # refresh only these
