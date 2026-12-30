@@ -2,7 +2,7 @@
 OSNAME="hamsteros"
 PRETTY="HamsterOS"
 LOGO=""
-ICON="hamsteros.png"
+ICON="hamsteros.svg"
 ICON_ONLINE=""
 CATEGORY="Desktop, Old Computers, Live Medium"
 BASEDOF="Independent"
