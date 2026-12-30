@@ -1,0 +1,75 @@
+# Template file for 'tinycore'
+OSNAME="tinycore"
+PRETTY="Tiny Core Linux"
+LOGO=""
+ICON="tinycore.svg"
+ICON_ONLINE=""
+CATEGORY="Lightweight"
+BASEDOF="-"
+DESCRIPTION="Highly modular based system with community build extensions"
+HOMEPAGE="http://www.tinycorelinux.net"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="15 14"
+EDITIONS="Core CorePlus CorePure64 TinyCore TinyCorePure64"
+EDITIONS_LIST="Core
+CorePlus
+CorePure64
+TinyCore
+TinyCorePure64"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo 15 14
+}
+
+editions_() {
+	echo Core TinyCore CorePlus CorePure64 TinyCorePure64
+}
+
+get_() {
+	local ARCH="x86"
+	local HASH=""
+	local ISO="${EDITION}-${RELEASE}.0.iso"
+	case "${EDITION}" in
+		*Pure*) ARCH+="_64";;
+	esac
+	# tinycorelinux.net not stable enough
+	#local URL="http://www.tinycorelinux.net/${RELEASE}.x/${ARCH}/release"
+	local URL="https://distro.ibiblio.org/tinycorelinux/${RELEASE}.x/${ARCH}/release"
+	HASH=$(web_pipe "${URL}/${ISO}.md5.txt" | cut -d' ' -f1)
+	echo "${URL}/${ISO} ${HASH}"
+}
+
+config_() {
+	echo "boot=\"legacy\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
