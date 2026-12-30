@@ -1,0 +1,86 @@
+# Template file for 'elementary'
+OSNAME="elementary"
+PRETTY="elementary OS"
+LOGO=" "
+ICON="elementary.svg"
+CATEGORY="Beginner"
+BASEDOF="Debian Ubuntu"
+HOMEPAGE="https://elementary.io"
+DESCRIPTION="Thoughtful, capable, and ethical replacement for Windows and macOS"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+ELEMENTARY_DOWNLOAD_PAGE="https://elementary.io/"
+ELEMENTARY_CHECKSUM_PAGE="https://elementary.io/docs/installation"
+
+function arch_() {
+	echo "amd64 arm64"
+}
+
+function _elementary_download_urls() {
+	web_pipe "${ELEMENTARY_DOWNLOAD_PAGE}" \
+		| grep -Eo 'href="https://[^"]+\.iso"' \
+		| sed 's/^href="//; s/"$//' \
+		| sort -u
+}
+
+function releases_() {
+	local arch="${ARCH:-amd64}" url name release versions=""
+	case "${arch}" in amd64|arm64) ;; *) return 1 ;; esac
+	while IFS= read -r url; do
+		name="${url##*/}"
+		if [[ "${name}" =~ ^elementaryos-([0-9]+(\.[0-9]+)*)-stable-${arch}\.([0-9]+)\.iso$ ]]; then
+			versions+="${BASH_REMATCH[1]}"$'\n'
+		fi
+	done < <(_elementary_download_urls)
+	[ -n "${versions}" ] || return 1
+	printf '%s' "${versions}" | LC_ALL=C sort -Vr | uniq | paste -sd ' ' -
+}
+
+function _elementary_iso_url() {
+	local release="$1" arch="$2" url name
+	local -a matches=()
+	while IFS= read -r url; do
+		name="${url##*/}"
+		if [[ "${name}" =~ ^elementaryos-${release}-stable-${arch}\.[0-9]+\.iso$ ]]; then
+			matches+=("${url}")
+		fi
+	done < <(_elementary_download_urls)
+	[ "${#matches[@]}" -eq 1 ] || return 1
+	printf '%s\n' "${matches[0]}"
+}
+
+function _elementary_sha256() {
+	local iso="$1"
+	web_pipe "${ELEMENTARY_CHECKSUM_PAGE}" | awk -v iso="${iso}" '
+		{
+			line = $0
+			gsub(/<[^>]*>/, "", line)
+			gsub(/\\/, "", line)
+			gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+			if (line ~ /^SHA256 hash of / && index(line, iso ":") > 0) {
+				expect = 1
+				next
+			}
+			if (expect && length(line) == 64 && line ~ /^[[:xdigit:]]+$/) {
+				print tolower(line)
+				found = 1
+				exit
+			}
+		}
+		END { if (!found) exit 1 }
+	'
+}
+
+function get_() {
+	local arch="${ARCH:-amd64}" iso url hash
+	case "${arch}" in amd64|arm64) ;; *) return 1 ;; esac
+	[[ "${RELEASE:-}" =~ ^[0-9]+(\.[0-9]+)*$ ]] || return 1
+	url=$(_elementary_iso_url "${RELEASE}" "${arch}") || return 1
+	iso="${url##*/}"
+	hash=$(_elementary_sha256 "${iso}") || return 1
+	[[ "${hash}" =~ ^[0-9a-f]{64}$ ]] || return 1
+	printf '%s %s\n' "${url}" "${hash}"
+}
