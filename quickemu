@@ -1344,7 +1344,10 @@ function configure_bios() {
 }
 
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 function cuprum_provision() {
     python3 -I -u - "$@" <<'PY'
 import base64
@@ -1527,7 +1530,10 @@ while not os.path.lexists(state):
 PY
 }
 
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 function configure_opencore() {
     if [ "${MAC_BOOTLOADER}" != "${VMDIR}/OpenCore.qcow2" ]; then
         return
@@ -1549,7 +1555,10 @@ function configure_opencore() {
         BOOT_ARGS="-v ${BOOT_ARGS}"
     fi
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     local BOOT_EDIT=()
     if [ -z "${CUPRUM_VERSION}" ]; then
         BOOT_EDIT=(-e "/<key>boot-args<\/key>/{n;s|<string>.*</string>|<string>${BOOT_ARGS}</string>|}")
@@ -1595,7 +1604,10 @@ function configure_opencore() {
         fi
         IDENTITY+=(-e "/<key>SystemUUID<\/key>/{n;s|<string>.*</string>|<string>${macos_uuid}</string>|}")
     fi
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 
     # Use per-launch temporary files, so two launches cannot mix their files.
     if ! TMP=$(mktemp -d "${VMDIR}/.opencore.XXXXXX"); then
@@ -1606,6 +1618,7 @@ function configure_opencore() {
     if "${QEMU_IMG}" convert -O raw "${MAC_BOOTLOADER}" "${TMP}/OpenCore.raw" &&
         mcopy -n -i "${TMP}/OpenCore.raw@@1M" ::/EFI/OC/config.plist "${TMP}/config.plist" &&
 <<<<<<< quickemu
+<<<<<<< quickemu
         { grep -q "<key>Resolution</key>" "${TMP}/config.plist" ||
             echo "WARNING! The OpenCore config has no Resolution key, so the macOS resolution is unchanged."; } &&
         sed -i -e "/<key>Resolution<\/key>/{n;s|<string>.*</string>|<string>${X_RES}x${Y_RES}@32</string>|}" \
@@ -1615,6 +1628,8 @@ function configure_opencore() {
         "${QEMU_IMG}" convert -O qcow2 "${TMP}/OpenCore.raw" "${TMP}/OpenCore.qcow2" &&
         mv "${TMP}/OpenCore.qcow2" "${MAC_BOOTLOADER}"; then
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
         { [ -z "${CUPRUM_VERSION}" ] || configure_cuprum "${TMP}"; } &&
         { grep -q "<key>Resolution</key>" "${TMP}/config.plist" ||
             echo "WARNING! The OpenCore config has no Resolution key, so the macOS resolution is unchanged."; } &&
@@ -1637,7 +1652,10 @@ function configure_opencore() {
                 exit 1
             fi
         fi
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
         rm -rf "${TMP}"
     else
         rm -rf "${TMP}"
@@ -1907,11 +1925,14 @@ function configure_display() {
             fi;;
         macos)
 <<<<<<< quickemu
+<<<<<<< quickemu
             # macOS has native VMware display driver support; aligns with OSX-KVM
             DISPLAY_DEVICE="vmware-svga"
             # Intel Mac hosts can use ParavirtualizedGraphics (QEMU 10.0+) for Big Sur and newer guests
             if [ "${OS_KERNEL}" == "Darwin" ] && [ "${ARCH_HOST}" == "x86_64" ]; then
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
             # macOS has no vmware-svga driver. It draws to the boot framebuffer at the one
             # fixed resolution that OpenCore sets from width and height. VGA would offer a
             # mode list, but macOS starts it in a HiDPI mode that halves the workspace.
@@ -1923,7 +1944,10 @@ function configure_display() {
                 gl="on"
             elif [ "${OS_KERNEL}" == "Darwin" ] && [ "${ARCH_HOST}" == "x86_64" ]; then
                 # Intel Mac hosts can use ParavirtualizedGraphics (QEMU 10.0+) for Big Sur and newer guests
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
                 case ${macos_release} in
                     big-sur|monterey|ventura|sonoma|sequoia|tahoe)
                         if "${QEMU}" -device help 2>&1 | grep -q '"apple-gfx-pci"'; then
@@ -1960,12 +1984,16 @@ function configure_display() {
                 DISPLAY_RENDER="${display},grab-on-hover=on,zoom-to-fit=off,gl=${gl}"
             fi;;
 <<<<<<< quickemu
+<<<<<<< quickemu
         none)       DISPLAY_RENDER="none"
                     gl="off";;  # No display backend means no GL context
         spice)
 =======
         none|spice)
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+        none|spice)
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
             # For local SPICE with GL, use egl-headless to provide the GL context
             # for VirGL. Don't use gl=on in SPICE itself as it blocks the main loop.
             if [ -n "${CUPRUM_VERSION}" ]; then
@@ -2010,33 +2038,49 @@ function configure_display() {
             GL_PROPS=$("${QEMU}" -device "${GL_DEVICE},help" 2>&1)
             IFS=. read -r KERNEL_MAJOR KERNEL_MINOR _ <<< "$(uname -r)"
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
             if [[ -n ${CUPRUM_VERSION} && ${KERNEL_MAJOR} == unknown && -r /proc/sys/kernel/osrelease ]]; then
                 IFS=. read -r KERNEL_MAJOR KERNEL_MINOR _ < /proc/sys/kernel/osrelease
             fi
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+            if [[ -n ${CUPRUM_VERSION} && ${KERNEL_MAJOR} == unknown && -r /proc/sys/kernel/osrelease ]]; then
+                IFS=. read -r KERNEL_MAJOR KERNEL_MINOR _ < /proc/sys/kernel/osrelease
+            fi
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
             KERNEL_MINOR="${KERNEL_MINOR%%[!0-9]*}"
             if [ "${OS_KERNEL}" == "Linux" ] && \
                { [ "${KERNEL_MAJOR}" -gt 6 ] || { [ "${KERNEL_MAJOR}" -eq 6 ] && [ "${KERNEL_MINOR:-0}" -ge 13 ]; }; } && \
                grep -q "^  blob=" <<< "${GL_PROPS}" && grep -q "^  hostmem=" <<< "${GL_PROPS}"; then
                 GPU_BLOB="on"
 <<<<<<< quickemu
+<<<<<<< quickemu
                 DISPLAY_DEVICE="${DISPLAY_DEVICE},hostmem=4G,blob=true"
 =======
                 DISPLAY_DEVICE="${DISPLAY_DEVICE},hostmem=${HOSTMEM},blob=true"
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+                DISPLAY_DEVICE="${DISPLAY_DEVICE},hostmem=${HOSTMEM},blob=true"
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
                 if [ "${vulkan}" == "on" ] && grep -q "^  venus=" <<< "${GL_PROPS}"; then
                     GPU_VENUS="on"
                     DISPLAY_DEVICE="${DISPLAY_DEVICE},venus=true"
                 fi
             fi
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
         fi
         if [[ -n ${CUPRUM_VERSION} && ${GPU_VENUS} != on ]]; then
             echo "ERROR! Cuprum requires Linux 6.13+ and QEMU virtio-vga-gl with blob, hostmem and Venus support."
             exit 1
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
         fi
         echo -n " - Display:  ${display^^}, ${DISPLAY_DEVICE%%,*}, GL (${gl}), VirGL (on), Blob (${GPU_BLOB}), Venus (${GPU_VENUS})"
     else
@@ -2477,18 +2521,25 @@ function vm_boot() {
     check_macos_tsc_stability
     configure_bios
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
     configure_display
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+    configure_display
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     configure_opencore
     configure_os_quirks
     configure_storage
     lock_ports
     start_virtiofsd
 <<<<<<< quickemu
+<<<<<<< quickemu
     configure_display
 =======
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     configure_audio
     configure_ports
     configure_file_sharing
@@ -2587,19 +2638,27 @@ function vm_boot() {
     args+=(-device virtio-rng-pci,rng=rng0 -object rng-random,id=rng0,filename=/dev/urandom)
 
 <<<<<<< quickemu
+<<<<<<< quickemu
     # macOS doesn't support SPICE. USB redirection and smartcard passthrough
 =======
     # macOS hosts do not support SPICE. USB redirection and smartcard passthrough
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+    # macOS hosts do not support SPICE. USB redirection and smartcard passthrough
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     # via SPICE need a SPICE display.
     if [ "${OS_KERNEL}" == "Linux" ] && \
         { [ "${display}" == "none" ] || [ "${display}" == "spice" ] || [ "${display}" == "spice-app" ]; }; then
         # USB redirection also needs a QEMU build with the spicevmc chardev
 <<<<<<< quickemu
+<<<<<<< quickemu
         if ${QEMU} -machine none -chardev help 2>/dev/null | grep -q '^[[:space:]]*spicevmc[[:space:]]*$'; then
 =======
         if has_spicevmc; then
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+        if has_spicevmc; then
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
             # shellcheck disable=SC2054
             args+=(-device "${USB_HOST_PASSTHROUGH_CONTROLLER}",id=spicepass
                 -chardev spicevmc,id=usbredirchardev1,name=usbredir
@@ -2764,6 +2823,7 @@ function vm_boot() {
         else
           # x86 uses traditional pflash drives with secure boot support.
 <<<<<<< quickemu
+<<<<<<< quickemu
           # macOS guests run without SMM, where secure flash makes the UEFI
           # variable store read-only and OpenCore loses the boot order.
           if [ "${guest_os}" != "macos" ]; then
@@ -2772,6 +2832,11 @@ function vm_boot() {
           # variable store is read-only and the guest loses its boot entries.
           if [ "${SMM}" == "on" ]; then
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+          # Secure flash accepts writes only from SMM, so without SMM the UEFI
+          # variable store is read-only and the guest loses its boot entries.
+          if [ "${SMM}" == "on" ]; then
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
             # shellcheck disable=SC2054
             args+=(-global driver=cfi.pflash01,property=secure,value=on)
           fi
@@ -2854,7 +2919,10 @@ function vm_boot() {
         args+=(-device ${MAC_DISK_DEV},drive=SystemDisk
             -drive id=SystemDisk,if=none,format=${disk_format},file="${disk_img}",${DRIVE_OPTIMISATIONS} ${STATUS_QUO})
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 
         if [ "${display}" == "spice" ] && [ -f "${MACOS_TOOLS}" ]; then
             if printf '%s  %s\n' '7f075ba9f17120278e3c7cbfece82cb442fb37fb5d329ed69be475abf88f7aeb' "${MACOS_TOOLS}" | sha256sum --check --status; then
@@ -2866,7 +2934,10 @@ function vm_boot() {
                 echo " - WARNING!  Skipping ${MACOS_TOOLS}: SHA-256 verification failed."
             fi
         fi
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     elif [ "${guest_os}" == "kolibrios" ]; then
         # shellcheck disable=SC2054,SC2206
         args+=(-device ahci,id=ahci
@@ -3332,8 +3403,11 @@ function display_param_check() {
     # none is usable so guests still start. GTK and SDL get GL from the
     # window system, and QEMU loads libEGL at run time, so check nothing else.
 <<<<<<< quickemu
+<<<<<<< quickemu
     if [ "${display}" == "spice" ] && [ "${gl}" != "off" ] && ! check_egl_support; then
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
     if [ -n "${CUPRUM_VERSION}" ]; then
         if ! check_egl_support; then
             echo "ERROR! Cuprum requires a usable DRM render node under /dev/dri."
@@ -3344,7 +3418,10 @@ function display_param_check() {
             exit 1
         fi
     elif [ "${display}" == "spice" ] && [ "${gl}" != "off" ] && ! check_egl_support; then
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
         echo " - NOTE: no usable DRM render node for EGL, falling back to gl=off"
         gl="off"
     fi
@@ -3577,10 +3654,15 @@ macaddr=""
 macos_mlb=""
 macos_release=""
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
 macos_serial=""
 macos_uuid=""
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+macos_serial=""
+macos_uuid=""
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 macos_verbose="off"
 network=""
 port_forwards=()
@@ -3657,9 +3739,12 @@ readonly DISK_MIN_SIZE=$((197632 * 8))
 readonly VERSION="4.9.10"
 
 <<<<<<< quickemu
+<<<<<<< quickemu
 # Check for qemu-img early; the guest QEMU binary depends on the VM config.
 =======
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 ARCH_HOST=$(uname -m)
 QEMU_IMG=$(command -v qemu-img)
 if [ ! -x "${QEMU_IMG}" ]; then
@@ -4005,7 +4090,10 @@ if [ -n "${usb_controller:-}" ]; then
 fi
 
 <<<<<<< quickemu
+<<<<<<< quickemu
 =======
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 select_cuprum
 MACOS_TOOLS=""
 if [[ ${OS_KERNEL} == Linux && ${ARCH_VM} == x86_64 && ${guest_os,,} == macos &&
@@ -4028,7 +4116,10 @@ if [[ -n ${MACOS_TOOLS} && -z ${display} && -z ${VM_PID} && ${ACCESS:-local} == 
     fi
 fi
 display="${display:-gtk}"
+<<<<<<< quickemu
 >>>>>>> /tmp/tmp.BnmnQCekTE/quickemu
+=======
+>>>>>>> /tmp/tmp.5Caz4aoI2p/quickemu
 display_param_check
 # Only report a fallback if SDL is still selected after loading the VM config.
 if [ "${GTK_FALLBACK}" == "yes" ] && [ "${display}" == "sdl" ]; then
