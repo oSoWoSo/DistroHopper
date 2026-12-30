@@ -1,0 +1,57 @@
+# Template file for 'kodachi'
+OSNAME="kodachi"
+PRETTY="Kodachi"
+LOGO=""
+ICON="kodachi.svg"
+ICON_ONLINE=""
+CATEGORY="advanced"
+BASEDOF="Ubuntu"
+DESCRIPTION="Provide you with a secure, anti forensic, and anonymous operating system considering all features that a person who is concerned about privacy would need to have in order to be secure"
+HOMEPAGE="https://www.digi77.com/linux-kodachi/"
+CREDENTIALS="kodachi:r@@t00,root:r@@t00"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="latest"
+QEMU_ARCH="amd64"
+
+releases_() {
+	echo latest
+}
+
+get_() {
+	local url="https://kodachi.cloud/downloads/download.php?f=xfce-iso"
+	local root="https://kodachi.cloud/downloads/"
+	local page iso hash
+	page=$(web_pipe "${root}") || return 1
+	[ -n "${page}" ] || return 1
+	iso=$(printf '%s\n' "${page}" | grep -oE 'kodachi-os-xfce-[0-9][^"< ]*-amd64\.iso' | head -n 1)
+	[ -n "${iso}" ] || return 1
+	printf '%s\n' "${page}" | grep -F 'href="download.php?f=xfce-iso"' >/dev/null || return 1
+	hash=$(web_pipe "${root}installers/desktop/${iso}.sha256") || return 1
+	[ -n "${hash}" ] || return 1
+	hash=$(printf '%s\n' "${hash}" | awk -v iso="${iso}" '
+		length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) {print $1; exit}
+	')
+	[[ "${hash}" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+	echo "${url} ${hash}"
+}
+
+extract_() {
+	local page iso
+	page=$(web_pipe "https://kodachi.cloud/downloads/") || return 1
+	iso=$(printf '%s\n' "${page}" | grep -oE 'kodachi-os-xfce-[0-9][^"< ]*-amd64\.iso' | head -n 1)
+	[ -n "${iso}" ] || return 1
+	mv "${VM_PATH}/download.php" "${VM_PATH}/${iso}" || return 1
+	ISO="${iso}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
