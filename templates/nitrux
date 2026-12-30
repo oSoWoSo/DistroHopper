@@ -17,13 +17,15 @@ function releases_() {
 }
 
 function get_() {
-	local HASH=""
-	local URLBASE=""
-	local URL=""
-	local ISO=""
-	URLBASE="https://sourceforge.net/projects/nitruxos/files/Release"
-	URL="${URLBASE}/ISO"
-	ISO=$(web_pipe 'https://sourceforge.net/projects/nitruxos/rss?path=/Release/ISO' | grep '.iso' | head -n 1 | cut -d']' -f1 | cut -d '/' -f4)
-	HASH=$(web_pipe "${URLBASE}/MD5/${ISONAME}.md5sum" | grep "${ISO}" | cut -d' ' -f1)
-	echo "${URL}/${ISO} ${HASH}"
+	local base='https://downloads.sourceforge.net/project/nitruxos/Release'
+	local iso hash
+	iso=$(web_pipe 'https://sourceforge.net/projects/nitruxos/rss?path=/Release/ISO' --fail |
+		awk 'match($0, /<link>https:\/\/sourceforge\.net\/projects\/nitruxos\/files\/Release\/ISO\/[[:alnum:]_.-]+\.iso\/download<\/link>/) && !seen++ {
+			link=substr($0, RSTART, RLENGTH); sub(/^.*\/ISO\//, "", link); sub(/\/download<\/link>$/, "", link); print link
+		}')
+	[[ -n "$iso" ]] || return 1
+	hash=$(web_pipe "${base}/SHA512/${iso%.iso}.sha512" --fail |
+		awk -v iso="$iso" 'NF == 2 && length($1) == 128 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+	[[ -n "$hash" ]] || return 1
+	printf '%s %s\n' "${base}/ISO/${iso}" "$hash"
 }
