@@ -1,0 +1,112 @@
+# Template file for 'vanillaos'
+OSNAME="vanillaos"
+PRETTY="Vanilla OS"
+LOGO=" "
+ICON="vanilla.svg"
+CATEGORY="Desktop, Immutable, Live Medium"
+BASEDOF="Ubuntu"
+HOMEPAGE="https://vanillaos.org"
+DESCRIPTION="Designed to be a reliable and productive operating system for your daily work"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+OS_RELEASES_URL="https://api.github.com/repos/Vanilla-OS/live-iso/releases"
+
+function arch_() {
+	echo "amd64 arm64"
+}
+
+function _vanillaos_release_page() {
+	web_pipe "${OS_RELEASES_URL}?per_page=100&page=${1}"
+}
+
+function releases_() {
+	local page=1 data count page_versions versions="" arch="${ARCH:-amd64}"
+	case "${arch}" in amd64|arm64) ;; *) return 1 ;; esac
+	while true; do
+		data=$(_vanillaos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		page_versions=$(jq -r --arg arch "${arch}" '
+			def matches_arch($arch):
+				(.name | ascii_downcase) as $name
+				| ($name | endswith(".iso"))
+					and ((($arch == "amd64")
+						and (($name | contains("-amd64.")) or ($name | contains("-all."))))
+					or (($arch == "arm64") and ($name | contains("-arm64."))));
+			.[] | select(.draft != true)
+			| select(any((.assets // [])[]; matches_arch($arch)))
+			| .tag_name
+		' <<<"${data}") || return 1
+		if [ -n "${page_versions}" ]; then
+			[ -n "${versions}" ] && versions+=$'\n'
+			versions+="${page_versions}"
+		fi
+		[ "${count}" -lt 100 ] && break
+		((page++))
+	done
+	[ -n "${versions}" ] || return 0
+	printf '%s\n' "${versions}" | paste -sd ' ' -
+}
+
+function get_() {
+	local page=1 data count release_data asset_name iso_url asset_digest
+	local manifest_name manifest_url hash line arch="${ARCH:-amd64}"
+	case "${arch}" in amd64|arm64) ;; *) return 1 ;; esac
+	while true; do
+		data=$(_vanillaos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		release_data=$(jq -c --arg tag "${RELEASE}" '
+			([.[] | select(.draft != true and .tag_name == $tag)][0]) // null
+		' <<<"${data}") || return 1
+		if [ "${release_data}" != "null" ]; then
+			asset_name=$(jq -er --arg arch "${arch}" '
+				def matches_arch($arch):
+					(.name | ascii_downcase) as $name
+					| ($name | endswith(".iso"))
+						and ((($arch == "amd64")
+							and (($name | contains("-amd64.")) or ($name | contains("-all."))))
+						or (($arch == "arm64") and ($name | contains("-arm64."))));
+				[.assets[] | select(matches_arch($arch))]
+				| select(length == 1) | .[0].name
+			' <<<"${release_data}") || return 1
+			iso_url=$(jq -er --arg name "${asset_name}" '
+				.assets[] | select(.name == $name) | .browser_download_url
+			' <<<"${release_data}") || return 1
+			asset_digest=$(jq -er --arg name "${asset_name}" '
+				.assets[] | select(.name == $name) | (.digest // "")
+			' <<<"${release_data}") || return 1
+			if [ -n "${asset_digest}" ]; then
+				[[ "${asset_digest}" =~ ^sha256:[0-9a-fA-F]{64}$ ]] || return 1
+				hash="${asset_digest#sha256:}"
+				hash="${hash,,}"
+			else
+				manifest_name="${asset_name%.iso}.sha256.txt"
+				manifest_url=$(jq -r --arg name "${manifest_name}" --arg alt "${asset_name}.sha256" '
+					[.assets[] | select(.name == $name or .name == $alt)][0].browser_download_url // empty
+				' <<<"${release_data}") || return 1
+				[ -n "${manifest_url}" ] || return 1
+				line=$(web_pipe "${manifest_url}" | awk -v iso="${asset_name}" '
+					length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ {
+						name = $2
+						sub(/^\*/, "", name)
+						sub(/^.*\//, "", name)
+						if (name == iso) { print tolower($1); exit }
+					}
+				') || return 1
+				hash="${line}"
+			fi
+			[[ "${hash}" =~ ^[0-9a-f]{64}$ ]] || return 1
+			printf '%s %s\n' "${iso_url}" "${hash}"
+			return 0
+		fi
+		[ "${count}" -lt 100 ] && return 1
+		((page++))
+	done
+}
+
+function config_() {
+	## Minimum is 50G for abroot, but a 64GB is allocated to give some headroom
+	echo "disk_size=\"64G\"" >> "${CONF_FILE}"
+}
