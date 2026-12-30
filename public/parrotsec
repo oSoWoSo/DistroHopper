@@ -1,0 +1,111 @@
+# Template file for 'parrotsec'
+OSNAME="parrotsec"
+PRETTY="Parrot Security"
+LOGO=" "
+ICON="parrot.svg"
+ICON_ONLINE=""
+CATEGORY="advanced"
+BASEDOF="Debian"
+DESCRIPTION="Provides a huge arsenal of tools, utilities and libraries that IT and security professionals can use to test and assess the security of their assets in a reliable, compliant and reproducible way"
+HOMEPAGE="https://www.parrotsec.org"
+CREDENTIALS="***"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="7.5 7.4"
+EDITIONS="home htb security"
+EDITIONS_LIST="home
+htb
+security"
+QEMU_ARCH="amd64"
+
+releases_() {
+	local listing release found="" root="https://download.parrot.sh/parrot/iso"
+	local tested=0 available=0
+	listing=$(web_pipe "${root}/" 2>/dev/null) || return 1
+	# Old archive directories retain signed hash files after their images are
+	# removed. Check a bounded recent window and expose only reachable images.
+	for release in $(printf '%s\n' "${listing}" | grep -oE 'href="[0-9]+(\.[0-9]+)*(-[0-9]+)?/"' | cut -d'"' -f2 | tr -d '/' | sort -Vr); do
+		tested=$((tested + 1))
+		[ "${tested}" -le 4 ] || break
+		if _parrot_resolve "${release}" home >/dev/null 2>&1 || _parrot_resolve "${release}" htb >/dev/null 2>&1 || _parrot_resolve "${release}" security >/dev/null 2>&1; then
+			found+="${found:+ }${release}"
+			available=$((available + 1))
+			[ "${available}" -lt 2 ] || break
+		fi
+	done
+	echo "${found}"
+}
+
+editions_() {
+	local release="${RELEASE:-}" edition found=""
+	if [ -z "${release}" ]; then
+		release=$(RELEASE= releases_ | awk '{print $1}')
+	fi
+	[ -n "${release}" ] || return 1
+	for edition in home htb security; do
+		if _parrot_resolve "${release}" "${edition}" >/dev/null 2>&1; then
+			found+="${found:+ }${edition}"
+		fi
+	done
+	echo "${found}"
+}
+
+_parrot_resolve() {
+	local release="$1" edition="$2"
+	local base="https://download.parrot.sh/parrot/iso/${release}"
+	local manifest iso url hash candidate
+	case "${edition}" in
+		home) candidates="Parrot-home-${release}_amd64.iso" ;;
+		security) candidates="Parrot-security-${release}_amd64.iso" ;;
+		htb) candidates="Parrot-spin-htb-${release}_amd64.iso Parrot-htb-${release}_amd64.iso" ;;
+		*) return 1 ;;
+	esac
+	manifest=$(web_pipe "${base}/signed-hashes.txt" 2>/dev/null) || return 1
+	for iso in ${candidates}; do
+		hash=$(printf '%s\n' "${manifest}" | awk -v iso="${iso}" 'length($1) == 64 && $1 ~ /^[0-9a-fA-F]+$/ && ($2 == iso || $2 == "*" iso) { print $1; exit }')
+		[ -n "${hash}" ] || continue
+		url="${base}/${iso}"
+		web_check "${url}" || continue
+		printf '%s %s\n' "${url}" "${hash}"
+		return 0
+	done
+	return 1
+}
+
+get_() {
+	local resolved
+	resolved=$(_parrot_resolve "${RELEASE}" "${EDITION}") || return 1
+	echo "${resolved}"
+}
+
+config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
