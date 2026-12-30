@@ -1,0 +1,146 @@
+# Template file for 'athenaos'
+OSNAME="athenaos"
+PRETTY="Athena OS"
+LOGO=""
+ICON="athenaos.svg"
+ICON_ONLINE=""
+CATEGORY="Desktop, Forensics, Security"
+BASEDOF="Arch"
+DESCRIPTION="Offer a different experience than the most used pentesting distributions by providing only tools that fit with the user needs and improving the access to hacking resources and learning materials"
+HOMEPAGE="https://athenaos.org"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+OS_RELEASES_URL="https://api.github.com/repos/Athena-OS/athena/releases"
+
+RELEASES="v26.03 v25.11 v23.11 v23.06.23"
+QEMU_ARCH="amd64 arm64"
+
+RELEASES_arm64="v23.11"
+
+arch_() {
+	echo "amd64 arm64"
+}
+
+_athenaos_release_page() {
+	web_pipe "${OS_RELEASES_URL}?per_page=100&page=${1}"
+}
+
+_athenaos_iso_suffix() {
+	case "${ARCH:-amd64}" in
+		amd64) echo "x86_64" ;;
+		arm64) echo "aarch64" ;;
+		*) return 1 ;;
+	esac
+}
+
+releases_() {
+	local page=1 data count page_versions versions="" suffix
+	suffix=$(_athenaos_iso_suffix) || return 1
+	while true; do
+		data=$(_athenaos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		page_versions=$(jq -r --arg suffix "${suffix}" '
+			def iso_for_arch($suffix):
+				(.name | ascii_downcase
+				| endswith("-" + ($suffix | ascii_downcase) + ".iso"));
+			def has_valid_digest:
+				(.digest // "") | test("^sha256:[0-9a-fA-F]{64}$");
+			def usable_assets($release; $suffix):
+				[$release.assets[]?
+				| . as $asset
+				| select($asset | iso_for_arch($suffix))
+				| select(($asset | has_valid_digest)
+					or any($release.assets[]?; .name == ($asset.name + ".sha256")
+						or .name == ($asset.name + ".sha256.txt")))];
+			.[] as $release
+			| select($release.draft != true)
+			| select((usable_assets($release; $suffix) | length) > 0)
+			| $release.tag_name
+		' <<<"${data}") || return 1
+		if [ -n "${page_versions}" ]; then
+			[ -n "${versions}" ] && versions+=$'\n'
+			versions+="${page_versions}"
+		fi
+		[ "${count}" -lt 100 ] && break
+		((page++))
+	done
+	[ -n "${versions}" ] || return 0
+	printf '%s\n' "${versions}" | paste -sd ' ' -
+}
+
+get_() {
+	local page=1 data count release_data suffix asset_name iso_url asset_digest
+	local manifest_url hash line
+	suffix=$(_athenaos_iso_suffix) || return 1
+	while true; do
+		data=$(_athenaos_release_page "${page}") || return 1
+		count=$(jq -er 'length' <<<"${data}") || return 1
+		release_data=$(jq -c --arg tag "${RELEASE}" '
+			([.[] | select(.draft != true and .tag_name == $tag)][0]) // null
+		' <<<"${data}") || return 1
+		if [ "${release_data}" != "null" ]; then
+			asset_name=$(jq -er --arg suffix "${suffix}" '
+				def iso_for_arch($suffix):
+					(.name | ascii_downcase
+					| endswith("-" + ($suffix | ascii_downcase) + ".iso"));
+				def has_valid_digest:
+					(.digest // "") | test("^sha256:[0-9a-fA-F]{64}$");
+				def usable_assets($release; $suffix):
+					[$release.assets[]?
+					| . as $asset
+					| select($asset | iso_for_arch($suffix))
+					| select(($asset | has_valid_digest)
+						or any($release.assets[]?; .name == ($asset.name + ".sha256")
+							or .name == ($asset.name + ".sha256.txt")))];
+				. as $release
+				| usable_assets($release; $suffix)
+				| sort_by(.created_at // "") | .[-1].name
+			' <<<"${release_data}") || return 1
+			iso_url=$(jq -er --arg name "${asset_name}" '
+				.assets[] | select(.name == $name) | .browser_download_url
+			' <<<"${release_data}") || return 1
+			asset_digest=$(jq -er --arg name "${asset_name}" '
+				.assets[] | select(.name == $name) | (.digest // "")
+			' <<<"${release_data}") || return 1
+			if [ -n "${asset_digest}" ]; then
+				[[ "${asset_digest}" =~ ^sha256:[0-9a-fA-F]{64}$ ]] || return 1
+				hash="${asset_digest#sha256:}"
+				hash="${hash,,}"
+			else
+				manifest_url=$(jq -r --arg name "${asset_name}.sha256" --arg txt "${asset_name}.sha256.txt" '
+					[.assets[] | select(.name == $name or .name == $txt)][0].browser_download_url // empty
+				' <<<"${release_data}") || return 1
+				[ -n "${manifest_url}" ] || return 1
+				line=$(web_pipe "${manifest_url}" | awk -v iso="${asset_name}" '
+					length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ {
+						name = $2
+						sub(/^\*/, "", name)
+						sub(/^.*\//, "", name)
+						if (name == iso) { print tolower($1); exit }
+					}
+				') || return 1
+				hash="${line}"
+			fi
+			[[ "${hash}" =~ ^[0-9a-f]{64}$ ]] || return 1
+			printf '%s %s\n' "${iso_url}" "${hash}"
+			return 0
+		fi
+		[ "${count}" -lt 100 ] && return 1
+		((page++))
+	done
+}
+
+config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
