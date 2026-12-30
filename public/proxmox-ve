@@ -1,0 +1,51 @@
+# Template file for 'proxmox-ve'
+OSNAME="proxmox-ve"
+PRETTY="Proxmox VE"
+LOGO=""
+ICON="proxmox.svg"
+ICON_ONLINE=""
+CATEGORY="advanced"
+BASEDOF="Debian"
+DESCRIPTION="Proxmox Virtual Environment is a complete, open-source server management platform for enterprise virtualization"
+HOMEPAGE="https://proxmox.com/en/proxmox-virtual-environment"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="9.3-1 9.2-1 9.1-1 8.4-1 7.4-1"
+QEMU_ARCH="amd64"
+
+releases_() {
+	#shellcheck disable=SC2046,SC2005
+	local page
+	page=$(web_pipe 'https://enterprise.proxmox.com/iso/' --fail) || return 1
+	grep -oE 'proxmox-ve_[0-9]+\.[0-9]+-[0-9]+\.iso' <<< "$page" |
+		cut -d '_' -f2 | sed 's/\.iso$//' | LC_ALL=C sort -Vru | paste -sd ' ' -
+}
+
+get_() {
+	local HASH=""
+	local ISO=""
+	local URL=""
+	ISO="proxmox-ve_${RELEASE}.iso"
+	URL="https://enterprise.proxmox.com/iso"
+	HASH=$(web_pipe "${URL}/SHA256SUMS" --fail |
+		awk -v iso="$ISO" 'length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && $2 == iso {print $1; exit}') || return 1
+	[[ -n $HASH ]] || return 1
+	printf '%s/%s %s\n' "$URL" "$ISO" "$HASH"
+}
+
+config_() {
+	echo "disk_size=\"20G\"" >> "${CONF_FILE}"
+	echo "ram=\"4G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
