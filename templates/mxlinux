@@ -1,0 +1,41 @@
+# Template file for 'mxlinux'
+OSNAME="mxlinux"
+PRETTY="MX Linux"
+LOGO=" "
+ICON="mxlinux.svg"
+CATEGORY="Desktop, From RAM, Live Medium, Old Computers, Raspberry Pi"
+BASEDOF="Debian Antix"
+HOMEPAGE="https://mxlinux.org"
+DESCRIPTION="Designed to combine elegant and efficient desktops with high stability and solid performance"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	# needs header, so not web_pipe:
+	curl --disable -Ils "https://sourceforge.net/projects/mx-linux/files/latest/download" | grep -i 'location:' | cut -d? -f1 | cut -d_ -f1 | cut -d- -f3
+}
+
+function editions_() {
+	echo Xfce KDE Fluxbox
+}
+
+function get_() {
+	local ISO="" URL="" HASH=""
+	local lookup="${EDITION:-}"
+	case "${lookup}" in
+		Xfce) ISO="MX-${RELEASE}_Xfce_x64.iso";;
+		KDE) ISO="MX-${RELEASE}_KDE_x64.iso";;
+		Fluxbox) ISO="MX-${RELEASE}_fluxbox_x64.iso";;
+		*) return 1;;
+	esac
+	URL="https://downloads.sourceforge.net/project/mx-linux/Final/${lookup}/${ISO}"
+	HASH=$(web_pipe "${URL}.sha256") || return 1
+	[ -n "${HASH}" ] || return 1
+	HASH=$(printf '%s\n' "${HASH}" | awk -v iso="${ISO}" '
+		length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) {print $1; exit}
+	')
+	[[ "${HASH}" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+	echo "${URL} ${HASH}"
+}
