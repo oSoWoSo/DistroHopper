@@ -1,0 +1,54 @@
+# Template file for 'batocera'
+OSNAME="batocera"
+PRETTY="Batocera"
+LOGO=""
+ICON="batocera.svg"
+CATEGORY="Gaming"
+BASEDOF="-"
+HOMEPAGE="https://batocera.org"
+DESCRIPTION="Retro-gaming distribution with the aim of turning any computer/nano computer into a gaming console during a game or permanently"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+GUEST="batocera"
+IMAGE_TYPE="img"
+
+function releases_() {
+	# The index also contains a legacy YYYYMMDD directory, not a release number.
+	local index
+	index=$(web_pipe 'https://mirrors.o2switch.fr/batocera/x86_64/stable/' --fail) || return 1
+	index=$(grep -oE 'href="[0-9]{1,3}/"' <<< "$index" | cut -d '"' -f2 | tr -d / |
+		LC_ALL=C sort -Vru | sed -n '1,5p' | paste -sd ' ' -)
+	[[ -n $index ]] || return 1
+	printf '%s\n' "$index"
+}
+
+function get_() {
+	[[ ${RELEASE:-} =~ ^[0-9]{1,3}$ ]] || return 1
+	local url="https://mirrors.o2switch.fr/batocera/x86_64/stable/${RELEASE}"
+	local image
+	image=$(web_pipe "$url/" --fail |
+		grep -oE "href=\"batocera-x86_64-${RELEASE}-[0-9]+\.img\.gz\"" |
+		cut -d '"' -f2 | LC_ALL=C sort -V | tail -n 1)
+	[[ -n $image ]] || return 1
+	printf '%s/%s\n' "$url" "$image"
+}
+
+function extract_() {
+	[[ $ISO == *.img.gz ]] || return 0
+	local archive="${VM_PATH}/${ISO}" image="${ISO%.gz}" tmp
+	tmp=$(mktemp "${VM_PATH}/.batocera.XXXXXX") || return 1
+	if ! gzip -dc -- "$archive" > "$tmp" || ! qemu-img resize -q -f raw "$tmp" 128G ||
+	   ! ln -T -- "$tmp" "${VM_PATH}/${image}"; then
+		rm -f -- "$tmp"
+		return 1
+	fi
+	rm -f -- "$tmp"
+	rm -- "$archive" || return 1
+	ISO="$image"
+}
+
+function config_() {
+	echo "disk_size=\"8G\"" >> "${CONF_FILE}"
+}
