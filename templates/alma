@@ -1,0 +1,68 @@
+# Template file for 'alma'
+OSNAME=alma
+PRETTY=AlmaLinux
+LOGO=" "
+ICON="alma.svg"
+CATEGORY="Beginner"
+BASEDOF="Fedora RHEL"
+DESCRIPTION="Community distribution, focused on long-term stability, providing a robust production-grade platform. Binary compatible with RHEL®"
+HOMEPAGE="https://almalinux.org/"
+CREDENTIALS="***"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	local arch="${ARCH:-amd64}" release found=""
+	for release in 10.1 10 9 8; do
+		if _alma_resolve "${release}" boot "${arch}" >/dev/null 2>&1 || _alma_resolve "${release}" minimal "${arch}" >/dev/null 2>&1 || _alma_resolve "${release}" dvd "${arch}" >/dev/null 2>&1; then
+			found+="${found:+ }${release}"
+		fi
+	done
+	echo "${found}"
+}
+
+function editions_() {
+	local release="${RELEASE:-}" edition found="" arch="${ARCH:-amd64}"
+	if [ -z "${release}" ]; then
+		release=$(RELEASE= releases_ | awk '{print $1}')
+	fi
+	[ -n "${release}" ] || return 1
+	for edition in boot minimal dvd; do
+		if _alma_resolve "${release}" "${edition}" "${arch}" >/dev/null 2>&1; then
+			found+="${found:+ }${edition}"
+		fi
+	done
+	echo "${found}"
+}
+
+function _alma_resolve() {
+	local release="$1" edition="$2" arch="$3" qarch base filename hash checksums
+	qarch=$(_qarch_to_upstream "${arch}")
+	# Explicit point releases were moved off the active tree to the official vault.
+	if [[ "${release}" == *.* ]]; then
+		base="https://vault.almalinux.org/${release}/isos/${qarch}"
+		filename="AlmaLinux-${release}-${qarch}-${edition}.iso"
+	else
+		base="https://repo.almalinux.org/almalinux/${release}/isos/${qarch}"
+		filename="AlmaLinux-${release}-latest-${qarch}-${edition}.iso"
+	fi
+	checksums=$(web_pipe "${base}/CHECKSUM" 2>/dev/null) || return 1
+	hash=$(printf '%s\n' "${checksums}" | awk -v iso="${filename}" '$1 == "SHA256" && $2 == "(" iso ")" && $3 == "=" && length($4) == 64 && $4 ~ /^[0-9a-fA-F]+$/ { print $4; exit }')
+	[ -n "${hash}" ] || return 1
+	printf '%s/%s %s\n' "${base}" "${filename}" "${hash}"
+}
+
+function get_() {
+	local resolved
+	resolved=$(_alma_resolve "${RELEASE}" "${EDITION}" "${ARCH:-amd64}") || return 1
+	echo "${resolved}"
+}
+
+function arch_() {
+	echo arm64 amd64 ppc64el s390x
+}
+
+function config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
