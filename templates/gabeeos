@@ -1,0 +1,50 @@
+# Template file for 'gabeeos'
+OSNAME="gabeeos"
+PRETTY="gabeeOSLinux"
+LOGO=""
+ICON="gabeeos.svg"
+CATEGORY="Desktop, Live Medium"
+BASEDOF="Void"
+DESCRIPTION="gabeeOSLinux is a Void-based, rolling-release Linux distribution designed for general desktop use. It offers various window managers and Wayland compositors, including Hyprland, i3, Openbox and Qtile."
+HOMEPAGE="https://gabeeoslinux.sourceforge.io"
+CREDENTIALS="anon:voidlinux,root:voidlinux"
+GPG=""
+RSS=""
+DW=""
+
+function releases_() {
+	echo latest
+}
+
+function _gabeeos_images_() (
+	local feed url
+	feed=$(web_pipe 'https://sourceforge.net/projects/gabeeoslinux/rss?path=/Distro/' --fail) || exit 1
+	while IFS= read -r url; do
+		if [[ $url =~ ^https://sourceforge\.net/projects/gabeeoslinux/files/Distro/([^/]+)/([^/]+\.iso)/download$ ]]; then
+			printf '%s/%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+		fi
+	done < <(grep -oE '<link>[^<]+</link>' <<< "$feed" | cut -d '>' -f2 | cut -d '<' -f1)
+)
+
+function editions_() {
+	local images
+	images=$(_gabeeos_images_) || return 1
+	cut -d / -f1 <<< "$images" | LC_ALL=C sort -u | paste -sd ' ' -
+}
+
+function get_() {
+	local images edition image
+	images=$(_gabeeos_images_) || return 1
+	edition=$(awk -F / -v edition="${EDITION:-}" '$1 == edition {print $1; exit}' <<< "$images")
+	[[ -n $edition ]] || return 1
+	image=$(awk -F / -v edition="$edition" '$1 == edition {print $2; exit}' <<< "$images")
+	[[ -n $image ]] || return 1
+	printf 'https://downloads.sourceforge.net/project/gabeeoslinux/Distro/%s/%s\n' "$edition" "$image"
+}
+
+
+# DistroWatch metadata uses the legacy slug 'gabee'.
+DW_ARCHITECTURE="x86_64"
+DW_DESKTOP="Hyprland, i3, Openbox, Qtile"
+DW_CATEGORY="Desktop, Live Medium"
+DW_URL="https://distrowatch.com/gabee"
