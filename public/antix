@@ -1,0 +1,167 @@
+# Template file for 'antix'
+OSNAME="antix"
+PRETTY="Antix"
+LOGO=""
+ICON="antix.svg"
+ICON_ONLINE=""
+CATEGORY="Lightweight"
+BASEDOF="Debian"
+DESCRIPTION="Fast, lightweight and easy to install systemd-free linux live CD distribution based on Debian Stable for Intel-AMD x86 compatible systems"
+HOMEPAGE="https://antixlinux.com"
+CREDENTIALS="-"
+GPG=""
+RSS=""
+DW=""
+MAGNET=""
+MAGNET_PREFERRED=""
+TORRENT=""
+CHAT=""
+
+RELEASES="26.1 26 23.2 23.1 23 22 21"
+EDITIONS="base-runit base-sysv core core-runit core-sysv full full-runit full-sysv net-runit net-sysv"
+EDITIONS_LIST="base-runit
+base-sysv
+core
+core-runit
+core-sysv
+full
+full-runit
+full-sysv
+net-runit
+net-sysv"
+QEMU_ARCH="amd64 i386"
+
+_release_editions_() {
+	case "${1:-}" in
+		"i386|23.2")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"i386|23.1")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"amd64|23.2")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"amd64|23.1")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"i386|23")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"i386|22")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"i386|21")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-sysv" ;;
+		"i386|26")	 echo "core full" ;;
+		"i386|26.1")	 echo "core full" ;;
+		"amd64|26.1")	 echo "core full" ;;
+		"amd64|26")	 echo "core full" ;;
+		"amd64|23")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"amd64|22")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		"amd64|21")	 echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+		*) return 1 ;;
+	esac
+}
+
+releases_() {
+	local listing
+	listing=$(web_pipe "https://sourceforge.net/projects/antix-linux/files/Final/") || return 1
+	printf '%s\n' "${listing}" |
+		grep -oE '/projects/antix-linux/files/Final/antiX-2[0-9](\.[0-9]+)?/' |
+		sed -E 's#^.*/antiX-##; s#/$##' |
+		sort -Vru | paste -sd ' ' -
+}
+
+editions_() {
+	case "${RELEASE:-}" in
+		26|26.*) echo "full core" ;;
+		21)
+			if [ "${ARCH:-}" = i386 ]; then
+				echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-sysv"
+			else
+				echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv"
+			fi
+			;;
+		*) echo "base-runit base-sysv core-runit core-sysv full-runit full-sysv net-runit net-sysv" ;;
+	esac
+}
+
+arch_() {
+	echo "amd64 i386"
+}
+
+_antix_iso_path_() {
+	local release="${1}" requested_arch="${2}" edition="${3}"
+	local feed bit kind init pattern=""
+	feed=$(web_pipe "https://sourceforge.net/projects/antix-linux/rss?path=/Final/antiX-${release}") || return 1
+	[ -n "${feed}" ] || return 1
+	case "${requested_arch}" in
+		amd64) bit=x64 ;;
+		i386) bit=386 ;;
+		*) return 1 ;;
+	esac
+	case "${release}" in
+		26|26.*)
+			case "${edition}" in
+				full|full-runit|full-sysv) kind=full ;;
+				core|core-runit|core-sysv) kind=core ;;
+				*) return 1 ;;
+			esac
+			pattern="/antiX-${release}_${bit}-${kind}.iso"
+			;;
+		*)
+			case "${edition}" in
+				*-runit) init=runit; kind="${edition%-runit}" ;;
+				*-sysv) init=sysv; kind="${edition%-sysv}" ;;
+				*) return 1 ;;
+			esac
+			case "${kind}" in base|core|full|net) ;; *) return 1 ;; esac
+			if [ "${init}" = runit ] && [ "${kind}" = net ]; then
+				pattern="/antiX-${release}-runit-net_${bit}-net.iso"
+			elif [ "${init}" = runit ]; then
+				pattern="/antiX-${release}-runit_${bit}-${kind}.iso"
+			elif [ "${kind}" = net ]; then
+				pattern="/antiX-${release}-net_${bit}-net.iso"
+			else
+				pattern="/antiX-${release}_${bit}-${kind}.iso"
+			fi
+			;;
+	esac
+	local iso_path dir manifest_path
+	iso_path=$(printf '%s\n' "${feed}" | grep -oE '/Final/antiX-[^"<[:space:]]+\.iso' | grep -F -- "${pattern}" | head -n 1)
+	[ -n "${iso_path}" ] || return 1
+	dir="${iso_path%/*}"
+	manifest_path=$(printf '%s\n' "${feed}" | grep -oE '/Final/antiX-[^"<[:space:]]+/README[0-9A-Za-z._-]*' | grep -F -- "${dir}/" | awk -v prefix="${dir}/" 'index($0, prefix) == 1 && substr($0, length(prefix) + 1) ~ /^README[0-9A-Za-z._-]*$/ {print; exit}')
+	[ -n "${manifest_path}" ] || return 1
+	printf '%s	%s\n' "${iso_path}" "${manifest_path}"
+}
+
+get_() {
+	local edition="${1:-${EDITION:-}}"
+	local entry manifest_path iso manifest hash url
+	IFS=$'	' read -r entry manifest_path <<< "$(_antix_iso_path_ "${RELEASE}" "${ARCH:-amd64}" "${edition}")" || return 1
+	[ -n "${entry}" ] && [ -n "${manifest_path}" ] || return 1
+	iso="${entry##*/}"
+	url="https://downloads.sourceforge.net/project/antix-linux${entry}"
+	manifest=$(web_pipe "https://downloads.sourceforge.net/project/antix-linux${manifest_path}") || return 1
+	[ -n "${manifest}" ] || return 1
+	hash=$(printf '%s\n' "${manifest}" | awk -v iso="${iso}" '
+		length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ && ($2 == iso || $2 == "*" iso) {print $1; exit}
+	')
+	[[ "${hash}" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+	echo "${url} ${hash}"
+}
+
+config_() {
+	echo "disk_size=\"32G\"" >> "${CONF_FILE}"
+}
+
+releases_() {
+	# Releases parsed at generation time — no network access needed.
+	echo "${RELEASES}"
+}
+editions_() {
+	# Editions parsed at generation time — no network access needed.
+	local _scoped=""
+	if [ -n "${RELEASE:-}" ] && declare -F _release_editions_ >/dev/null; then
+		_scoped=$(_release_editions_ "${ARCH:-}|${RELEASE}")
+	fi
+	if [ -n "${_scoped}" ]; then
+		echo "${_scoped}"
+		return 0
+	fi
+	local _per_arch="EDITIONS_${ARCH:-}"
+	if [ -n "${!_per_arch:-}" ]; then
+		echo "${!_per_arch}"
+		return 0
+	fi
+	echo "${EDITIONS:-}"
+}
